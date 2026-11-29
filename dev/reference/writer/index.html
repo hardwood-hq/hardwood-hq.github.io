@@ -3324,6 +3324,43 @@
 </tbody>
 </table>
 <p><code>ListBuilder</code> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, <code>addFile</code>, <code>addNull</code>, … and <code>MapBuilder</code> has <code>addEntry</code>, whose entry struct declares the two fields <code>key</code> and <code>value</code>.</p>
+<p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array fails with <code>IllegalArgumentException</code>. An array holds no null entry; <code>addNull()</code> appends one.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th><code>ListBuilder</code> bulk append</th>
+<th>Java type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BOOLEAN</code></td>
+<td><code>addBooleans</code></td>
+<td><code>boolean...</code></td>
+</tr>
+<tr>
+<td><code>INT32</code>, any annotation</td>
+<td><code>addInts</code></td>
+<td><code>int...</code></td>
+</tr>
+<tr>
+<td><code>INT64</code>, any annotation</td>
+<td><code>addLongs</code></td>
+<td><code>long...</code></td>
+</tr>
+<tr>
+<td><code>FLOAT</code></td>
+<td><code>addFloats</code></td>
+<td><code>float...</code></td>
+</tr>
+<tr>
+<td><code>DOUBLE</code></td>
+<td><code>addDoubles</code></td>
+<td><code>double...</code></td>
+</tr>
+</tbody>
+</table>
 <p>A <code>FILE</code> group is set only through <code>setFile</code> / <code>addFile</code>; <code>setStruct</code> / <code>addStruct</code> on one throws. A group read from an existing file may declare fewer children, and a value setting a field the group has no child for is rejected. The columnar API writes a <code>FILE</code> group's children as ordinary columns, addressed as <code>photo.uri</code>, <code>photo.offset</code> and so on, and rejects a batch holding a present value that is not valid under the rules in <a href="../accessors/#file-groups">FILE groups</a>.</p>
 <p>Timestamp columns split by <code>isAdjustedToUTC</code>, mirroring the reader's split between <code>getTimestamp</code> and <code>getLocalTimestamp</code>: using the wrong setter throws. Both APIs also accept every setter by field index; see <a href="../../how-to/write-row-by-row/#addressing-fields-by-index">Addressing fields by index</a>.</p>
 <p><code>setValue(String, Object)</code> and <code>setValue(int, Object)</code> take the value in the form <code>getValue</code> returns for the field's type and write it through that type's setter, with its checks. A <code>null</code> sets the field null; a value of any other Java type fails with <code>IllegalArgumentException</code>, and nothing is converted.</p>
@@ -3684,8 +3721,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/1c51cddd6eb0f9c4d101fccb6bb31d37b6c56f4f" target="_blank" rel="noopener">
-      1c51cddd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/aaca4ae2dd159a9a8ac00e3b4b0bee68ba98d07e" target="_blank" rel="noopener">
+      aaca4ae2
     </a>
   
 </div>

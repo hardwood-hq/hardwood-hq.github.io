@@ -80,16 +80,22 @@ loadScripts(document, 'script');</script>
 <object type="image/svg+xml" data="PqIntList.svg"  style="max-width:60%;float:right;"></object>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">PqIntList</span></div>
-<div class="block"><p>Specialized list interface for INT32 values.</p>
-<p>Provides primitive iteration without boxing overhead.</p>
-<pre style="white-space:pre-wrap;"><code class="language-java">PqIntList scores = row.getIntList(&quot;scores&quot;);
-for (var it = scores.iterator(); it.hasNext(); ) {
+<div class="block"><p>The elements of a <a href="PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a> whose element is an <code>INT32</code> column, read without boxing.</p>
+<p><a href="PqList.html#ints()"><code>PqList.ints()</code></a> returns this view for an element of physical type <code>INT32</code> with any annotation
+(<code>INT(8)</code>, <code>INT(16)</code>, unsigned <code>INT</code>, <code>DATE</code>, <code>TIME(MILLIS)</code>, <code>DECIMAL</code>), each element as the
+<code>int</code> it stores.</p>
+<pre style="white-space:pre-wrap;"><code class="language-java">PqIntList scores = row.getList(&quot;scores&quot;).ints();
+for (PrimitiveIterator.OfInt it = scores.iterator(); it.hasNext(); ) {
     int score = it.nextInt();
 }
 
 // Or with forEach:
 scores.forEach(score -&gt; System.out.println(score));
 </code></pre>
+<p>A null element has no <code>int</code> value: <a href="#get(int)"><code>get(int)</code></a> and <a href="#toArray()"><code>toArray()</code></a> throw <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link"><code>NullPointerException</code></a> on
+reaching one, and so do the iterator and <a href="#forEach(java.util.function.IntConsumer)"><code>forEach(IntConsumer)</code></a>. Check <a href="#isNull(int)"><code>isNull(int)</code></a> first, or read the
+elements through <a href="PqList.html#values()"><code>PqList.values()</code></a>, which returns <code>null</code> for a null element.</p>
+<p>This interface is not meant to be implemented outside Hardwood.</p>
 </div>
 </div>
 </section>
@@ -139,7 +145,7 @@ scores.forEach(score -&gt; System.out.println(score));
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int[]</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#toArray()" class="member-name-link">toArray</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Convert to a primitive array.</div>
+<div class="block">Copy the elements into a new array, which the caller owns.</div>
 </div>
 </div>
 </div>
@@ -210,6 +216,8 @@ scores.forEach(score -&gt; System.out.println(score));
 <dd><code>index</code> - the element index (0-based)</dd>
 <dt>Returns:</dt>
 <dd>true if the element is null</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link">IndexOutOfBoundsException</a></code> - if index is out of range</dd>
 </dl>
 </div>
 </section>
@@ -222,7 +230,8 @@ scores.forEach(score -&gt; System.out.println(score));
 <div class="block">Get a primitive iterator over the elements.</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>a primitive int iterator</dd>
+<dd>a primitive int iterator, whose next value throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link"><code>NullPointerException</code></a>
+for a null element</dd>
 </dl>
 </div>
 </section>
@@ -236,6 +245,8 @@ scores.forEach(score -&gt; System.out.println(score));
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>action</code> - the action to perform</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - on reaching a null element</dd>
 </dl>
 </div>
 </section>
@@ -245,10 +256,12 @@ scores.forEach(score -&gt; System.out.println(score));
 <h3>toArray</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">int[]</span>&nbsp;<span class="element-name">toArray</span>()</div>
-<div class="block">Convert to a primitive array.</div>
+<div class="block">Copy the elements into a new array, which the caller owns.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>a new array containing all elements</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an element is null</dd>
 </dl>
 </div>
 </section>

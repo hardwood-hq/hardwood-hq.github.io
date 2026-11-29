@@ -101,9 +101,14 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">PqList</span></div>
 <div class="block"><p>Type-safe list interface for reading Parquet list values.</p>
 <p>Provides type-specific accessor methods for iterating over list elements.
-Primitive int/long/double element lists surface as the dedicated
-<a href="PqIntList.html" title="interface in dev.hardwood.row"><code>PqIntList</code></a> / <a href="PqLongList.html" title="interface in dev.hardwood.row"><code>PqLongList</code></a> / <a href="PqDoubleList.html" title="interface in dev.hardwood.row"><code>PqDoubleList</code></a> types (with <code>PrimitiveIterator.OfInt</code>
-and friends — no boxing). All other typed accessors return <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a>.</p>
+A list of <code>INT32</code>, <code>INT64</code>, <code>FLOAT</code> (or <code>FLOAT16</code>), <code>DOUBLE</code> or <code>BOOLEAN</code> elements is read
+without boxing through <a href="#ints()"><code>ints()</code></a>, <a href="#longs()"><code>longs()</code></a>, <a href="#floats()"><code>floats()</code></a>, <a href="#doubles()"><code>doubles()</code></a> or <a href="#booleans()"><code>booleans()</code></a>,
+which return <a href="PqIntList.html" title="interface in dev.hardwood.row"><code>PqIntList</code></a>, <a href="PqLongList.html" title="interface in dev.hardwood.row"><code>PqLongList</code></a>, <a href="PqFloatList.html" title="interface in dev.hardwood.row"><code>PqFloatList</code></a>, <a href="PqDoubleList.html" title="interface in dev.hardwood.row"><code>PqDoubleList</code></a> and <a href="PqBooleanList.html" title="interface in dev.hardwood.row"><code>PqBooleanList</code></a>.
+Each of these views reads its element by physical type and returns the stored value,
+whatever the element's annotation; only <a href="#floats()"><code>floats()</code></a> converts, widening a <code>FLOAT16</code> to
+<code>float</code>. All other typed accessors return <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a>.</p>
+<p>A typed view of a list whose element is a group throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link"><code>IllegalArgumentException</code></a>, except
+the views of nested types (<a href="#structs()"><code>structs()</code></a>, <a href="#lists()"><code>lists()</code></a>, <a href="#maps()"><code>maps()</code></a>, <a href="#variants()"><code>variants()</code></a>, <a href="#files()"><code>files()</code></a>).</p>
 <p>A <code>PqList</code> is a flyweight over the batch of rows it was read from: its <code>get(int)</code> and
 the lazy <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> views returned by the typed accessors read the column data on each
 call. The list and its views can be held after the reader moves on and keep reading
@@ -125,15 +130,18 @@ for (PqStruct item : items.structs()) {
 // Primitive int list — no boxing
 PqList scores = rowReader.getList(&quot;scores&quot;);
 PqIntList ints = scores.ints();
-for (var it = ints.iterator(); it.hasNext(); ) {
+for (PrimitiveIterator.OfInt it = ints.iterator(); it.hasNext(); ) {
     int v = it.nextInt();
 }
+
+// Float vector, handed over as an array
+float[] embedding = rowReader.getList(&quot;embedding&quot;).floats().toArray();
 
 // Nested list (2D matrix)
 PqList matrix = rowReader.getList(&quot;matrix&quot;);
 for (PqList row : matrix.lists()) {
     PqIntList ints = row.ints();
-    for (var it = ints.iterator(); it.hasNext(); ) {
+    for (PrimitiveIterator.OfInt it = ints.iterator(); it.hasNext(); ) {
         int value = it.nextInt();
     }
 }
@@ -147,6 +155,7 @@ for (PqList plane : cube.lists()) {
     }
 }
 </code></pre>
+<p>This interface is not meant to be implemented outside Hardwood.</p>
 </div>
 </div>
 </section>
@@ -168,10 +177,10 @@ for (PqList plane : cube.lists()) {
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of binary (<code>byte[]</code>) values.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&gt;</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="PqBooleanList.html" title="interface in dev.hardwood.row">PqBooleanList</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#booleans()" class="member-name-link">booleans</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of boolean values.</div>
+<div class="block">View the elements as a <a href="PqBooleanList.html" title="interface in dev.hardwood.row"><code>PqBooleanList</code></a> (no boxing).</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link">LocalDate</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#dates()" class="member-name-link">dates</a>()</code></div>
@@ -194,10 +203,11 @@ for (PqList plane : cube.lists()) {
 <div class="block">View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of <a href="PqFile.html" title="interface in dev.hardwood.row"><code>PqFile</code></a> references, for a list whose element is a
 group annotated <code>FILE</code>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&gt;</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="PqFloatList.html" title="interface in dev.hardwood.row">PqFloatList</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#floats()" class="member-name-link">floats</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of float values.</div>
+<div class="block">View the elements as a <a href="PqFloatList.html" title="interface in dev.hardwood.row"><code>PqFloatList</code></a> (no boxing), widening a <code>FLOAT16</code> element to
+<code>float</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#get(int)" class="member-name-link">get</a><wbr>(int&nbsp;index)</code></div>
@@ -432,6 +442,10 @@ surfaces as the <a href="PqStruct.html" title="interface in dev.hardwood.row"><c
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="PqIntList.html" title="interface in dev.hardwood.row">PqIntList</a></span>&nbsp;<span class="element-name">ints</span>()</div>
 <div class="block">View the elements as a <a href="PqIntList.html" title="interface in dev.hardwood.row"><code>PqIntList</code></a> (no boxing).</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the element is not an <code>INT32</code> column</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -441,6 +455,10 @@ surfaces as the <a href="PqStruct.html" title="interface in dev.hardwood.row"><c
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="PqLongList.html" title="interface in dev.hardwood.row">PqLongList</a></span>&nbsp;<span class="element-name">longs</span>()</div>
 <div class="block">View the elements as a <a href="PqLongList.html" title="interface in dev.hardwood.row"><code>PqLongList</code></a> (no boxing).</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the element is not an <code>INT64</code> column</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -448,8 +466,14 @@ surfaces as the <a href="PqStruct.html" title="interface in dev.hardwood.row"><c
 <section class="detail" id="floats()">
 <h3>floats</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html" title="class or interface in java.lang" class="external-link">Float</a>&gt;</span>&nbsp;<span class="element-name">floats</span>()</div>
-<div class="block">View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of float values.</div>
+<div class="member-signature"><span class="return-type"><a href="PqFloatList.html" title="interface in dev.hardwood.row">PqFloatList</a></span>&nbsp;<span class="element-name">floats</span>()</div>
+<div class="block">View the elements as a <a href="PqFloatList.html" title="interface in dev.hardwood.row"><code>PqFloatList</code></a> (no boxing), widening a <code>FLOAT16</code> element to
+<code>float</code>.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the element is neither a <code>FLOAT</code> nor a <code>FLOAT16</code>
+column</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -459,6 +483,10 @@ surfaces as the <a href="PqStruct.html" title="interface in dev.hardwood.row"><c
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="PqDoubleList.html" title="interface in dev.hardwood.row">PqDoubleList</a></span>&nbsp;<span class="element-name">doubles</span>()</div>
 <div class="block">View the elements as a <a href="PqDoubleList.html" title="interface in dev.hardwood.row"><code>PqDoubleList</code></a> (no boxing).</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the element is not a <code>DOUBLE</code> column</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -466,8 +494,12 @@ surfaces as the <a href="PqStruct.html" title="interface in dev.hardwood.row"><c
 <section class="detail" id="booleans()">
 <h3>booleans</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&gt;</span>&nbsp;<span class="element-name">booleans</span>()</div>
-<div class="block">View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of boolean values.</div>
+<div class="member-signature"><span class="return-type"><a href="PqBooleanList.html" title="interface in dev.hardwood.row">PqBooleanList</a></span>&nbsp;<span class="element-name">booleans</span>()</div>
+<div class="block">View the elements as a <a href="PqBooleanList.html" title="interface in dev.hardwood.row"><code>PqBooleanList</code></a> (no boxing).</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the element is not a <code>BOOLEAN</code> column</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -586,8 +618,8 @@ use <a href="#timestamps()"><code>timestamps()</code></a>.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="PqList.html" title="interface in dev.hardwood.row">PqList</a>&gt;</span>&nbsp;<span class="element-name">lists</span>()</div>
 <div class="block">View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a> of nested lists.
-Use this for list-of-list structures; call <a href="#ints()"><code>ints()</code></a> / <a href="#longs()"><code>longs()</code></a> / <a href="#doubles()"><code>doubles()</code></a>
-on the inner <a href="PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a> for primitive-typed inner lists.</div>
+Use this for list-of-list structures; call <a href="#ints()"><code>ints()</code></a> / <a href="#longs()"><code>longs()</code></a> / <a href="#floats()"><code>floats()</code></a> /
+<a href="#doubles()"><code>doubles()</code></a> / <a href="#booleans()"><code>booleans()</code></a> on the inner <a href="PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a> for primitive-typed inner lists.</div>
 </div>
 </section>
 </li>

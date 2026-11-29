@@ -2527,7 +2527,7 @@ raw form of a <code>FILE</code> group is the <code>PqStruct</code> of its childr
 which reads whatever values they hold.</p>
 <h2 id="typed-accessors-on-pqlist-and-pqmapentry">Typed accessors on PqList and PqMap.Entry<a class="headerlink" href="#typed-accessors-on-pqlist-and-pqmapentry" title="Permanent link">&para;</a></h2>
 <p><code>PqList</code> has <code>strings()</code> / <code>dates()</code> / <code>times()</code> / <code>timestamps()</code> / <code>decimals()</code> / <code>uuids()</code> /
-<code>intervals()</code> / <code>floats()</code> / <code>booleans()</code> / <code>files()</code>, each returning <code>List&lt;T&gt;</code>, and <code>PqMap.Entry</code>
+<code>intervals()</code> / <code>files()</code>, each returning <code>List&lt;T&gt;</code>, and <code>PqMap.Entry</code>
 the matching <code>getStringValue()</code> / <code>getDateValue()</code> / <code>getIntervalValue()</code> / <code>getFileValue()</code> /
 etc., which avoid the boxed <code>Object</code> return of <code>getValue()</code>.</p>
 <p><code>PqMap.Entry</code>'s typed key accessors are <code>getStringKey()</code> / <code>getIntKey()</code> / <code>getLongKey()</code> /
@@ -2536,10 +2536,51 @@ read through <code>getKey()</code> (decoded) and <code>getRawKey()</code> (raw).
 lookup (<code>containsKey</code>, <code>getValue(key)</code>, <code>getRawValue(key)</code>), throws <code>IllegalArgumentException</code> on a
 key of another physical type or a group key; the message names the key's type and the accessor that
 reads it.</p>
-<p><code>PqList.ints()</code> / <code>longs()</code> / <code>doubles()</code> return <code>PqIntList</code> / <code>PqLongList</code> / <code>PqDoubleList</code>, which
-expose <code>PrimitiveIterator.OfInt</code> / <code>OfLong</code> / <code>OfDouble</code>, <code>int get(int)</code>, and <code>int[] toArray()</code>
-without boxing. For nested <code>list&lt;list&lt;int&gt;&gt;</code> (or <code>&lt;long&gt;</code> / <code>&lt;double&gt;</code>), iterate the outer list via
-<code>lists()</code> and call <code>ints()</code> / <code>longs()</code> / <code>doubles()</code> on each inner <code>PqList</code>.</p>
+<p>A list of primitives reads without boxing through these views:</p>
+<table>
+<thead>
+<tr>
+<th>Accessor</th>
+<th>Element</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ints()</code></td>
+<td><code>INT32</code>, any annotation</td>
+<td><code>PqIntList</code></td>
+</tr>
+<tr>
+<td><code>longs()</code></td>
+<td><code>INT64</code>, any annotation</td>
+<td><code>PqLongList</code></td>
+</tr>
+<tr>
+<td><code>floats()</code></td>
+<td><code>FLOAT</code>, or <code>FIXED_LEN_BYTE_ARRAY(2)</code> annotated <code>FLOAT16</code> (widened to <code>float</code>)</td>
+<td><code>PqFloatList</code></td>
+</tr>
+<tr>
+<td><code>doubles()</code></td>
+<td><code>DOUBLE</code></td>
+<td><code>PqDoubleList</code></td>
+</tr>
+<tr>
+<td><code>booleans()</code></td>
+<td><code>BOOLEAN</code></td>
+<td><code>PqBooleanList</code></td>
+</tr>
+</tbody>
+</table>
+<p>Each view has <code>size()</code>, <code>isEmpty()</code>, <code>isNull(int)</code>, a primitive <code>get(int)</code>, and <code>toArray()</code>, which
+returns a new primitive array. <code>PqIntList</code>, <code>PqLongList</code> and <code>PqDoubleList</code> also have a
+<code>PrimitiveIterator.OfInt</code> / <code>OfLong</code> / <code>OfDouble</code> and <code>forEach</code>. A view returns the stored value of
+an annotated element (the days of a <code>DATE</code>, the unscaled value of a <code>DECIMAL</code>); <code>floats()</code> alone
+converts. On a null element <code>get(int)</code>, <code>toArray()</code>, the iterator and <code>forEach</code> throw
+<code>NullPointerException</code>; <code>values()</code> returns <code>null</code> for it. A view of an element it does not read,
+a group element included, throws <code>IllegalArgumentException</code>. For nested <code>list&lt;list&lt;int&gt;&gt;</code>, iterate
+the outer list via <code>lists()</code> and call <code>ints()</code> on each inner <code>PqList</code>.</p>
 <h2 id="value-lifetime">Value lifetime<a class="headerlink" href="#value-lifetime" title="Permanent link">&para;</a></h2>
 <p>A value an accessor returns does not change when the reader moves to another row, and can be held
 for as long as the caller needs it. The reader reads rows in batches; some values refer to the
@@ -2564,7 +2605,7 @@ batch their row was read from, and while such a value is reachable, that batch s
 <td>the value alone</td>
 </tr>
 <tr>
-<td><code>PqStruct</code>, <code>PqList</code>, <code>PqMap</code>, <code>PqMap.Entry</code>, <code>PqIntList</code>, <code>PqLongList</code>, <code>PqDoubleList</code>, the <code>List</code> views of the typed <code>PqList</code> accessors</td>
+<td><code>PqStruct</code>, <code>PqList</code>, <code>PqMap</code>, <code>PqMap.Entry</code>, <code>PqIntList</code>, <code>PqLongList</code>, <code>PqFloatList</code>, <code>PqDoubleList</code>, <code>PqBooleanList</code>, the <code>List</code> views of the typed <code>PqList</code> accessors</td>
 <td><code>getStruct</code>, <code>getList</code>, <code>getMap</code>, <code>getEntries()</code>, <code>structs()</code>, <code>lists()</code>, <code>maps()</code>, <code>ints()</code>, <code>strings()</code> and the other typed views</td>
 <td>the values of every projected column in the row's batch</td>
 </tr>
@@ -2729,7 +2770,11 @@ specific exception type is unspecified and may change between releases — do no
 normal control flow. Reading a column that does not hold text as a string is specified: the string
 accessors listed under <a href="#text-columns">Text columns</a> throw <code>IllegalArgumentException</code>, as their
 <code>@throws</code> records, and so do <code>PqMap.Entry</code>'s typed key accessors and the <code>PqMap</code> key lookups on a
-key of another type or a group key. If the column type isn't known statically, check it up front via
+key of another type or a group key. So does a typed view of a <code>PqList</code> whose element it does not
+read: every typed view of a list of groups (structs, lists, maps), other than <code>structs()</code>,
+<code>lists()</code>, <code>maps()</code>, <code>variants()</code> and <code>files()</code>, throws <code>IllegalArgumentException</code>, and so does a
+primitive view (<code>ints()</code>, <code>longs()</code>, <code>floats()</code>, <code>doubles()</code>, <code>booleans()</code>) of an element of another
+physical type. If the column type isn't known statically, check it up front via
 <code>reader.getFileSchema().getColumn(name)</code> and inspect the returned <code>ColumnSchema</code>'s <code>type()</code> /
 <code>logicalType()</code> — see <a href="../../how-to/metadata/">Inspect File Metadata</a>.</p>
 <p>A column whose annotation its physical type cannot carry is not an error. <code>FLOAT16</code> is defined as
@@ -2933,8 +2978,8 @@ forms. Hardwood reads both as lists, so <code>getList</code> returns a <code>PqL
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/1c51cddd6eb0f9c4d101fccb6bb31d37b6c56f4f" target="_blank" rel="noopener">
-      1c51cddd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/aaca4ae2dd159a9a8ac00e3b4b0bee68ba98d07e" target="_blank" rel="noopener">
+      aaca4ae2
     </a>
   
 </div>
