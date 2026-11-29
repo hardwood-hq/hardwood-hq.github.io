@@ -60,7 +60,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#logicalType(dev.hardwood.metadata.LogicalType)" tabindex="0">logicalType(LogicalType)</a></li>
 <li><a href="#typeLength(int)" tabindex="0">typeLength(int)</a></li>
 <li><a href="#fieldId(int)" tabindex="0">fieldId(int)</a></li>
 </ol>
@@ -85,8 +84,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static final class </span><span class="element-name type-name-label">FileSchema.PrimitiveBuilder</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Sets the optional attributes of a primitive leaf: a column, a list element, a map key or
-a map value. Each attribute can be set one time.</div>
+<div class="block">Sets the optional attributes of an unannotated primitive leaf: a column, a list element, or a
+map key or value. Each attribute can be set one time.</div>
 </div>
 </section>
 <section class="summary">
@@ -108,14 +107,9 @@ a map value. Each attribute can be set one time.</div>
 <div class="block">Set the field id (<code>field_id</code> in <code>parquet.thrift</code>).</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FileSchema.PrimitiveBuilder.html" title="class in dev.hardwood.schema">FileSchema.PrimitiveBuilder</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#logicalType(dev.hardwood.metadata.LogicalType)" class="member-name-link">logicalType</a><wbr>(<a href="../metadata/LogicalType.html" title="interface in dev.hardwood.metadata">LogicalType</a>&nbsp;logicalType)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#typeLength(int)" class="member-name-link">typeLength</a><wbr>(int&nbsp;typeLength)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Set the logical type annotation.</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FileSchema.PrimitiveBuilder.html" title="class in dev.hardwood.schema">FileSchema.PrimitiveBuilder</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#typeLength(int)" class="member-name-link">typeLength</a><wbr>(int&nbsp;typeLength)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Set the fixed byte length of a <code>FIXED_LEN_BYTE_ARRAY</code> leaf.</div>
+<div class="block">Set the fixed byte length of a <code>FIXED_LEN_BYTE_ARRAY</code> leaf, which it requires.</div>
 </div>
 </div>
 </div>
@@ -135,27 +129,11 @@ a map value. Each attribute can be set one time.</div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="logicalType(dev.hardwood.metadata.LogicalType)">
-<h3>logicalType</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="FileSchema.PrimitiveBuilder.html" title="class in dev.hardwood.schema">FileSchema.PrimitiveBuilder</a></span>&nbsp;<span class="element-name">logicalType</span><wbr><span class="parameters">(<a href="../metadata/LogicalType.html" title="interface in dev.hardwood.metadata">LogicalType</a>&nbsp;logicalType)</span></div>
-<div class="block">Set the logical type annotation. It must be legal for the leaf's physical type. A leaf
-whose lambda does not call this method is unannotated.</div>
-<dl class="notes">
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>logicalType</code> is <code>null</code>, or the logical type is
-already set</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="typeLength(int)">
 <h3>typeLength</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="FileSchema.PrimitiveBuilder.html" title="class in dev.hardwood.schema">FileSchema.PrimitiveBuilder</a></span>&nbsp;<span class="element-name">typeLength</span><wbr><span class="parameters">(int&nbsp;typeLength)</span></div>
-<div class="block">Set the fixed byte length of a <code>FIXED_LEN_BYTE_ARRAY</code> leaf. It is necessary only if the
-annotation does not imply a length.</div>
+<div class="block">Set the fixed byte length of a <code>FIXED_LEN_BYTE_ARRAY</code> leaf, which it requires.</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the type length is already set. The leaf

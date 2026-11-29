@@ -593,10 +593,13 @@ list is already set, or <code>offsets</code> is empty</dd>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ColumnBatch.html" title="class in dev.hardwood.writer">ColumnBatch</a></span>&nbsp;<span class="element-name">map</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;mapPath,
  int[]&nbsp;offsets)</span></div>
 <div class="block">Sets the entry offsets of a <code>MAP</code>, addressed by the map group's dot-separated path.
-A thin alias over [#list(String, int[])]: the map's <code>key</code> and <code>value</code> leaves share
-this one offsets array, <code>offsets[i+1] - offsets[i]</code> being the number of entries of
-map <code>i</code>, and a zero delta an empty map. The key and value leaves are filled through the
-setters for their types at <code>&lt;mapPath&gt;.key_value.key</code> and <code>&lt;mapPath&gt;.key_value.value</code>.</div>
+A thin alias over [#list(String, int[])]: the map's key and value share this one offsets
+array, <code>offsets[i+1] - offsets[i]</code> being the number of entries of map <code>i</code>, and a zero
+delta an empty map. A primitive key or value is filled through the setter for its type at
+<code>&lt;mapPath&gt;.key_value.key</code> or <code>&lt;mapPath&gt;.key_value.value</code>; a group key or value is
+described beneath that path like any other group, a struct key's fields at
+<code>&lt;mapPath&gt;.key_value.key.&lt;field&gt;</code> and a <code>LIST</code> key with its own [#list(String, int[])]
+offsets at <code>&lt;mapPath&gt;.key_value.key</code>.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>mapPath</code> - the map group's path (e.g. <code>&quot;props&quot;</code>)</dd>

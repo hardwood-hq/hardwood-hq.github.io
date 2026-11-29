@@ -2273,11 +2273,20 @@
 <h1 id="release-notes">Release Notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <p>See <a href="https://github.com/hardwood-hq/hardwood/releases">GitHub Releases</a> for downloads and more information.</p>
 <h2 id="110cr2-unreleased">1.1.0.CR2 (unreleased)<a class="headerlink" href="#110cr2-unreleased" title="Permanent link">&para;</a></h2>
+<p>Highlights of this release:</p>
+<ul>
+<li>A map key can be a group: a <code>struct</code>, <code>LIST</code>, <code>MAP</code> or <code>FILE</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
+</ul>
 <p><strong>Breaking Changes:</strong></p>
 <ul>
 <li><code>PqList.floats()</code> returns a <code>PqFloatList</code> and <code>PqList.booleans()</code> a <code>PqBooleanList</code> instead of a <code>List&lt;Float&gt;</code> / <code>List&lt;Boolean&gt;</code>, reading the elements without boxing (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
 <li><code>get(int)</code> and <code>toArray()</code> of <code>PqList.floats()</code> and <code>booleans()</code> throw <code>NullPointerException</code> on a null element, which the boxed <code>List</code> returned as <code>null</code>; <code>PqList.values()</code> still returns <code>null</code> for it (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
 <li>The typed views of a <code>PqList</code> throw <code>IllegalArgumentException</code> for an element they do not read: the primitive views for an element of another physical type, and every leaf view for a group element, where <code>ints()</code>, <code>longs()</code>, <code>doubles()</code> and <code>binaries()</code> on a list of lists or of structs returned wrong values (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
+</ul>
+<p><strong>Changes to 1.1 preview API:</strong></p>
+<ul>
+<li><code>FileSchema</code> builders declare an annotated primitive by its annotation, which implies the physical type, as in <code>primitive("user", LogicalType.string(), OPTIONAL)</code>; <code>PrimitiveBuilder.logicalType(...)</code> is removed, and <code>AnnotatedPrimitiveBuilder.physicalType(...)</code> picks another physical type the annotation is legal on (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
+<li>The <code>map(...)</code> verbs declare the key in a <code>KeyBuilder</code> lambda instead of taking its <code>PhysicalType</code>, as in <code>map("attributes", OPTIONAL, key -&gt; key.primitive(LogicalType.string()), value -&gt; ...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 </ul>
 <h2 id="110cr1-2026-11-24">1.1.0.CR1 (2026-11-24)<a class="headerlink" href="#110cr1-2026-11-24" title="Permanent link">&para;</a></h2>
 <p><a href="https://www.morling.dev/blog/s3-writes-parallel-encoding-alp-hardwood-1-1-0-cr1/">Announcement blog post</a> ·
@@ -2649,8 +2658,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/aaca4ae2dd159a9a8ac00e3b4b0bee68ba98d07e" target="_blank" rel="noopener">
-      aaca4ae2
+    <a href="https://github.com/hardwood-hq/hardwood/tree/2b61695825a2d77e6b9b4aaf0d346ec66ec45f98" target="_blank" rel="noopener">
+      2b616958
     </a>
   
 </div>
