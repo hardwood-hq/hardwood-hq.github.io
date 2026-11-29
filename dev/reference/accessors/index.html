@@ -2510,7 +2510,9 @@ their logical-type representation:</p>
   <code>PqStruct</code> / <code>PqList</code> / <code>PqMap</code>, with <code>byte[]</code> for un-annotated <code>BYTE_ARRAY</code> /
   <code>FIXED_LEN_BYTE_ARRAY</code> columns.</li>
 <li><code>PqStruct.getValue(name)</code>: same decoded mapping for nested struct fields.</li>
-<li><code>PqMap.Entry.getKey()</code> / <code>getValue()</code>: same decoded mapping for map keys and values.</li>
+<li><code>PqMap.Entry.getKey()</code> / <code>getValue()</code>: same decoded mapping for map keys and values. A key that
+  is a group (a struct, a <code>LIST</code> or a <code>MAP</code>) is returned as its <code>PqStruct</code> /
+  <code>PqList</code> / <code>PqMap</code>, as a value is.</li>
 <li><code>PqList.get(index)</code> / <code>PqList.values()</code>: same decoded mapping for list elements.</li>
 </ul>
 <p>The generic accessors, <code>PqList.iterator</code> included, return an un-annotated <code>BYTE_ARRAY</code> as
@@ -2529,8 +2531,11 @@ which reads whatever values they hold.</p>
 the matching <code>getStringValue()</code> / <code>getDateValue()</code> / <code>getIntervalValue()</code> / <code>getFileValue()</code> /
 etc., which avoid the boxed <code>Object</code> return of <code>getValue()</code>.</p>
 <p><code>PqMap.Entry</code>'s typed key accessors are <code>getStringKey()</code> / <code>getIntKey()</code> / <code>getLongKey()</code> /
-<code>getBinaryKey()</code>. Other key types (DATE / TIME / TIMESTAMP / DECIMAL / UUID) are read through
-<code>getKey()</code> (decoded) and <code>getRawKey()</code> (raw).</p>
+<code>getBinaryKey()</code>. Other key types (DATE / TIME / TIMESTAMP / DECIMAL / UUID) and group keys are
+read through <code>getKey()</code> (decoded) and <code>getRawKey()</code> (raw). A typed key accessor, and a <code>PqMap</code>
+lookup (<code>containsKey</code>, <code>getValue(key)</code>, <code>getRawValue(key)</code>), throws <code>IllegalArgumentException</code> on a
+key of another physical type or a group key; the message names the key's type and the accessor that
+reads it.</p>
 <p><code>PqList.ints()</code> / <code>longs()</code> / <code>doubles()</code> return <code>PqIntList</code> / <code>PqLongList</code> / <code>PqDoubleList</code>, which
 expose <code>PrimitiveIterator.OfInt</code> / <code>OfLong</code> / <code>OfDouble</code>, <code>int get(int)</code>, and <code>int[] toArray()</code>
 without boxing. For nested <code>list&lt;list&lt;int&gt;&gt;</code> (or <code>&lt;long&gt;</code> / <code>&lt;double&gt;</code>), iterate the outer list via
@@ -2723,7 +2728,8 @@ column) is a programming error; the call fails at runtime with an unchecked exce
 specific exception type is unspecified and may change between releases — do not catch it as part of
 normal control flow. Reading a column that does not hold text as a string is specified: the string
 accessors listed under <a href="#text-columns">Text columns</a> throw <code>IllegalArgumentException</code>, as their
-<code>@throws</code> records. If the column type isn't known statically, check it up front via
+<code>@throws</code> records, and so do <code>PqMap.Entry</code>'s typed key accessors and the <code>PqMap</code> key lookups on a
+key of another type or a group key. If the column type isn't known statically, check it up front via
 <code>reader.getFileSchema().getColumn(name)</code> and inspect the returned <code>ColumnSchema</code>'s <code>type()</code> /
 <code>logicalType()</code> — see <a href="../../how-to/metadata/">Inspect File Metadata</a>.</p>
 <p>A column whose annotation its physical type cannot carry is not an error. <code>FLOAT16</code> is defined as
@@ -2927,8 +2933,8 @@ forms. Hardwood reads both as lists, so <code>getList</code> returns a <code>PqL
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/4ad52d35c80a4e9bd32aecf8e844a628632a6ae4" target="_blank" rel="noopener">
-      4ad52d35
+    <a href="https://github.com/hardwood-hq/hardwood/tree/1c51cddd6eb0f9c4d101fccb6bb31d37b6c56f4f" target="_blank" rel="noopener">
+      1c51cddd
     </a>
   
 </div>
