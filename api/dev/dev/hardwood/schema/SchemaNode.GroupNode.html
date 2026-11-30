@@ -225,7 +225,8 @@ field.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isList()" class="member-name-link">isList</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns true if this is a LIST group.</div>
+<div class="block">Returns true if this is a LIST group, which includes a group annotated
+<a href="../metadata/LogicalType.FiniteVectorType.html" title="class in dev.hardwood.metadata"><code>LogicalType.FiniteVectorType</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isMap()" class="member-name-link">isMap</a>()</code></div>
@@ -330,7 +331,8 @@ annotation, or the <a href="../metadata/LogicalType.FileType.html" title="class 
 <h3>isList</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isList</span>()</div>
-<div class="block">Returns true if this is a LIST group.</div>
+<div class="block">Returns true if this is a LIST group, which includes a group annotated
+<a href="../metadata/LogicalType.FiniteVectorType.html" title="class in dev.hardwood.metadata"><code>LogicalType.FiniteVectorType</code></a>.</div>
 </div>
 </section>
 </li>
@@ -389,7 +391,9 @@ encodings as defined in the format spec; see
 repeated group is the element — it is a genuine element struct, not a synthetic
 single-field wrapper (legacy 2-level encoding of a list whose element is itself a list).</li>
 <li>If the repeated field is a group with one field and is named either <code>array</code> or uses
-the LIST-annotated group's name with <code>_tuple</code> appended, the repeated group is the element.</li>
+the LIST-annotated group's name with <code>_tuple</code> appended, the repeated group is the element.
+A group annotated <a href="../metadata/LogicalType.FiniteVectorType.html" title="class in dev.hardwood.metadata"><code>LogicalType.FiniteVectorType</code></a> skips this rule: it always has the
+three-level structure, whatever its repeated group is named.</li>
 <li>Otherwise, the repeated field is a wrapper and its single child is the element — the
 standard <code>list</code>/<code>element</code> structure and any other single-field 3-level shape not matched
 by rules 1–4 (the child need not be named <code>element</code>).</li>

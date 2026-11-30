@@ -996,6 +996,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Store Embedding Vectors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/write-row-by-row/" class="md-nav__link">
         
   
@@ -2221,8 +2249,8 @@
 </tr>
 <tr>
 <td><code>FINITE_VECTOR</code></td>
-<td>As a <code>LIST</code>, without its declared length (<a href="https://github.com/hardwood-hq/hardwood/issues/1804">#1804</a>)</td>
-<td>No (<a href="https://github.com/hardwood-hq/hardwood/issues/1837">#1837</a>)</td>
+<td>Yes, as a <code>LIST</code> checked against its length</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td><code>LIST</code>, <code>MAP</code>, <code>FILE</code> and structs, nested</td>
@@ -2298,13 +2326,13 @@
 <td>Yes</td>
 </tr>
 <tr>
-<td><code>ALP</code></td>
+<td><code>ALP</code> (Preview)</td>
 <td>Yes</td>
 <td>Yes</td>
 </tr>
 </tbody>
 </table>
-<p>See <a href="../writer/#encodings">Encodings</a> for the writer's choice of encoding and the encodings each physical type takes.</p>
+<p>The format specification marks <code>ALP</code> as Preview: its layout is final, and readers other than Hardwood may not read it yet. The writer's <code>AUTO</code> policy never chooses it. See <a href="../writer/#encodings">Encodings</a> for the writer's choice of encoding and the encodings each physical type takes.</p>
 <h2 id="compression-codecs">Compression Codecs<a class="headerlink" href="#compression-codecs" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2409,6 +2437,16 @@
 <td>Column statistics (<code>min_value</code> / <code>max_value</code>, <code>null_count</code>, <code>nan_count</code>)</td>
 <td>Yes, used for pruning</td>
 <td>Yes</td>
+</tr>
+<tr>
+<td>Deprecated <code>min</code> / <code>max</code> statistics (legacy)</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Column orders (<code>TYPE_ORDER</code>, <code>IEEE_754_TOTAL_ORDER</code>, <code>INT96_TIMESTAMP_ORDER</code>)</td>
+<td>Yes, used for pruning</td>
+<td><code>TYPE_ORDER</code> for every column</td>
 </tr>
 <tr>
 <td><code>distinct_count</code></td>
@@ -2578,8 +2616,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/37af0902307ab9540ef112f81da71d95c26a8046" target="_blank" rel="noopener">
-      37af0902
+    <a href="https://github.com/hardwood-hq/hardwood/tree/b79db14efbcb57666b0db87262b295edcd9bda19" target="_blank" rel="noopener">
+      b79db14e
     </a>
   
 </div>

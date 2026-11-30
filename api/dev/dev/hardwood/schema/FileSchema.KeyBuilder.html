@@ -69,6 +69,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#file(java.util.function.Consumer)" tabindex="0">file(Consumer)</a></li>
 <li><a href="#list(java.util.function.Consumer)" tabindex="0">list(Consumer)</a></li>
 <li><a href="#list(java.util.function.Consumer,java.util.function.Consumer)" tabindex="0">list(Consumer, Consumer)</a></li>
+<li><a href="#finiteVector(int,java.util.function.Consumer)" tabindex="0">finiteVector(int, Consumer)</a></li>
+<li><a href="#finiteVector(int,java.util.function.Consumer,java.util.function.Consumer)" tabindex="0">finiteVector(int, Consumer, Consumer)</a></li>
 <li><a href="#map(java.util.function.Consumer,java.util.function.Consumer)" tabindex="0">map(Consumer, Consumer)</a></li>
 <li><a href="#map(java.util.function.Consumer,java.util.function.Consumer,java.util.function.Consumer)" tabindex="0">map(Consumer, Consumer, Consumer)</a></li>
 </ol>
@@ -93,7 +95,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static final class </span><span class="element-name type-name-label">FileSchema.KeyBuilder</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block"><p>Declares the key of a <code>MAP</code>: a primitive, a nested <code>struct</code>, <code>FILE</code>, <code>LIST</code> or <code>MAP</code>,
+<div class="block"><p>Declares the key of a <code>MAP</code>: a primitive, a nested <code>struct</code>, <code>FILE</code>, <code>LIST</code>, <code>FINITE_VECTOR</code> or <code>MAP</code>,
 named <code>key</code> and declared exactly once. The format requires a map key to be <code>REQUIRED</code>, so
 no verb takes a repetition. The fields of a <code>struct</code> key, the element of a <code>LIST</code> key and
 the value of a <code>MAP</code> key state their own repetition as anywhere else.</p>
@@ -123,6 +125,20 @@ the value of a <code>MAP</code> key state their own repetition as anywhere else.
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#file(java.util.function.Consumer)" class="member-name-link">file</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.GroupBuilder.html" title="class in dev.hardwood.schema">FileSchema.GroupBuilder</a>&gt;&nbsp;group)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Declare a <code>FILE</code> key whose own attributes are set by <code>group</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#finiteVector(int,java.util.function.Consumer,java.util.function.Consumer)" class="member-name-link">finiteVector</a><wbr>(int&nbsp;numElements,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.GroupBuilder.html" title="class in dev.hardwood.schema">FileSchema.GroupBuilder</a>&gt;&nbsp;group,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.VectorElementBuilder.html" title="class in dev.hardwood.schema">FileSchema.VectorElementBuilder</a>&gt;&nbsp;element)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Declare a <code>FINITE_VECTOR</code> key whose own attributes are set by <code>group</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#finiteVector(int,java.util.function.Consumer)" class="member-name-link">finiteVector</a><wbr>(int&nbsp;numElements,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.VectorElementBuilder.html" title="class in dev.hardwood.schema">FileSchema.VectorElementBuilder</a>&gt;&nbsp;element)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Declare a <code>FINITE_VECTOR</code> key, as
+<a href="FileSchema.Builder.html#finiteVector(java.lang.String,dev.hardwood.metadata.RepetitionType,int,java.util.function.Consumer)"><code>FileSchema.Builder.finiteVector(String, RepetitionType, int, Consumer)</code></a> describes.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#list(java.util.function.Consumer)" class="member-name-link">list</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.ElementBuilder.html" title="class in dev.hardwood.schema">FileSchema.ElementBuilder</a>&gt;&nbsp;element)</code></div>
@@ -324,6 +340,40 @@ key is already declared</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if an argument is <code>null</code>, no element is declared, or
 the key is already declared</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="finiteVector(int,java.util.function.Consumer)">
+<h3>finiteVector</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">finiteVector</span><wbr><span class="parameters">(int&nbsp;numElements,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.VectorElementBuilder.html" title="class in dev.hardwood.schema">FileSchema.VectorElementBuilder</a>&gt;&nbsp;element)</span></div>
+<div class="block">Declare a <code>FINITE_VECTOR</code> key, as
+<a href="FileSchema.Builder.html#finiteVector(java.lang.String,dev.hardwood.metadata.RepetitionType,int,java.util.function.Consumer)"><code>FileSchema.Builder.finiteVector(String, RepetitionType, int, Consumer)</code></a> describes.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>element</code> is <code>null</code>, <code>numElements</code> is not
+positive, <code>element</code> declares no element, the element is not one the annotation
+admits, or the key is already declared</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="finiteVector(int,java.util.function.Consumer,java.util.function.Consumer)">
+<h3>finiteVector</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">finiteVector</span><wbr><span class="parameters">(int&nbsp;numElements,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.GroupBuilder.html" title="class in dev.hardwood.schema">FileSchema.GroupBuilder</a>&gt;&nbsp;group,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="FileSchema.VectorElementBuilder.html" title="class in dev.hardwood.schema">FileSchema.VectorElementBuilder</a>&gt;&nbsp;element)</span></div>
+<div class="block">Declare a <code>FINITE_VECTOR</code> key whose own attributes are set by <code>group</code>.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if an argument is <code>null</code>, <code>numElements</code> is not
+positive, <code>element</code> declares no element, the element is not one the annotation
+admits, or the key is already declared</dd>
 </dl>
 </div>
 </section>

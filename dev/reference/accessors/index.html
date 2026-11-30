@@ -996,6 +996,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Store Embedding Vectors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/write-row-by-row/" class="md-nav__link">
         
   
@@ -1695,6 +1723,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#finite_vector-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FINITE_VECTOR groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#text-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2207,6 +2246,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#finite_vector-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FINITE_VECTOR groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#text-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2455,7 +2505,7 @@ logical-type Java representation through typed accessor methods. For the task-or
 <tr>
 <td><code>getList</code></td>
 <td>group</td>
-<td><code>LIST</code></td>
+<td><code>LIST</code>, or <code>FINITE_VECTOR</code> (see <a href="#finite_vector-groups">FINITE_VECTOR groups</a>)</td>
 <td><code>PqList</code></td>
 </tr>
 <tr>
@@ -2726,6 +2776,42 @@ match the table fails when the file is opened.</p>
 digest is lowercase hex of 32, 8, 8 and 64 characters; an <code>ETAG</code> digest, and the digest of any other
 algorithm, is taken as given. The reader returns the stored token whatever it holds; the writer
 refuses one that does not follow these rules.</p>
+<h2 id="finite_vector-groups">FINITE_VECTOR groups<a class="headerlink" href="#finite_vector-groups" title="Permanent link">&para;</a></h2>
+<p>A group annotated <code>FINITE_VECTOR(n)</code> is a <code>LIST</code> whose every non-null value holds exactly <code>n</code>
+elements. It reads as a list through <code>getList</code> and the <code>ColumnReader</code> like any other <code>LIST</code>, and its
+schema node carries the annotation: <code>((LogicalType.FiniteVectorType) group.logicalType()).numElements()</code>
+is <code>n</code>.</p>
+<p>The group has the three-level <code>LIST</code> structure, with a <code>REQUIRED</code> element of one of these types:</p>
+<table>
+<thead>
+<tr>
+<th>Element physical type</th>
+<th>Element annotation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BOOLEAN</code>, <code>FLOAT</code>, <code>DOUBLE</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>INT32</code>, <code>INT64</code></td>
+<td>none, <code>INT</code> or <code>DECIMAL</code></td>
+</tr>
+<tr>
+<td><code>FIXED_LEN_BYTE_ARRAY</code></td>
+<td><code>FLOAT16</code> or <code>DECIMAL</code></td>
+</tr>
+</tbody>
+</table>
+<p>Hardwood drops a <code>FINITE_VECTOR</code> annotation from a group of another structure or element type, as
+it drops other annotations a field cannot carry (see <a href="#type-mismatches">Type mismatches</a>). The
+group then reads as a plain list with no declared length where its only child is repeated, and
+<code>getFileSchema()</code> reports it with the <code>LIST</code> converted type alone; any other group reads as a plain
+group. The file's other columns read as declared. A non-null vector of
+another number of elements, an empty one included, fails the read with a <code>ParquetReadException</code>.
+The format also requires every element to be finite; the reader does not check this, and returns a
+NaN or infinite element as stored.</p>
 <h2 id="text-columns">Text columns<a class="headerlink" href="#text-columns" title="Permanent link">&para;</a></h2>
 <p><code>getString</code> reads a column whose stored bytes are the UTF-8 encoding of a string: a
 <code>BYTE_ARRAY</code> annotated <code>STRING</code>, <code>ENUM</code> or <code>JSON</code>, or one carrying no annotation, which older
@@ -2978,8 +3064,8 @@ forms. Hardwood reads both as lists, so <code>getList</code> returns a <code>PqL
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/37af0902307ab9540ef112f81da71d95c26a8046" target="_blank" rel="noopener">
-      37af0902
+    <a href="https://github.com/hardwood-hq/hardwood/tree/b79db14efbcb57666b0db87262b295edcd9bda19" target="_blank" rel="noopener">
+      b79db14e
     </a>
   
 </div>
