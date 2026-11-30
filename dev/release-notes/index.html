@@ -2316,6 +2316,7 @@
 <li><code>FileSchema</code> builders declare an annotated primitive by its annotation, which implies the physical type, as in <code>primitive("user", LogicalType.string(), OPTIONAL)</code>; <code>PrimitiveBuilder.logicalType(...)</code> is removed, and <code>AnnotatedPrimitiveBuilder.physicalType(...)</code> picks another physical type the annotation is legal on (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 <li>The <code>map(...)</code> verbs declare the key in a <code>KeyBuilder</code> lambda instead of taking its <code>PhysicalType</code>, as in <code>map("attributes", OPTIONAL, key -&gt; key.primitive(LogicalType.string()), value -&gt; ...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 <li><code>MapBuilder</code> writes an entry as a typed key and value, as in <code>addStringKey("region").setStringValue("eu-central-1")</code>; <code>addEntry(Consumer&lt;StructBuilder&gt;)</code> is removed, and a <code>MAP</code> whose <code>key_value</code> group has more than two fields is refused (<a href="https://github.com/hardwood-hq/hardwood/issues/2012">#2012</a>)</li>
+<li>The fixed-size <code>LIST</code> fast path is always on, and the <code>hardwood.fixed-list-fast-path</code> reader option is removed (<a href="https://github.com/hardwood-hq/hardwood/issues/2030">#2030</a>)</li>
 </ul>
 <h2 id="110cr1-2026-11-24">1.1.0.CR1 (2026-11-24)<a class="headerlink" href="#110cr1-2026-11-24" title="Permanent link">&para;</a></h2>
 <p><a href="https://www.morling.dev/blog/s3-writes-parallel-encoding-alp-hardwood-1-1-0-cr1/">Announcement blog post</a> ·
@@ -2687,8 +2688,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/b79db14efbcb57666b0db87262b295edcd9bda19" target="_blank" rel="noopener">
-      b79db14e
+    <a href="https://github.com/hardwood-hq/hardwood/tree/8279561a93214a71ef7852cee1faf50450ce91d4" target="_blank" rel="noopener">
+      8279561a
     </a>
   
 </div>
