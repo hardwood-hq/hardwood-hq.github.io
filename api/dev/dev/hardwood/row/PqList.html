@@ -352,13 +352,8 @@ timestamp) values.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">get</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
 <div class="block"><p>Get an element by index, decoded to its logical-type representation.</p>
-<p>Returns the value in the same form as the typed accessors below:
-<code>Integer</code> / <code>Long</code> / <code>Float</code> / <code>Double</code> / <code>Boolean</code> for primitives,
-<code>String</code> for STRING / ENUM / JSON, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link"><code>LocalDate</code></a> for DATE, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalTime.html" title="class or interface in java.time" class="external-link"><code>LocalTime</code></a> for TIME,
-<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link"><code>Instant</code></a> for TIMESTAMP, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link"><code>BigDecimal</code></a> for DECIMAL, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link"><code>UUID</code></a> for UUID,
-<a href="PqInterval.html" title="class in dev.hardwood.row"><code>PqInterval</code></a> for INTERVAL, <a href="PqFile.html" title="interface in dev.hardwood.row"><code>PqFile</code></a> for FILE, and <code>byte[]</code> for BYTE_ARRAY /
-FIXED_LEN_BYTE_ARRAY with no logical-type annotation. Nested groups surface as
-<a href="PqStruct.html" title="interface in dev.hardwood.row"><code>PqStruct</code></a> / <a href="PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a> / <a href="PqMap.html" title="interface in dev.hardwood.row"><code>PqMap</code></a>.</p>
+<p>Returns the value in the form <a href="FieldAccessor.html#getValue(java.lang.String)"><code>FieldAccessor.getValue(String)</code></a> returns for a field of
+the element's type.</p>
 </div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -392,10 +387,7 @@ FIXED_LEN_BYTE_ARRAY with no logical-type annotation. Nested groups surface as
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name">values</span>()</div>
 <div class="block"><p>View the elements as a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link"><code>List</code></a>, each decoded to its logical-type representation.</p>
-<p>Element types match <a href="#get(int)"><code>get(int)</code></a>: <code>Integer</code> / <code>String</code> / <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link"><code>LocalDate</code></a> /
-<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link"><code>Instant</code></a> / <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link"><code>BigDecimal</code></a> / <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link"><code>UUID</code></a> / <a href="PqInterval.html" title="class in dev.hardwood.row"><code>PqInterval</code></a> / etc., with
-<code>byte[]</code> for un-annotated BYTE_ARRAY / FIXED_LEN_BYTE_ARRAY columns and
-<a href="PqStruct.html" title="interface in dev.hardwood.row"><code>PqStruct</code></a> / <a href="PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a> / <a href="PqMap.html" title="interface in dev.hardwood.row"><code>PqMap</code></a> for nested groups. The returned list is
+<p>Element types are those <a href="#get(int)"><code>get(int)</code></a> returns. The returned list is
 a live view: each <code>get(int)</code> decodes lazily on demand.</p>
 </div>
 </div>

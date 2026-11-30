@@ -83,6 +83,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#addFile(dev.hardwood.row.PqFile)" tabindex="0">addFile(PqFile)</a></li>
 <li><a href="#addList(java.util.function.Consumer)" tabindex="0">addList(Consumer)</a></li>
 <li><a href="#addMap(java.util.function.Consumer)" tabindex="0">addMap(Consumer)</a></li>
+<li><a href="#addValue(java.lang.Object)" tabindex="0">addValue(Object)</a></li>
 </ol>
 </li>
 </ol>
@@ -255,6 +256,13 @@ itself being absent, and from the list being empty.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addUuid(java.util.UUID)" class="member-name-link">addUuid</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Appends a <code>UUID</code> entry.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="ListBuilder.html" title="interface in dev.hardwood.writer">ListBuilder</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addValue(java.lang.Object)" class="member-name-link">addValue</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Appends an entry from a value whose type is known only at runtime, in the form
+<a href="../row/PqList.html#get(int)"><code>PqList.get(int)</code></a> returns for the list's element type, so an element
+read from one file can be written to another as it is:</div>
 </div>
 </div>
 </div>
@@ -713,6 +721,41 @@ or its <code>checksum</code> is not a well-formed token (see <a href="../row/PqF
 <dd>this builder, for chaining</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the list's element is not a <code>MAP</code> group</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this builder's scope has ended</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addValue(java.lang.Object)">
+<h3>addValue</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="ListBuilder.html" title="interface in dev.hardwood.writer">ListBuilder</a></span>&nbsp;<span class="element-name">addValue</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
+<div class="block"><p>Appends an entry from a value whose type is known only at runtime, in the form
+<a href="../row/PqList.html#get(int)"><code>PqList.get(int)</code></a> returns for the list's element type, so an element
+read from one file can be written to another as it is:</p>
+<pre><code class="language-java">out.setList(&quot;tags&quot;, tags -&gt; {
+    for (Object element : in.getList(&quot;tags&quot;).values()) {
+        tags.addValue(element);
+    }
+});
+</code></pre>
+<p>The value takes the form <a href="StructBuilder.html#setValue(java.lang.String,java.lang.Object)"><code>StructBuilder.setValue(String, Object)</code></a> takes for a field of
+the element's type, and is written through the <code>addX</code> for that form, with the same
+checks. A <code>null</code> value appends a null entry, as <a href="#addNull()"><code>addNull()</code></a> does. A value of any other
+type is rejected rather than converted. A <a href="../row/PqStruct.html" title="interface in dev.hardwood.row"><code>PqStruct</code></a>,
+<a href="../row/PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a> or <a href="../row/PqMap.html" title="interface in dev.hardwood.row"><code>PqMap</code></a> is copied as <code>setValue</code> copies one.</p>
+</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>value</code> - the value, or <code>null</code></dd>
+<dt>Returns:</dt>
+<dd>this builder, for chaining</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the value is not the form the element's type takes
+(a <code>PqVariant</code> among them, <code>VARIANT</code> values not being writable), a nested value
+is rejected as its typed setter rejects it, or the value is <code>null</code> and the
+list's element is <code>REQUIRED</code></dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this builder's scope has ended</dd>
 </dl>
 </div>

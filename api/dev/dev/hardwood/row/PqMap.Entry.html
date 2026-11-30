@@ -355,13 +355,8 @@ hold text as <a href="FieldAccessor.html#getString(java.lang.String)"><code>Fiel
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">getKey</span>()</div>
 <div class="block"><p>Get the key, decoded to its logical-type representation.</p>
-<p>Returns the same form as the typed key accessors above
-(<code>Integer</code>, <code>Long</code>, <code>String</code>, <code>byte[]</code>) and additionally covers the
-long-tail logical types not exposed individually — <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link"><code>LocalDate</code></a> for
-DATE, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalTime.html" title="class or interface in java.time" class="external-link"><code>LocalTime</code></a> for TIME, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link"><code>Instant</code></a> for TIMESTAMP, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link"><code>BigDecimal</code></a>
-for DECIMAL, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link"><code>UUID</code></a> for UUID — with <code>byte[]</code> for un-annotated
-BYTE_ARRAY / FIXED_LEN_BYTE_ARRAY columns. A key that is a group is
-returned as a <a href="PqStruct.html" title="interface in dev.hardwood.row"><code>PqStruct</code></a>, a <a href="PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a> or a <a href="PqMap.html" title="interface in dev.hardwood.row"><code>PqMap</code></a>.</p>
+<p>Returns the key in the form <a href="FieldAccessor.html#getValue(java.lang.String)"><code>FieldAccessor.getValue(String)</code></a> returns for a field of
+the key's type.</p>
 <p>Use <a href="#getRawKey()"><code>getRawKey()</code></a> to obtain the underlying physical value instead.</p>
 </div>
 <dl class="notes">
@@ -668,11 +663,8 @@ reference, as for <a href="StructAccessor.html#getFile(java.lang.String)"><code>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span>&nbsp;<span class="element-name">getValue</span>()</div>
 <div class="block"><p>Get the value, decoded to its logical-type representation.</p>
-<p>Returns the same form as the typed value accessors above
-(boxed primitive, <code>String</code>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link"><code>LocalDate</code></a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalTime.html" title="class or interface in java.time" class="external-link"><code>LocalTime</code></a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link"><code>Instant</code></a>,
-<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link"><code>BigDecimal</code></a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link"><code>UUID</code></a>, <a href="PqInterval.html" title="class in dev.hardwood.row"><code>PqInterval</code></a>, <a href="PqStruct.html" title="interface in dev.hardwood.row"><code>PqStruct</code></a>, <a href="PqList.html" title="interface in dev.hardwood.row"><code>PqList</code></a>, <a href="PqMap.html" title="interface in dev.hardwood.row"><code>PqMap</code></a>, <a href="PqFile.html" title="interface in dev.hardwood.row"><code>PqFile</code></a>),
-with <code>byte[]</code> for un-annotated BYTE_ARRAY / FIXED_LEN_BYTE_ARRAY
-columns.</p>
+<p>Returns the value in the form <a href="FieldAccessor.html#getValue(java.lang.String)"><code>FieldAccessor.getValue(String)</code></a> returns for a field
+of the value's type.</p>
 <p>Use <a href="#getRawValue()"><code>getRawValue()</code></a> to obtain the underlying physical value instead.</p>
 </div>
 <dl class="notes">

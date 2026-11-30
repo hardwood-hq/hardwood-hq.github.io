@@ -3378,7 +3378,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>ListBuilder</code> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, <code>addFile</code>, <code>addNull</code>, … and <code>MapBuilder</code> has <code>addEntry</code>, whose entry struct declares the two fields <code>key</code> and <code>value</code>.</p>
+<p><code>ListBuilder</code> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, <code>addFile</code>, <code>addNull</code>, …, <code>addValue</code>, and <code>MapBuilder</code> has <code>addEntry</code>, whose entry struct declares the two fields <code>key</code> and <code>value</code>.</p>
 <p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array fails with <code>IllegalArgumentException</code>. An array holds no null entry; <code>addNull()</code> appends one.</p>
 <table>
 <thead>
@@ -3466,6 +3466,7 @@
 </tbody>
 </table>
 <p>A <code>PqStruct</code> is copied by name: each field the target struct declares takes the source's field of that name, a field the source lacks stays unset, and a source field the target does not declare is not written. A <code>PqList</code>'s elements and a <code>PqMap</code>'s entries are copied in order the same way. A <code>PqVariant</code> is rejected.</p>
+<p><code>ListBuilder.addValue(Object)</code> appends one element in the form <code>PqList.get</code> returns for the element type, which is the form <code>setValue</code> takes for a field of that type, and writes it through that type's <code>addX</code>, with its checks. A <code>null</code> appends a null element, as <code>addNull()</code> does; a value of any other Java type fails with <code>IllegalArgumentException</code>.</p>
 <p>A timestamp column's physical type sets the range of values it holds; its unit sets the precision on either:</p>
 <table>
 <thead>
@@ -3776,8 +3777,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2b61695825a2d77e6b9b4aaf0d346ec66ec45f98" target="_blank" rel="noopener">
-      2b616958
+    <a href="https://github.com/hardwood-hq/hardwood/tree/58e1b53add35113e951c8bb3303ae4891a1c3cd1" target="_blank" rel="noopener">
+      58e1b53a
     </a>
   
 </div>
