@@ -178,6 +178,8 @@ range across a partitioning of the file, regardless of where the boundary falls
 inside it.</p>
 <p><code>endExclusive &lt; startInclusive</code> is treated as an empty range. This matches callers
 that pass <code>splitStart + splitLength</code> and tolerate long overflow on tail splits.</p>
+<p>A row group with a column chunk stored in another file has no midpoint in this file, so a
+read filtered by a byte range fails on it with <code>UnsupportedOperationException</code>.</p>
 </div>
 </div>
 </section>
