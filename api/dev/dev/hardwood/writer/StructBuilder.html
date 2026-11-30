@@ -144,8 +144,8 @@ it is <code>REQUIRED</code>; <a href="#setNull(java.lang.String)"><code>setNull(
 to any of the object-typed setters does too. Setting the same field twice within one
 scope, naming a field the schema does not have, or using a setter that does not fit the
 field's declared type all throw at the call.</p>
-<p>The builder is valid only inside the lambda it was passed to. Retaining one and using it
-afterwards throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> rather than writing into a later record.</p>
+<p>The builder is valid only inside the lambda it was passed to. A retained one used while no
+scope of its field is open throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>.</p>
 <p><strong>This API is <a href="../Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> the shape may change in future releases.</p>
 </div>
 </div>
@@ -937,7 +937,7 @@ is already set in this scope</dd>
 <div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">getFieldCount</span>()</div>
 <div class="block">The number of fields this struct declares — the record's top-level fields for the
 builder <a href="RowWriter.html#writeRow(java.util.function.Consumer)"><code>RowWriter.writeRow(Consumer)</code></a> hands over, and a nested struct's own fields for the one
-<a href="#setStruct(java.lang.String,java.util.function.Consumer)"><code>setStruct(String, Consumer)</code></a> does. A <code>MAP</code> entry declares two, <code>key</code> and <code>value</code>.</div>
+<a href="#setStruct(java.lang.String,java.util.function.Consumer)"><code>setStruct(String, Consumer)</code></a> does.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the field count</dd>

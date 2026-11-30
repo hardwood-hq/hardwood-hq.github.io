@@ -3378,7 +3378,35 @@
 </tr>
 </tbody>
 </table>
-<p><code>ListBuilder</code> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, <code>addFile</code>, <code>addNull</code>, …, <code>addValue</code>, and <code>MapBuilder</code> has <code>addEntry</code>, whose entry struct declares the two fields <code>key</code> and <code>value</code>.</p>
+<p><code>ListBuilder</code> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, <code>addFile</code>, <code>addNull</code>, …, <code>addValue</code>.</p>
+<p><code>MapBuilder</code> writes an entry in two calls. An <code>addXKey</code> call (<code>addIntKey</code>, <code>addStringKey</code>, <code>addStructKey</code>, <code>addFileKey</code>, …, <code>addKey</code>) takes the key and returns a <code>MapBuilder.ValueStage</code>; one <code>setXValue</code> call on it (<code>setIntValue</code>, <code>setStringValue</code>, <code>setStructValue</code>, <code>setFileValue</code>, <code>setNullValue</code>, …, <code>setValue</code>) takes the value and returns the <code>MapBuilder</code>. <code>X</code> is the same set of types the <code>StructBuilder</code> setters take, and <code>addKey</code> / <code>setValue</code> take the forms <code>setValue</code> takes. The key is the first field of the map's <code>key_value</code> group and the value the second, whatever their names. A <code>null</code> key fails the record.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Throws <code>IllegalStateException</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addXKey</code></td>
+<td>the previous key's value is pending</td>
+</tr>
+<tr>
+<td><code>setXValue</code></td>
+<td>no key awaits a value, such as a second value for one key</td>
+</tr>
+<tr>
+<td>the filler returning</td>
+<td>the last key's value is pending</td>
+</tr>
+<tr>
+<td>any <code>MapBuilder</code> or <code>ValueStage</code> call from within one of the map's key or value fillers</td>
+<td>always</td>
+</tr>
+</tbody>
+</table>
+<p>A map whose <code>key_value</code> group holds only a key completes an entry with its key, and its <code>setXValue</code> calls throw <code>IllegalArgumentException</code>.</p>
 <p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array fails with <code>IllegalArgumentException</code>. An array holds no null entry; <code>addNull()</code> appends one.</p>
 <table>
 <thead>
@@ -3703,7 +3731,7 @@
 </tr>
 <tr>
 <td><code>IllegalArgumentException</code></td>
-<td>The input does not fit the schema, the schema is one the format does not allow, or a configuration value lies outside what it accepts, such as a <code>MAP</code> key that is not <code>REQUIRED</code>, a setter that does not fit the column's type, a column left unset or set twice, a value outside the range its annotation declares, a <code>REQUIRED</code> field a record leaves unset, a row out of the declared sort order, or a compression level outside the codec's range</td>
+<td>The input does not fit the schema, the schema is one the format does not allow, or a configuration value lies outside what it accepts, such as a <code>MAP</code> key that is not <code>REQUIRED</code>, a <code>MAP</code> entry of more than two fields, a setter that does not fit the column's type, a column left unset or set twice, a value outside the range its annotation declares, a <code>REQUIRED</code> field a record leaves unset, a row out of the declared sort order, or a compression level outside the codec's range</td>
 </tr>
 <tr>
 <td><code>IndexOutOfBoundsException</code></td>
@@ -3711,7 +3739,7 @@
 </tr>
 <tr>
 <td><code>IllegalStateException</code></td>
-<td>A call the writer's state does not allow at that point, such as a write after <code>close()</code> or after the writer has failed, using both write APIs on one file, or using a <code>ColumnBatch</code> after it has been submitted</td>
+<td>A call the writer's state does not allow at that point, such as a write after <code>close()</code> or after the writer has failed, using both write APIs on one file, using a <code>ColumnBatch</code> after it has been submitted, or a <code>MapBuilder</code> call out of order (<a href="#logical-types-and-row-setters">Logical Types and Row Setters</a>)</td>
 </tr>
 <tr>
 <td><code>IOException</code></td>
@@ -3725,7 +3753,7 @@
 </table>
 <h3 id="schema-shapes">Schema Shapes<a class="headerlink" href="#schema-shapes" title="Permanent link">&para;</a></h3>
 <p>Repetition is writable wherever a <code>LIST</code> or <code>MAP</code> annotation accounts for it. An annotated group is <code>REQUIRED</code> or <code>OPTIONAL</code> and holds exactly one <code>REPEATED</code> entry, which for a <code>MAP</code> is a group of <code>key</code> and <code>value</code>. That admits the canonical three-level <code>LIST</code> and two-level <code>MAP</code> layouts <code>FileSchema.builder</code> declares, and the legacy two-level lists a schema read from an existing file may carry: <code>LIST { repeated element }</code>, whose entry is the element, and <code>LIST { repeated group element { … } }</code>, whose entry is an element struct.</p>
-<p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected with <code>UnsupportedOperationException</code> when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields or whose key is not <code>REQUIRED</code>, and a <code>FILE</code> group with no children are rejected with <code>IllegalArgumentException</code>. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
+<p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected with <code>UnsupportedOperationException</code> when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields, more than two fields, or a key that is not <code>REQUIRED</code>, and a <code>FILE</code> group with no children are rejected with <code>IllegalArgumentException</code>. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
 <p>The row API reaches a list's values through an element node below the entry, which the legacy two-level lists do not have, so <code>rowWriter()</code> refuses those two shapes and <code>columnWriter()</code> writes them. <code>rowWriter()</code> also requires sibling field names to be unique, which the <code>ColumnBatch</code> indices and dotted paths do not.</p>
 <p>A column's maximum definition level and maximum repetition level must each be at most 255. A schema nested deeper is rejected with <code>UnsupportedOperationException</code> when the writer is created.</p>
 
@@ -3777,8 +3805,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/551a91ccb4c85be622b605003bc149498b884023" target="_blank" rel="noopener">
-      551a91cc
+    <a href="https://github.com/hardwood-hq/hardwood/tree/d929dea027a045574243e333479c7b6ddb193bd3" target="_blank" rel="noopener">
+      d929dea0
     </a>
   
 </div>

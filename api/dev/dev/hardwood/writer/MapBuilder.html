@@ -56,10 +56,29 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
-<li><a href="#addEntry(java.util.function.Consumer)" tabindex="0">addEntry(Consumer)</a></li>
+<li><a href="#addIntKey(int)" tabindex="0">addIntKey(int)</a></li>
+<li><a href="#addLongKey(long)" tabindex="0">addLongKey(long)</a></li>
+<li><a href="#addFloatKey(float)" tabindex="0">addFloatKey(float)</a></li>
+<li><a href="#addDoubleKey(double)" tabindex="0">addDoubleKey(double)</a></li>
+<li><a href="#addBooleanKey(boolean)" tabindex="0">addBooleanKey(boolean)</a></li>
+<li><a href="#addStringKey(java.lang.String)" tabindex="0">addStringKey(String)</a></li>
+<li><a href="#addBinaryKey(byte%5B%5D)" tabindex="0">addBinaryKey(byte[])</a></li>
+<li><a href="#addDateKey(java.time.LocalDate)" tabindex="0">addDateKey(LocalDate)</a></li>
+<li><a href="#addTimeKey(java.time.LocalTime)" tabindex="0">addTimeKey(LocalTime)</a></li>
+<li><a href="#addTimestampKey(java.time.Instant)" tabindex="0">addTimestampKey(Instant)</a></li>
+<li><a href="#addLocalTimestampKey(java.time.LocalDateTime)" tabindex="0">addLocalTimestampKey(LocalDateTime)</a></li>
+<li><a href="#addDecimalKey(java.math.BigDecimal)" tabindex="0">addDecimalKey(BigDecimal)</a></li>
+<li><a href="#addUuidKey(java.util.UUID)" tabindex="0">addUuidKey(UUID)</a></li>
+<li><a href="#addIntervalKey(dev.hardwood.row.PqInterval)" tabindex="0">addIntervalKey(PqInterval)</a></li>
+<li><a href="#addFileKey(dev.hardwood.row.PqFile)" tabindex="0">addFileKey(PqFile)</a></li>
+<li><a href="#addStructKey(java.util.function.Consumer)" tabindex="0">addStructKey(Consumer)</a></li>
+<li><a href="#addListKey(java.util.function.Consumer)" tabindex="0">addListKey(Consumer)</a></li>
+<li><a href="#addMapKey(java.util.function.Consumer)" tabindex="0">addMapKey(Consumer)</a></li>
+<li><a href="#addKey(java.lang.Object)" tabindex="0">addKey(Object)</a></li>
 </ol>
 </li>
 </ol>
@@ -76,27 +95,53 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
 </span><span class="modifiers">public interface </span><span class="element-name type-name-label">MapBuilder</span></div>
 <div class="block"><p>Appends the entries of one <code>MAP</code> instance.</p>
-<p>A map's entries are a repeated struct of a <code>key</code> and a <code>value</code>, so an entry is populated
-through the same <a href="StructBuilder.html" title="interface in dev.hardwood.writer"><code>StructBuilder</code></a> a nested struct uses, with those two field names:</p>
+<p>An entry is written in two calls: an <code>addXKey</code> call writes its key and returns the
+<a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer"><code>MapBuilder.ValueStage</code></a>, whose <code>setXValue</code> call writes its value and returns this builder. The names
+mirror the reader's <a href="../row/PqMap.Entry.html" title="interface in dev.hardwood.row"><code>PqMap.Entry</code></a> accessors:</p>
 <pre style="white-space:pre-wrap;"><code class="language-java">row.setMap(&quot;props&quot;, props -&gt; props
-        .addEntry(entry -&gt; entry
-                .setString(&quot;key&quot;, &quot;region&quot;)
-                .setString(&quot;value&quot;, &quot;eu-central-1&quot;)));
+        .addStringKey(&quot;region&quot;).setStringValue(&quot;eu-central-1&quot;)
+        .addStringKey(&quot;zone&quot;).setNullValue());
 </code></pre>
-<p>This shape carries every key and value type the schema can declare, including struct, list
-and map values, which a typed <code>put</code> per key/value combination could not. The <code>key</code> is
-<code>REQUIRED</code> by the format, so an entry that leaves it unset throws; the <code>value</code> follows the
-schema like any other field.</p>
+<p>The key is the first field of the map's <code>key_value</code> group and the value the second,
+whatever their names. The key is <code>REQUIRED</code> by the format, so a <code>null</code> key fails the
+record; the value follows the schema like any other field. Group keys and values are
+populated through a filler, as a nested struct, list or map field is:</p>
+<pre><code class="language-java">row.setMap(&quot;by_point&quot;, m -&gt; m
+        .addStructKey(k -&gt; k.setInt(&quot;x&quot;, 1).setInt(&quot;y&quot;, 2))
+        .setListValue(l -&gt; l.addFloats(1f, 2f)));
+</code></pre>
+<p>Every key takes exactly one value call, a null value included (<a href="MapBuilder.ValueStage.html#setNullValue()"><code>MapBuilder.ValueStage.setNullValue()</code></a>).
+A key whose value is still pending when the next key is added or the filler returns, a value
+call without a pending key, and a call to this builder from within a key's or value's filler
+all throw <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>. A map whose <code>key_value</code> group declares no value field
+completes an entry with its key; its value setters throw <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link"><code>IllegalArgumentException</code></a>.</p>
 <p>A filler that appends no entry writes an empty map, which is distinct from the absent map
 that leaving the field unset writes.</p>
-<p>The builder is valid only inside the lambda it was passed to. Retaining one and using it
-afterwards throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> rather than appending to a later map.</p>
+<p>The builder is valid only inside the lambda it was passed to. A retained one used while no
+scope of its field is open throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>.</p>
 <p><strong>This API is <a href="../Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> the shape may change in future releases.</p>
 </div>
 </div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Interface</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="MapBuilder.ValueStage.html" class="type-name-link" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Takes the value of the entry an <code>addXKey</code> call started.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -108,10 +153,102 @@ afterwards throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/ja
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.html" title="interface in dev.hardwood.writer">MapBuilder</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addEntry(java.util.function.Consumer)" class="member-name-link">addEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="StructBuilder.html" title="interface in dev.hardwood.writer">StructBuilder</a>&gt;&nbsp;filler)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addBinaryKey(byte%5B%5D)" class="member-name-link">addBinaryKey</a><wbr>(byte[]&nbsp;key)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Appends one entry, populating its <code>key</code> and <code>value</code> fields through <code>filler</code>.</div>
+<div class="block">Starts an entry with a <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addBooleanKey(boolean)" class="member-name-link">addBooleanKey</a><wbr>(boolean&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>BOOLEAN</code> key.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addDateKey(java.time.LocalDate)" class="member-name-link">addDateKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link">LocalDate</a>&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>DATE</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addDecimalKey(java.math.BigDecimal)" class="member-name-link">addDecimalKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link">BigDecimal</a>&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>DECIMAL</code> key.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addDoubleKey(double)" class="member-name-link">addDoubleKey</a><wbr>(double&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>DOUBLE</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addFileKey(dev.hardwood.row.PqFile)" class="member-name-link">addFileKey</a><wbr>(<a href="../row/PqFile.html" title="interface in dev.hardwood.row">PqFile</a>&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>FILE</code> key.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addFloatKey(float)" class="member-name-link">addFloatKey</a><wbr>(float&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>FLOAT</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addIntervalKey(dev.hardwood.row.PqInterval)" class="member-name-link">addIntervalKey</a><wbr>(<a href="../row/PqInterval.html" title="class in dev.hardwood.row">PqInterval</a>&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with an <code>INTERVAL</code> key.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addIntKey(int)" class="member-name-link">addIntKey</a><wbr>(int&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with an <code>INT32</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addKey(java.lang.Object)" class="member-name-link">addKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a key whose type is known only at runtime, in the form
+<a href="../row/PqMap.Entry.html#getKey()"><code>PqMap.Entry.getKey()</code></a> returns for the key type, so an entry read
+from one file can be written to another as it is:</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addListKey(java.util.function.Consumer)" class="member-name-link">addListKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="ListBuilder.html" title="interface in dev.hardwood.writer">ListBuilder</a>&gt;&nbsp;filler)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>LIST</code> key, populated through <code>filler</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addLocalTimestampKey(java.time.LocalDateTime)" class="member-name-link">addLocalTimestampKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDateTime.html" title="class or interface in java.time" class="external-link">LocalDateTime</a>&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a local-wall-clock <code>TIMESTAMP</code> key.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addLongKey(long)" class="member-name-link">addLongKey</a><wbr>(long&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with an <code>INT64</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addMapKey(java.util.function.Consumer)" class="member-name-link">addMapKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="MapBuilder.html" title="interface in dev.hardwood.writer">MapBuilder</a>&gt;&nbsp;filler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>MAP</code> key, populated through <code>filler</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addStringKey(java.lang.String)" class="member-name-link">addStringKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>STRING</code>, <code>ENUM</code> or <code>JSON</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addStructKey(java.util.function.Consumer)" class="member-name-link">addStructKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="StructBuilder.html" title="interface in dev.hardwood.writer">StructBuilder</a>&gt;&nbsp;filler)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a struct key, populated through <code>filler</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addTimeKey(java.time.LocalTime)" class="member-name-link">addTimeKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalTime.html" title="class or interface in java.time" class="external-link">LocalTime</a>&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>TIME</code> key.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addTimestampKey(java.time.Instant)" class="member-name-link">addTimestampKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a UTC-adjusted <code>TIMESTAMP</code> key.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#addUuidKey(java.util.UUID)" class="member-name-link">addUuidKey</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;key)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Starts an entry with a <code>UUID</code> key.</div>
 </div>
 </div>
 </div>
@@ -128,19 +265,361 @@ afterwards throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/ja
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="addEntry(java.util.function.Consumer)">
-<h3>addEntry</h3>
+<section class="detail" id="addIntKey(int)">
+<h3>addIntKey</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type"><a href="MapBuilder.html" title="interface in dev.hardwood.writer">MapBuilder</a></span>&nbsp;<span class="element-name">addEntry</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="StructBuilder.html" title="interface in dev.hardwood.writer">StructBuilder</a>&gt;&nbsp;filler)</span></div>
-<div class="block">Appends one entry, populating its <code>key</code> and <code>value</code> fields through <code>filler</code>.</div>
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addIntKey</span><wbr><span class="parameters">(int&nbsp;key)</span></div>
+<div class="block">Starts an entry with an <code>INT32</code> key.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>filler</code> - populates the entry</dd>
+<dd><code>key</code> - the key</dd>
 <dt>Returns:</dt>
-<dd>this builder, for chaining</dd>
+<dd>the stage that takes the entry's value</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the entry's <code>key</code> is left unset</dd>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this builder's scope has ended</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the key is not an <code>INT32</code> leaf, or the value is out
+of range for the key's annotation</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this builder's scope has ended, the previous entry's
+value is still pending, or the call is made from within a key's or value's filler</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="StructBuilder.html#setInt(java.lang.String,int)"><code>StructBuilder.setInt(String, int)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addLongKey(long)">
+<h3>addLongKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addLongKey</span><wbr><span class="parameters">(long&nbsp;key)</span></div>
+<div class="block">Starts an entry with an <code>INT64</code> key.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addFloatKey(float)">
+<h3>addFloatKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addFloatKey</span><wbr><span class="parameters">(float&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>FLOAT</code> key.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addDoubleKey(double)">
+<h3>addDoubleKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addDoubleKey</span><wbr><span class="parameters">(double&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>DOUBLE</code> key.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addBooleanKey(boolean)">
+<h3>addBooleanKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addBooleanKey</span><wbr><span class="parameters">(boolean&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>BOOLEAN</code> key.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addStringKey(java.lang.String)">
+<h3>addStringKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addStringKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>STRING</code>, <code>ENUM</code> or <code>JSON</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setString(java.lang.String,java.lang.String)"><code>StructBuilder.setString(String, String)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addBinaryKey(byte[])">
+<h3>addBinaryKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addBinaryKey</span><wbr><span class="parameters">(byte[]&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code> key. A <code>null</code> key fails
+the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setBinary(java.lang.String,byte%5B%5D)"><code>StructBuilder.setBinary(String, byte[])</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addDateKey(java.time.LocalDate)">
+<h3>addDateKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addDateKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" title="class or interface in java.time" class="external-link">LocalDate</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>DATE</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setDate(java.lang.String,java.time.LocalDate)"><code>StructBuilder.setDate(String, LocalDate)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addTimeKey(java.time.LocalTime)">
+<h3>addTimeKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addTimeKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalTime.html" title="class or interface in java.time" class="external-link">LocalTime</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>TIME</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setTime(java.lang.String,java.time.LocalTime)"><code>StructBuilder.setTime(String, LocalTime)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addTimestampKey(java.time.Instant)">
+<h3>addTimestampKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addTimestampKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a UTC-adjusted <code>TIMESTAMP</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setTimestamp(java.lang.String,java.time.Instant)"><code>StructBuilder.setTimestamp(String, Instant)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addLocalTimestampKey(java.time.LocalDateTime)">
+<h3>addLocalTimestampKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addLocalTimestampKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDateTime.html" title="class or interface in java.time" class="external-link">LocalDateTime</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a local-wall-clock <code>TIMESTAMP</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setLocalTimestamp(java.lang.String,java.time.LocalDateTime)"><code>StructBuilder.setLocalTimestamp(String, LocalDateTime)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addDecimalKey(java.math.BigDecimal)">
+<h3>addDecimalKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addDecimalKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link">BigDecimal</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>DECIMAL</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setDecimal(java.lang.String,java.math.BigDecimal)"><code>StructBuilder.setDecimal(String, BigDecimal)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addUuidKey(java.util.UUID)">
+<h3>addUuidKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addUuidKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>UUID</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setUuid(java.lang.String,java.util.UUID)"><code>StructBuilder.setUuid(String, UUID)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addIntervalKey(dev.hardwood.row.PqInterval)">
+<h3>addIntervalKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addIntervalKey</span><wbr><span class="parameters">(<a href="../row/PqInterval.html" title="class in dev.hardwood.row">PqInterval</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with an <code>INTERVAL</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setInterval(java.lang.String,dev.hardwood.row.PqInterval)"><code>StructBuilder.setInterval(String, PqInterval)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addFileKey(dev.hardwood.row.PqFile)">
+<h3>addFileKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addFileKey</span><wbr><span class="parameters">(<a href="../row/PqFile.html" title="interface in dev.hardwood.row">PqFile</a>&nbsp;key)</span></div>
+<div class="block">Starts an entry with a <code>FILE</code> key. A <code>null</code> key fails the record.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#addIntKey(int)"><code>addIntKey(int)</code></a></li>
+<li><a href="StructBuilder.html#setFile(java.lang.String,dev.hardwood.row.PqFile)"><code>StructBuilder.setFile(String, PqFile)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addStructKey(java.util.function.Consumer)">
+<h3>addStructKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addStructKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="StructBuilder.html" title="interface in dev.hardwood.writer">StructBuilder</a>&gt;&nbsp;filler)</span></div>
+<div class="block">Starts an entry with a struct key, populated through <code>filler</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>filler</code> - populates the key</dd>
+<dt>Returns:</dt>
+<dd>the stage that takes the entry's value</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the key is not a struct group</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this builder's scope has ended, the previous entry's
+value is still pending, or the call is made from within a key's or value's filler</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addListKey(java.util.function.Consumer)">
+<h3>addListKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addListKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="ListBuilder.html" title="interface in dev.hardwood.writer">ListBuilder</a>&gt;&nbsp;filler)</span></div>
+<div class="block">Starts an entry with a <code>LIST</code> key, populated through <code>filler</code>.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#addStructKey(java.util.function.Consumer)"><code>addStructKey(Consumer)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addMapKey(java.util.function.Consumer)">
+<h3>addMapKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addMapKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="MapBuilder.html" title="interface in dev.hardwood.writer">MapBuilder</a>&gt;&nbsp;filler)</span></div>
+<div class="block">Starts an entry with a <code>MAP</code> key, populated through <code>filler</code>.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="#addStructKey(java.util.function.Consumer)"><code>addStructKey(Consumer)</code></a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addKey(java.lang.Object)">
+<h3>addKey</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type"><a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer">MapBuilder.ValueStage</a></span>&nbsp;<span class="element-name">addKey</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;key)</span></div>
+<div class="block"><p>Starts an entry with a key whose type is known only at runtime, in the form
+<a href="../row/PqMap.Entry.html#getKey()"><code>PqMap.Entry.getKey()</code></a> returns for the key type, so an entry read
+from one file can be written to another as it is:</p>
+<pre><code class="language-java">out.setMap(&quot;props&quot;, props -&gt; {
+    for (PqMap.Entry entry : in.getMap(&quot;props&quot;).getEntries()) {
+        props.addKey(entry.getKey()).setValue(entry.getValue());
+    }
+});
+</code></pre>
+<p>The key takes the form <a href="StructBuilder.html#setValue(java.lang.String,java.lang.Object)"><code>StructBuilder.setValue(String, Object)</code></a> takes for a field of the
+key's type, and is written through the <code>addXKey</code> for that form, with the same checks. A
+<code>null</code> key fails the record. A value of any other type is rejected rather than
+converted.</p>
+</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - the key</dd>
+<dt>Returns:</dt>
+<dd>the stage that takes the entry's value</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the key is not the form the key's type takes</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this builder's scope has ended, the previous entry's
+value is still pending, or the call is made from within a key's or value's filler</dd>
 </dl>
 </div>
 </section>
