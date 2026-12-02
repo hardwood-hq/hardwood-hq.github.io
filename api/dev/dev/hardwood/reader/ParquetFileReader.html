@@ -548,11 +548,8 @@ groups: each chunk's <a href="../metadata/ColumnIndex.html" title="class in dev.
 <code>rowGroupIndex</code> of that file's <a href="../metadata/FileMetaData.html#rowGroups()"><code>FileMetaData.rowGroups()</code></a>. The call may read the file's
 footer, as <a href="#getFileMetaData(int)"><code>getFileMetaData(int)</code></a> does, but reads no index; the handle reads each index
 when it is first asked for. See <a href="RowGroupIndexes.html" title="class in dev.hardwood.reader"><code>RowGroupIndexes</code></a> for how its columns are numbered.</p>
-<p>The call may be made while row and column readers of this reader are open. For a file such
-a read is due to reach but has not, the call waits for the footer that read is loading, as
-<a href="#getFileMetaData(int)"><code>getFileMetaData(int)</code></a> does. On a context of zero threads only the read's own thread loads
-it, so that thread must not make the call for such a file before advancing the read: the
-call would not return.</p>
+<p>The call may be made while row and column readers of this reader are open, on any thread,
+that of a read included.</p>
 </div>
 <dl class="notes">
 <dt>Parameters:</dt>
