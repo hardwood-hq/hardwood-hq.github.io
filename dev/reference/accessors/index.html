@@ -2770,8 +2770,11 @@ in memory is listed under <a href="#value-lifetime">Value lifetime</a>.</p>
 </tbody>
 </table>
 <p>Every value of a group with no children is invalid. <code>getFile</code>, <code>files()</code>, <code>getFileValue()</code> and the
-generic accessors throw <code>ParquetReadException</code> for an invalid value. A group whose children do not
-match the table fails when the file is opened.</p>
+generic accessors throw <code>ParquetReadException</code> for an invalid value. Hardwood drops the <code>FILE</code>
+annotation from a group with a child the table does not list, a child listed twice, or a child of
+another type or repetition, as it drops other annotations a field cannot carry (see
+<a href="#type-mismatches">Type mismatches</a>). The group then reads as a plain group, and the file's other
+columns read as declared.</p>
 <p><code>checksum</code> holds a token <code>&lt;algorithm&gt;:&lt;digest&gt;</code>. For <code>MD5</code>, <code>CRC32</code>, <code>CRC32C</code> and <code>SHA-256</code> the
 digest is lowercase hex of 32, 8, 8 and 64 characters; an <code>ETAG</code> digest, and the digest of any other
 algorithm, is taken as given. The reader returns the stored token whatever it holds; the writer
@@ -3064,8 +3067,8 @@ forms. Hardwood reads both as lists, so <code>getList</code> returns a <code>PqL
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/26bfc1275e6795f1e44e89f302e75e2149ca14b0" target="_blank" rel="noopener">
-      26bfc127
+    <a href="https://github.com/hardwood-hq/hardwood/tree/9a4169a93b45fd1d0c9cea2258e39774aa4ba6fb" target="_blank" rel="noopener">
+      9a4169a9
     </a>
   
 </div>

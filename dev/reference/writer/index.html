@@ -3803,7 +3803,7 @@
 </table>
 <h3 id="schema-shapes">Schema Shapes<a class="headerlink" href="#schema-shapes" title="Permanent link">&para;</a></h3>
 <p>Repetition is writable wherever a <code>LIST</code> or <code>MAP</code> annotation accounts for it. An annotated group is <code>REQUIRED</code> or <code>OPTIONAL</code> and holds exactly one <code>REPEATED</code> entry, which for a <code>MAP</code> is a group of <code>key</code> and <code>value</code>. That admits the canonical three-level <code>LIST</code> and two-level <code>MAP</code> layouts <code>FileSchema.builder</code> declares, and the legacy two-level lists a schema read from an existing file may carry: <code>LIST { repeated element }</code>, whose entry is the element, and <code>LIST { repeated group element { … } }</code>, whose entry is an element struct.</p>
-<p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected with <code>UnsupportedOperationException</code> when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields, more than two fields, or a key that is not <code>REQUIRED</code>, and a <code>FILE</code> group with no children are rejected with <code>IllegalArgumentException</code>. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
+<p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected with <code>UnsupportedOperationException</code> when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields, more than two fields, or a key that is not <code>REQUIRED</code>, a <code>FILE</code> group with no children, and a <code>VARIANT</code> group whose children are not <code>metadata</code>, <code>value</code> and an optional <code>typed_value</code> are rejected with <code>IllegalArgumentException</code>. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
 <p>The row API reaches a list's values through an element node below the entry, which the legacy two-level lists do not have, so <code>rowWriter()</code> refuses those two shapes and <code>columnWriter()</code> writes them. <code>rowWriter()</code> also requires sibling field names to be unique, which the <code>ColumnBatch</code> indices and dotted paths do not.</p>
 <p>A column's maximum definition level and maximum repetition level must each be at most 255. A schema nested deeper is rejected with <code>UnsupportedOperationException</code> when the writer is created.</p>
 
@@ -3855,8 +3855,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/26bfc1275e6795f1e44e89f302e75e2149ca14b0" target="_blank" rel="noopener">
-      26bfc127
+    <a href="https://github.com/hardwood-hq/hardwood/tree/9a4169a93b45fd1d0c9cea2258e39774aa4ba6fb" target="_blank" rel="noopener">
+      9a4169a9
     </a>
   
 </div>

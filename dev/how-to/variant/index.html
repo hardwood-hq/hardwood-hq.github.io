@@ -2063,6 +2063,7 @@
 -->
 <h1 id="variant-columns">Variant Columns<a class="headerlink" href="#variant-columns" title="Permanent link">&para;</a></h1>
 <p>A Parquet column annotated with the <a href="https://parquet.apache.org/docs/file-format/types/variantencoding/"><code>VARIANT</code></a> logical type carries semi-structured, JSON-like data in a self-describing binary encoding. Physically it is a group of two required <code>BYTE_ARRAY</code> children, <code>metadata</code> and <code>value</code>, whose bytes together define a Variant value with its own type tag (object, array, string, int, etc.). <code>getVariant</code> reads both children and surfaces them through the <code>PqVariant</code> API.</p>
+<p>A file whose Variant group holds other children than <code>metadata</code>, <code>value</code> and an optional <code>typed_value</code>, or names a specification version other than <code>1</code>, opens, and <code>getFileSchema()</code> reports the group as annotated. Building a reader whose projection or filter includes one of the group's columns fails with an error naming the group; reads of the file's other columns succeed.</p>
 <div class="admonition example">
 <p class="admonition-title">Try it yourself</p>
 <p>Want to run it or explore the capabilities yourself? The <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/variant-columns"><strong>Variant Columns</strong></a> example renders every Variant type through one recursive method, including nested objects and arrays.</p>
@@ -2153,8 +2154,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/26bfc1275e6795f1e44e89f302e75e2149ca14b0" target="_blank" rel="noopener">
-      26bfc127
+    <a href="https://github.com/hardwood-hq/hardwood/tree/9a4169a93b45fd1d0c9cea2258e39774aa4ba6fb" target="_blank" rel="noopener">
+      9a4169a9
     </a>
   
 </div>

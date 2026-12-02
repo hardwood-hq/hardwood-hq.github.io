@@ -2316,6 +2316,7 @@
 <li><code>FileSchema</code> builders declare an annotated primitive by its annotation, which implies the physical type, as in <code>primitive("user", LogicalType.string(), OPTIONAL)</code>; <code>PrimitiveBuilder.logicalType(...)</code> is removed, and <code>AnnotatedPrimitiveBuilder.physicalType(...)</code> picks another physical type the annotation is legal on (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 <li>The <code>map(...)</code> verbs declare the key in a <code>KeyBuilder</code> lambda instead of taking its <code>PhysicalType</code>, as in <code>map("attributes", OPTIONAL, key -&gt; key.primitive(LogicalType.string()), value -&gt; ...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 <li><code>MapBuilder</code> writes an entry as a typed key and value, as in <code>addStringKey("region").setStringValue("eu-central-1")</code>; <code>addEntry(Consumer&lt;StructBuilder&gt;)</code> is removed, and a <code>MAP</code> whose <code>key_value</code> group has more than two fields is refused (<a href="https://github.com/hardwood-hq/hardwood/issues/2012">#2012</a>)</li>
+<li>A read touching a <code>FIXED_LEN_BYTE_ARRAY</code> column without a positive width, or a row group whose column chunks disagree with the schema, raises <code>ParquetReadException</code> instead of its subclass <code>SchemaIncompatibleException</code>, which a multi-file read now raises only for a file whose schema differs from the first file's (<a href="https://github.com/hardwood-hq/hardwood/issues/2008">#2008</a>)</li>
 <li>The fixed-size <code>LIST</code> fast path is always on, and the <code>hardwood.fixed-list-fast-path</code> reader option is removed (<a href="https://github.com/hardwood-hq/hardwood/issues/2030">#2030</a>)</li>
 </ul>
 <h2 id="110cr1-2026-11-24">1.1.0.CR1 (2026-11-24)<a class="headerlink" href="#110cr1-2026-11-24" title="Permanent link">&para;</a></h2>
@@ -2688,8 +2689,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/26bfc1275e6795f1e44e89f302e75e2149ca14b0" target="_blank" rel="noopener">
-      26bfc127
+    <a href="https://github.com/hardwood-hq/hardwood/tree/9a4169a93b45fd1d0c9cea2258e39774aa4ba6fb" target="_blank" rel="noopener">
+      9a4169a9
     </a>
   
 </div>
