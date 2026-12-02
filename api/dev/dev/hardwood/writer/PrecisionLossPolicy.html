@@ -63,6 +63,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#REJECT" tabindex="0">REJECT</a></li>
 <li><a href="#TRUNCATE" tabindex="0">TRUNCATE</a></li>
+<li><a href="#ROUND" tabindex="0">ROUND</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -95,12 +96,12 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public enum </span><span class="element-name type-name-label">PrecisionLossPolicy</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="PrecisionLossPolicy.html" title="enum class in dev.hardwood.writer">PrecisionLossPolicy</a>&gt;</span></div>
 <div class="block"><p>What <a href="RowWriter.html" title="class in dev.hardwood.writer"><code>RowWriter</code></a> does with a value carrying more precision than the column it is written
-to can hold — an <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link"><code>Instant</code></a> with microseconds into a <code>TIMESTAMP(MILLIS)</code> column,
-a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link"><code>BigDecimal</code></a> with three decimals into a <code>DECIMAL(_, 2)</code> column.</p>
+to can hold, such as an <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link"><code>Instant</code></a> with microseconds into a <code>TIMESTAMP(MILLIS)</code>
+column or a <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html" title="class or interface in java.math" class="external-link"><code>BigDecimal</code></a> with three decimals into a <code>DECIMAL(_, 2)</code> column.</p>
 <p>This governs <strong>precision</strong> only. A value the column cannot represent at all — a date
 beyond the <code>INT32</code> day range, an unscaled decimal wider than the declared precision, an
 <code>INT(8)</code> out of range, a <code>FIXED_LEN_BYTE_ARRAY</code> of the wrong length — is rejected under
-every policy, because there is no truncation that would preserve its magnitude.</p>
+every policy, because no narrowing would preserve its magnitude.</p>
 <p>The policy applies to the row-oriented layer, which converts logical-type values to their
 physical representation. The columnar <a href="ColumnBatch.html" title="class in dev.hardwood.writer"><code>ColumnBatch</code></a> API takes physical values and converts
 nothing, so nothing there can lose precision.</p>
@@ -129,10 +130,14 @@ nothing, so nothing there can lose precision.</p>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#REJECT" class="member-name-link">REJECT</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Reject the value, naming the field and the column's declared unit or scale.</div>
+<div class="block">Reject the value, naming the field and the column's declared unit, scale or type.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#TRUNCATE" class="member-name-link">TRUNCATE</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#ROUND" class="member-name-link">ROUND</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Round the value to the nearest one the column can hold, and write it.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#TRUNCATE" class="member-name-link">TRUNCATE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Drop the digits the column cannot hold, and write the value.</div>
 </div>
 </div>
@@ -185,13 +190,13 @@ the order they are declared.</div>
 <h3>REJECT</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="PrecisionLossPolicy.html" title="enum class in dev.hardwood.writer">PrecisionLossPolicy</a></span>&nbsp;<span class="element-name">REJECT</span></div>
-<div class="block"><p>Reject the value, naming the field and the column's declared unit or scale. The
+<div class="block"><p>Reject the value, naming the field and the column's declared unit, scale or type. The
 default: a narrowing that loses digits is more often a mistake about the schema than
 an intention, and the two ways to state the intention — narrowing the value at the
 call site (<code>instant.truncatedTo(ChronoUnit.MILLIS)</code>, <code>decimal.setScale(2, …)</code>) or
-selecting this policy — both leave a trace a reader of the code can see.</p>
-<p>A value that happens to be exact at the column's unit or scale is written normally;
-only one that would actually lose digits is rejected.</p>
+selecting <a href="#ROUND"><code>ROUND</code></a> or <a href="#TRUNCATE"><code>TRUNCATE</code></a> — both leave a trace a reader of the code can see.</p>
+<p>A value the column holds exactly is written normally; only one that would lose digits
+is rejected.</p>
 </div>
 </div>
 </section>
@@ -210,11 +215,35 @@ This is what <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.ba
 <li><code>DECIMAL</code>: the value is rescaled with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/RoundingMode.html#DOWN" title="class or interface in java.math" class="external-link"><code>RoundingMode.DOWN</code></a>, dropping the
 digits beyond the declared scale rather than rounding to the nearest, so the written
 value is never larger in magnitude than the one handed over.</li>
+<li><code>FLOAT16</code>: a <code>float</code> no half equals is written as the nearest half toward zero, so
+the written value is never larger in magnitude either. A value below the smallest half
+becomes a zero of its sign.</li>
 </ul>
-<p>Neither conversion rounds to the nearest representable value: both drop the digits
-that do not fit. The two differ on where a negative value lands — a timestamp floors
-toward the past, matching every other Parquet writer, while a decimal truncates toward
-zero, which is what dropping its trailing digits means.</p>
+<p>None of the conversions rounds to the nearest representable value: each drops the digits
+that do not fit. They differ on where a negative value lands — a timestamp floors
+toward the past, matching every other Parquet writer, while a decimal and a half truncate
+toward zero, which is what dropping their trailing digits means.</p>
+</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ROUND">
+<h3>ROUND</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="PrecisionLossPolicy.html" title="enum class in dev.hardwood.writer">PrecisionLossPolicy</a></span>&nbsp;<span class="element-name">ROUND</span></div>
+<div class="block"><p>Round the value to the nearest one the column can hold, and write it. A value halfway
+between two goes to the even one, IEEE 754's default rounding.</p>
+<ul>
+<li><code>TIME</code> and <code>TIMESTAMP</code>: the nearest instant at the column's unit, which may lie in the
+next second, day or year. A time of day that rounds to 24:00 is rejected.</li>
+<li><code>DECIMAL</code>: the value is rescaled with <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/RoundingMode.html#HALF_EVEN" title="class or interface in java.math" class="external-link"><code>RoundingMode.HALF_EVEN</code></a>.</li>
+<li><code>FLOAT16</code>: a <code>float</code> no half equals is written as the nearest half, as
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html#floatToFloat16(float)" title="class or interface in java.lang" class="external-link"><code>Float.floatToFloat16(float)</code></a> and other libraries convert to half precision. A value
+of magnitude 65520 or more rounds past the largest finite half and is rejected.</li>
+</ul>
+<p>A value rounded up past what the column can hold, such as <code>99.995</code> into a <code>DECIMAL(4, 2)</code>
+column, is rejected as out of range.</p>
 </div>
 </div>
 </section>

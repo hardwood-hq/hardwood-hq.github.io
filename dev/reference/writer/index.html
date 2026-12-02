@@ -3337,6 +3337,12 @@
 <td><code>float</code></td>
 </tr>
 <tr>
+<td><code>FLOAT16</code></td>
+<td><code>FIXED_LEN_BYTE_ARRAY(2)</code></td>
+<td><code>setFloat</code></td>
+<td><code>float</code>, narrowed under <code>PrecisionLossPolicy</code></td>
+</tr>
+<tr>
 <td>none</td>
 <td><code>DOUBLE</code></td>
 <td><code>setDouble</code></td>
@@ -3477,7 +3483,7 @@
 <td><code>long...</code></td>
 </tr>
 <tr>
-<td><code>FLOAT</code></td>
+<td><code>FLOAT</code>, <code>FLOAT16</code></td>
 <td><code>addFloats</code></td>
 <td><code>float...</code></td>
 </tr>
@@ -3523,7 +3529,7 @@
 </tr>
 <tr>
 <td><code>FLOAT16</code></td>
-<td><code>Float</code>; a value without an exact half-precision representation is rejected</td>
+<td><code>Float</code>, written as <code>setFloat</code> writes it</td>
 </tr>
 <tr>
 <td>other <code>BYTE_ARRAY</code>, <code>FIXED_LEN_BYTE_ARRAY</code></td>
@@ -3623,11 +3629,15 @@
 </tr>
 <tr>
 <td><code>TRUNCATE</code></td>
-<td>Drop the digits that do not fit: a <code>TIME</code> / <code>TIMESTAMP</code> value is floored to the column's unit, a <code>DECIMAL</code> rescaled with <code>RoundingMode.DOWN</code>.</td>
+<td>Drop the digits that do not fit: a <code>TIME</code> / <code>TIMESTAMP</code> value is floored to the column's unit, a <code>DECIMAL</code> rescaled with <code>RoundingMode.DOWN</code>, a <code>FLOAT16</code> value written as the nearest half-precision value toward zero.</td>
+</tr>
+<tr>
+<td><code>ROUND</code></td>
+<td>Write the nearest value the column holds, a value halfway between two going to the even one: a <code>TIME</code> / <code>TIMESTAMP</code> value rounded to the column's unit, a <code>DECIMAL</code> rescaled with <code>RoundingMode.HALF_EVEN</code>, a <code>FLOAT16</code> value written as the nearest half-precision value, as <code>Float.floatToFloat16</code> converts it.</td>
 </tr>
 </tbody>
 </table>
-<p>A value the column cannot represent at all, such as a <code>LocalDate</code> beyond the <code>INT32</code> day range or an unscaled decimal wider than the declared precision, is rejected under either policy.</p>
+<p>A value the column cannot represent at all, such as a <code>LocalDate</code> beyond the <code>INT32</code> day range, an unscaled decimal wider than the declared precision or a <code>FLOAT16</code> value of magnitude 65536 or more, is rejected under every policy. So is a value <code>ROUND</code> carries past the column's range: <code>99.995</code> into a <code>DECIMAL(4, 2)</code>, a time of day that rounds to 24:00, a <code>FLOAT16</code> value of magnitude 65520 or more. A <code>FLOAT16</code> value below the smallest half-precision value is a precision loss: <code>TRUNCATE</code> writes it as a zero of its sign, and <code>ROUND</code> does so up to half the smallest value, that half included.</p>
 <h2 id="statistics-written">Statistics Written<a class="headerlink" href="#statistics-written" title="Permanent link">&para;</a></h2>
 <p>Every column chunk carries <code>null_count</code>. <code>min</code> / <code>max</code> are computed under the column's <code>ColumnOrder</code> during encoding and written to the preferred <code>min_value</code> / <code>max_value</code> fields; the deprecated <code>min</code> / <code>max</code> fields are not written.</p>
 <ul>
@@ -3855,8 +3865,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/1a1810ae78ad5ba9196b230f1fe4b5cf1a0e807c" target="_blank" rel="noopener">
-      1a1810ae
+    <a href="https://github.com/hardwood-hq/hardwood/tree/c9715f03a2a4d8320c416cddd29f21ea9528ec94" target="_blank" rel="noopener">
+      c9715f03
     </a>
   
 </div>

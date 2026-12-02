@@ -2266,7 +2266,7 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span><span class="p">.</span><span class="na">setUuid</span><span class="p">(</span><span class="s">"external_id"</span><span class="p">,</span><span class="w"> </span><span class="n">UUID</span><span class="p">.</span><span class="na">randomUUID</span><span class="p">()));</span>
 </code></pre></div>
 <p>A setter that does not fit the field's declared type is rejected, as is a value outside the range the field's annotation declares; see <a href="../../reference/writer/#value-ranges">Value Ranges</a>.</p>
-<p>A value carrying more precision than its column can hold — an <code>Instant</code> with microseconds written to a <code>TIMESTAMP(MILLIS)</code> column — is rejected by default. Configure <code>precisionLossPolicy(PrecisionLossPolicy.TRUNCATE)</code> to drop the digits that do not fit instead.</p>
+<p>A value carrying more precision than its column can hold — an <code>Instant</code> with microseconds written to a <code>TIMESTAMP(MILLIS)</code> column — is rejected by default. Configure <code>precisionLossPolicy(PrecisionLossPolicy.ROUND)</code> to write the nearest value the column holds instead, or <code>PrecisionLossPolicy.TRUNCATE</code> to drop the digits that do not fit.</p>
 <h2 id="nulls-and-unset-fields">Nulls and Unset Fields<a class="headerlink" href="#nulls-and-unset-fields" title="Permanent link">&para;</a></h2>
 <p>An <code>OPTIONAL</code> field is null in three equivalent spellings: passing <code>null</code> to an object-typed setter, calling <code>setNull</code>, and leaving the field unset.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">rows</span><span class="p">.</span><span class="na">writeRow</span><span class="p">(</span><span class="n">row</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">row</span>
@@ -2492,8 +2492,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/1a1810ae78ad5ba9196b230f1fe4b5cf1a0e807c" target="_blank" rel="noopener">
-      1a1810ae
+    <a href="https://github.com/hardwood-hq/hardwood/tree/c9715f03a2a4d8320c416cddd29f21ea9528ec94" target="_blank" rel="noopener">
+      c9715f03
     </a>
   
 </div>
