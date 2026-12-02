@@ -2288,7 +2288,8 @@ shared pool matters, since all the files draw on the same workers. See
   column's pages, parse the footer of every file after the first and the page indexes of each row
   group, and scan a row group's dictionaries for a filter's values. The bytes of a file not in
   memory are fetched on the JVM's virtual threads. The first file's footer is parsed on the thread
-  that opens the reader. With <code>n = 0</code>, all of that work runs on your loop's thread instead
+  that opens the reader, and a <code>RowGroupIndexes</code> request fetches and parses its index on the thread
+  that makes it. With <code>n = 0</code>, all of that work runs on your loop's thread instead
   (<a href="#a-context-of-zero-threads">A context of zero threads</a>).</li>
 </ul>
 <h2 id="further-reading">Further reading<a class="headerlink" href="#further-reading" title="Permanent link">&para;</a></h2>
@@ -2351,8 +2352,8 @@ shared pool matters, since all the files draw on the same workers. See
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/9a4169a93b45fd1d0c9cea2258e39774aa4ba6fb" target="_blank" rel="noopener">
-      9a4169a9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/9ab92621260bb6f7b167a11bccd077f28940b737" target="_blank" rel="noopener">
+      9ab92621
     </a>
   
 </div>

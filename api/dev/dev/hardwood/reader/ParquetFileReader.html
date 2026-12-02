@@ -71,6 +71,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#getFileMetaData(int)" tabindex="0">getFileMetaData(int)</a></li>
 <li><a href="#getFileSchema()" tabindex="0">getFileSchema()</a></li>
 <li><a href="#isMultiFile()" tabindex="0">isMultiFile()</a></li>
+<li><a href="#getRowGroupIndexes(int)" tabindex="0">getRowGroupIndexes(int)</a></li>
+<li><a href="#getRowGroupIndexes(int,int)" tabindex="0">getRowGroupIndexes(int, int)</a></li>
 <li><a href="#rowReader()" tabindex="0">rowReader()</a></li>
 <li><a href="#buildRowReader()" tabindex="0">buildRowReader()</a></li>
 <li><a href="#columnReader(java.lang.String)" tabindex="0">columnReader(String)</a></li>
@@ -124,7 +126,8 @@ try (Hardwood hardwood = Hardwood.create();
 </code></pre>
 <p><strong>After close:</strong> the metadata accessors split on whether they can read from
 disk. <a href="#getFileMetaData(int)"><code>getFileMetaData(int)</code></a> may have to load a footer, so it throws
-<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> once the reader is closed. <a href="#getFileCount()"><code>getFileCount()</code></a>,
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> once the reader is closed, as do
+<a href="#getRowGroupIndexes(int,int)"><code>getRowGroupIndexes(int, int)</code></a> and the requests of a <a href="RowGroupIndexes.html" title="class in dev.hardwood.reader"><code>RowGroupIndexes</code></a> handle. <a href="#getFileCount()"><code>getFileCount()</code></a>,
 <a href="#getFileMetaData()"><code>getFileMetaData()</code></a> and <a href="#getFileSchema()"><code>getFileSchema()</code></a> are served from state already in
 memory and stay usable. Building a row or column reader throws
 <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> once the reader is closed, and so does a build that
@@ -250,6 +253,19 @@ every row group, no filter.</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../schema/FileSchema.html" title="class in dev.hardwood.schema">FileSchema</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFileSchema()" class="member-name-link">getFileSchema</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRowGroupIndexes(int)" class="member-name-link">getRowGroupIndexes</a><wbr>(int&nbsp;rowGroupIndex)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns a handle on the indexes of a row group of the first file, the one
+<a href="#getRowGroupIndexes(int,int)"><code>getRowGroupIndexes(int, int)</code></a> returns for file <code>0</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRowGroupIndexes(int,int)" class="member-name-link">getRowGroupIndexes</a><wbr>(int&nbsp;fileIndex,
+ int&nbsp;rowGroupIndex)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns a handle on the indexes a file stores for the column chunks of one of its row
+groups: each chunk's <a href="../metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a> and <a href="../metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a>.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isMultiFile()" class="member-name-link">isMultiFile</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -492,6 +508,63 @@ validation occurs when a row or column reader is planned.</p>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isMultiFile</span>()</div>
 <div class="block"><code>true</code> when this reader was opened over more than one input file.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getRowGroupIndexes(int)">
+<h3>getRowGroupIndexes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></span>&nbsp;<span class="element-name">getRowGroupIndexes</span><wbr><span class="parameters">(int&nbsp;rowGroupIndex)</span>
+                                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Returns a handle on the indexes of a row group of the first file, the one
+<a href="#getRowGroupIndexes(int,int)"><code>getRowGroupIndexes(int, int)</code></a> returns for file <code>0</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>rowGroupIndex</code> - the row group's index in <a href="../metadata/FileMetaData.html#rowGroups()"><code>FileMetaData.rowGroups()</code></a> of
+<a href="#getFileMetaData()"><code>getFileMetaData()</code></a></dd>
+<dt>Returns:</dt>
+<dd>a handle on the row group's indexes</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link">IndexOutOfBoundsException</a></code> - if <code>rowGroupIndex</code> is out of range</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this reader is closed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the file cannot be opened or its footer cannot be read</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getRowGroupIndexes(int,int)">
+<h3>getRowGroupIndexes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></span>&nbsp;<span class="element-name">getRowGroupIndexes</span><wbr><span class="parameters">(int&nbsp;fileIndex,
+ int&nbsp;rowGroupIndex)</span>
+                                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block"><p>Returns a handle on the indexes a file stores for the column chunks of one of its row
+groups: each chunk's <a href="../metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a> and <a href="../metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a>.</p>
+<p>Files are numbered as <a href="#getFileMetaData(int)"><code>getFileMetaData(int)</code></a> numbers them, and the row group is the one at
+<code>rowGroupIndex</code> of that file's <a href="../metadata/FileMetaData.html#rowGroups()"><code>FileMetaData.rowGroups()</code></a>. The call may read the file's
+footer, as <a href="#getFileMetaData(int)"><code>getFileMetaData(int)</code></a> does, but reads no index; the handle reads each index
+when it is first asked for. See <a href="RowGroupIndexes.html" title="class in dev.hardwood.reader"><code>RowGroupIndexes</code></a> for how its columns are numbered.</p>
+<p>The call may be made while row and column readers of this reader are open. For a file such
+a read is due to reach but has not, the call waits for the footer that read is loading, as
+<a href="#getFileMetaData(int)"><code>getFileMetaData(int)</code></a> does. On a context of zero threads only the read's own thread loads
+it, so that thread must not make the call for such a file before advancing the read: the
+call would not return.</p>
+</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>fileIndex</code> - zero-based physical input file index, in <code>[0, getFileCount())</code></dd>
+<dd><code>rowGroupIndex</code> - the row group's index in that file's <a href="../metadata/FileMetaData.html#rowGroups()"><code>FileMetaData.rowGroups()</code></a></dd>
+<dt>Returns:</dt>
+<dd>a handle on the row group's indexes</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link">IndexOutOfBoundsException</a></code> - if either index is out of range</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this reader is closed</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the file cannot be opened or its footer cannot be read</dd>
+</dl>
 </div>
 </section>
 </li>

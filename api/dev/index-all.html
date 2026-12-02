@@ -2628,6 +2628,11 @@ projection that selects it.</div>
 <dd>
 <div class="block">Returns the total number of leaf columns in this schema.</div>
 </dd>
+<dt><a href="dev/hardwood/reader/RowGroupIndexes.html#getColumnIndex(int)" class="member-name-link">getColumnIndex(int)</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></dt>
+<dd>
+<div class="block">Returns the <a href="dev/hardwood/metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a> of a column chunk: the minimum and maximum value of each of its
+pages, which pages hold only nulls, and the per-page counts the file records.</div>
+</dd>
 <dt><a href="dev/hardwood/reader/ColumnReaders.html#getColumnReader(int)" class="member-name-link">getColumnReader(int)</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ColumnReaders.html" title="class in dev.hardwood.reader">ColumnReaders</a></dt>
 <dd>
 <div class="block">Get the ColumnReader by index within the requested columns.</div>
@@ -2885,6 +2890,11 @@ field.</div>
 <div class="block">Get a field whose Variant type is OBJECT and unwrap it as a nested
 <a href="dev/hardwood/row/PqVariantObject.html" title="interface in dev.hardwood.row"><code>PqVariantObject</code></a> view.</div>
 </dd>
+<dt><a href="dev/hardwood/reader/RowGroupIndexes.html#getOffsetIndex(int)" class="member-name-link">getOffsetIndex(int)</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></dt>
+<dd>
+<div class="block">Returns the <a href="dev/hardwood/metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a> of a column chunk: the location in the file and the first row of
+each of its data pages, as <a href="dev/hardwood/metadata/OffsetIndex.html#pageLocations()"><code>OffsetIndex.pageLocations()</code></a>.</div>
+</dd>
 <dt><a href="dev/hardwood/metadata/ColumnIndex.html#getPageCount()" class="member-name-link">getPageCount()</a> - Method in record class dev.hardwood.metadata.<a href="dev/hardwood/metadata/ColumnIndex.html" title="class in dev.hardwood.metadata">ColumnIndex</a></dt>
 <dd>
 <div class="block">Returns the number of pages described by this index.</div>
@@ -2946,6 +2956,16 @@ logical-type decoding.</div>
 <dt><a href="dev/hardwood/schema/FileSchema.html#getRootNode()" class="member-name-link">getRootNode()</a> - Method in class dev.hardwood.schema.<a href="dev/hardwood/schema/FileSchema.html" title="class in dev.hardwood.schema">FileSchema</a></dt>
 <dd>
 <div class="block">Returns the hierarchical schema tree representation.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/ParquetFileReader.html#getRowGroupIndexes(int)" class="member-name-link">getRowGroupIndexes(int)</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></dt>
+<dd>
+<div class="block">Returns a handle on the indexes of a row group of the first file, the one
+<a href="dev/hardwood/reader/ParquetFileReader.html#getRowGroupIndexes(int,int)"><code>ParquetFileReader.getRowGroupIndexes(int, int)</code></a> returns for file <code>0</code>.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/ParquetFileReader.html#getRowGroupIndexes(int,int)" class="member-name-link">getRowGroupIndexes(int, int)</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></dt>
+<dd>
+<div class="block">Returns a handle on the indexes a file stores for the column chunks of one of its row
+groups: each chunk's <a href="dev/hardwood/metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a> and <a href="dev/hardwood/metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a>.</div>
 </dd>
 <dt><a href="dev/hardwood/avro/AvroRowReader.html#getSchema()" class="member-name-link">getSchema()</a> - Method in class dev.hardwood.avro.<a href="dev/hardwood/avro/AvroRowReader.html" title="class in dev.hardwood.avro">AvroRowReader</a></dt>
 <dd>
@@ -5523,6 +5543,11 @@ them is read.</div>
 <dd>&nbsp;</dd>
 <dt><a href="dev/hardwood/jfr/RowGroupScannedEvent.html#rowGroupIndex" class="member-name-link">rowGroupIndex</a> - Variable in class dev.hardwood.jfr.<a href="dev/hardwood/jfr/RowGroupScannedEvent.html" title="class in dev.hardwood.jfr">RowGroupScannedEvent</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="dev/hardwood/reader/RowGroupIndexes.html" class="type-name-link" title="class in dev.hardwood.reader">RowGroupIndexes</a> - Class in <a href="dev/hardwood/reader/package-summary.html">dev.hardwood.reader</a></dt>
+<dd>
+<div class="block">The indexes a file stores for the column chunks of one row group: each chunk's <a href="dev/hardwood/metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a>
+and <a href="dev/hardwood/metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a>.</div>
+</dd>
 <dt><a href="dev/hardwood/reader/RowGroupPredicate.html" class="type-name-link" title="interface in dev.hardwood.reader">RowGroupPredicate</a> - Interface in <a href="dev/hardwood/reader/package-summary.html">dev.hardwood.reader</a></dt>
 <dd>
 <div class="block">A predicate over row groups, used to select which row groups a reader scans.</div>
