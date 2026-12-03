@@ -2393,6 +2393,7 @@ encoding automatically:</p>
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="p">}</span>
 </code></pre></div>
 <p>When combined with a filter, the limit applies to the number of <strong>matching</strong> rows, not the total number of scanned rows.</p>
+<p><code>ColumnReaderBuilder</code> and <code>ColumnReadersBuilder</code> take <code>head(long)</code> with the same meaning.</p>
 <h2 id="split-aware-reading">Split-Aware Reading<a class="headerlink" href="#split-aware-reading" title="Permanent link">&para;</a></h2>
 <p>When you partition a file across parallel readers (Flink <code>BulkFormat</code>, Spark file source, MapReduce-style splits), each reader is assigned a byte range and is responsible for only the row groups owned by it. Express this with <code>RowGroupPredicate.byteRange(start, end)</code>, passed to any builder's <code>filter(...)</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.reader.RowGroupPredicate</span><span class="p">;</span>
@@ -2446,6 +2447,7 @@ encoding automatically:</p>
 </code></pre></div>
 <p><code>skip == 0</code> is the no-op default. <code>skip &gt;= totalRows</code> produces an empty reader. The seek lands at row-group granularity: rows before the offset within the target row group are read and discarded.</p>
 <p>For multi-file readers, physical <code>skip(N)</code> is a global offset across the input files in order. Hardwood reads the footers of skipped files to count their rows, but skipped files' data pages are not fetched or decoded.</p>
+<p><code>ColumnReaderBuilder</code> and <code>ColumnReadersBuilder</code> take <code>skip(long)</code> with the same meaning, with and without a filter.</p>
 <p><strong>With a filter,</strong> <code>skip(n)</code> discards the first <code>n</code> rows that match the predicate. The reader decodes earlier row groups to count matches, pruning only those whose statistics prove no match. A <code>skip</code> past the number of matching rows yields an empty reader rather than throwing.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">// Skip the first 150 rows matching the predicate, then read the next 20.</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1">// OFFSET 150 LIMIT 20 over the filtered relation.</span>
@@ -2507,8 +2509,8 @@ encoding automatically:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/531615956ccf83910d4c80772557a5a178ae7575" target="_blank" rel="noopener">
-      53161595
+    <a href="https://github.com/hardwood-hq/hardwood/tree/ef7d07bda6f7173fb3285b9f38fb4e03d11da88f" target="_blank" rel="noopener">
+      ef7d07bd
     </a>
   
 </div>

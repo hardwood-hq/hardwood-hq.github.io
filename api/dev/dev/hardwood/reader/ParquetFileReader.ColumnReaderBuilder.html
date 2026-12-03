@@ -63,6 +63,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#filter(dev.hardwood.reader.FilterPredicate)" tabindex="0">filter(FilterPredicate)</a></li>
 <li><a href="#filter(dev.hardwood.reader.RowGroupPredicate)" tabindex="0">filter(RowGroupPredicate)</a></li>
 <li><a href="#batchSize(int)" tabindex="0">batchSize(int)</a></li>
+<li><a href="#head(long)" tabindex="0">head(long)</a></li>
+<li><a href="#skip(long)" tabindex="0">skip(long)</a></li>
 <li><a href="#build()" tabindex="0">build()</a></li>
 </ol>
 </li>
@@ -129,6 +131,19 @@ with a projection.</p>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Apply a row-group selection predicate (e.g. byte-range, for split-aware reading).</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#head(long)" class="member-name-link">head</a><wbr>(long&nbsp;maxRows)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Limit to the first <code>maxRows</code> rows, as <a href="ParquetFileReader.RowReaderBuilder.html#head(long)"><code>ParquetFileReader.RowReaderBuilder.head(long)</code></a>: with a
+<a href="#filter(dev.hardwood.reader.FilterPredicate)"><code>filter(FilterPredicate)</code></a>, the first <code>maxRows</code> matching rows.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#skip(long)" class="member-name-link">skip</a><wbr>(long&nbsp;skip)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Skip leading rows before reading, as <a href="ParquetFileReader.RowReaderBuilder.html#skip(long)"><code>ParquetFileReader.RowReaderBuilder.skip(long)</code></a>: without a
+<a href="#filter(dev.hardwood.reader.FilterPredicate)"><code>filter(FilterPredicate)</code></a>, <code>skip</code> is a physical row index; with one, the number of
+matching rows to discard.</div>
+</div>
 </div>
 </div>
 </div>
@@ -185,6 +200,30 @@ fixed record count. It is at most 131,066 records, 65,533 for an
 divided by the column's average list length. Set this explicitly to
 override.</p>
 </div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="head(long)">
+<h3>head</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></span>&nbsp;<span class="element-name">head</span><wbr><span class="parameters">(long&nbsp;maxRows)</span></div>
+<div class="block">Limit to the first <code>maxRows</code> rows, as <a href="ParquetFileReader.RowReaderBuilder.html#head(long)"><code>ParquetFileReader.RowReaderBuilder.head(long)</code></a>: with a
+<a href="#filter(dev.hardwood.reader.FilterPredicate)"><code>filter(FilterPredicate)</code></a>, the first <code>maxRows</code> matching rows. A row is a record: on a
+repeated column, a record and all its leaf values are kept or dropped together.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="skip(long)">
+<h3>skip</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></span>&nbsp;<span class="element-name">skip</span><wbr><span class="parameters">(long&nbsp;skip)</span></div>
+<div class="block">Skip leading rows before reading, as <a href="ParquetFileReader.RowReaderBuilder.html#skip(long)"><code>ParquetFileReader.RowReaderBuilder.skip(long)</code></a>: without a
+<a href="#filter(dev.hardwood.reader.FilterPredicate)"><code>filter(FilterPredicate)</code></a>, <code>skip</code> is a physical row index; with one, the number of
+matching rows to discard. Composes with <a href="#head(long)"><code>head(long)</code></a> (<code>skip(n).head(k)</code> is
+<code>OFFSET n LIMIT k</code>) and with <a href="#filter(dev.hardwood.reader.RowGroupPredicate)"><code>filter(RowGroupPredicate)</code></a> over the kept row groups.
+A row is a record, as for <a href="#head(long)"><code>head(long)</code></a>.</div>
 </div>
 </section>
 </li>

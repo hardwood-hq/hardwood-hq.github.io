@@ -2310,8 +2310,8 @@ for the bloom filters it checks; a filtered read adds one request per dictionary
 Column projection, page-level predicate pushdown,
 and <code>head(n)</code> on an unfiltered read narrow the byte ranges before coalescing.</p>
 <p>Without a row limit, the reader fetches all projected (and filtered) column data for an entire
-row group when any column enters it, even if the consumer stops reading early. <code>head(n)</code> on the
-<code>buildRowReader()</code> builder truncates each column's fetch to the pages covering the needed rows.
+row group when any column enters it, even if the consumer stops reading early. <code>head(n)</code>, on the
+row and the column builders, truncates each column's fetch to the pages covering the needed rows.
 With a filter, <code>head(n)</code> counts matching rows, which are not known before the pages are decoded,
 so it does not narrow the fetch.</p>
 <h2 id="range-backing">Range backing<a class="headerlink" href="#range-backing" title="Permanent link">&para;</a></h2>
@@ -2463,8 +2463,8 @@ properties:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/531615956ccf83910d4c80772557a5a178ae7575" target="_blank" rel="noopener">
-      53161595
+    <a href="https://github.com/hardwood-hq/hardwood/tree/ef7d07bda6f7173fb3285b9f38fb4e03d11da88f" target="_blank" rel="noopener">
+      ef7d07bd
     </a>
   
 </div>
