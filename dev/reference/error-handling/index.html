@@ -2241,7 +2241,8 @@ unwrapping it where the stream is consumed.</p>
 <p>Every message about a file names it. A message for an invalid file also names
 the row group, column and page, leaving out any part the reader could not determine. A message for a wrong call names at most the file. An <code>IOException</code>
 an <code>InputFile</code> raises while the first file is opened or its footer read carries only the
-<code>InputFile</code>'s own message. An unchecked exception a <code>MetadataSource</code> raises
+<code>InputFile</code>'s own message. A local file that is not there fails as
+<code>&lt;path&gt;: File not found</code>, and one that may not be read as <code>&lt;path&gt;: Permission denied</code>. An unchecked exception a <code>MetadataSource</code> raises
 reaches the caller with the file name in its message: the exception the source raised, or
 one with that exception in its cause chain (for an <code>UncheckedIOException</code>, with its
 <code>IOException</code>). A checked one reaches the caller as the source raised it when the first
@@ -2299,8 +2300,8 @@ the schema path of the offending group or column, not the file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/f9a8e1fb1d5cf983999cd7f084467e9661ffa4ed" target="_blank" rel="noopener">
-      f9a8e1fb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/7f28bccd88c4d512214308c1316503f635c29ab3" target="_blank" rel="noopener">
+      7f28bccd
     </a>
   
 </div>
