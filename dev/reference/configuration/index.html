@@ -2237,10 +2237,10 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>-Dhardwood.uselibdeflate<span class="o">=</span><span class="nb">false</span>
 </code></pre></div>
 <h2 id="simd-acceleration-with-vector-api-java-22">SIMD Acceleration with Vector API (Java 22+)<a class="headerlink" href="#simd-acceleration-with-vector-api-java-22" title="Permanent link">&para;</a></h2>
-<p>Hardwood can use the Java Vector API (SIMD) to accelerate counting the non-null values of a page. SIMD requires <strong>Java 22 or newer</strong> and the Vector API incubator module, which is added with this JVM argument:</p>
+<p>Hardwood can use the Java Vector API (SIMD) to accelerate counting the non-null values of a page and unpacking bit-packed values: definition and repetition levels, dictionary ids, and the values of <code>DELTA_BINARY_PACKED</code> and <code>ALP</code> pages. SIMD requires <strong>Java 22 or newer</strong> and the Vector API incubator module, which is added with this JVM argument:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>--add-modules<span class="w"> </span>jdk.incubator.vector
 </code></pre></div>
-<p>With the module added, Hardwood uses SIMD when the CPU's preferred vector width holds at least four 32-bit values (128 bits). It uses the preferred width of the CPU: 128-bit for SSE/NEON, 256-bit for AVX2, 512-bit for AVX-512. On Java 21, without the module, or on a CPU with narrower vectors, Hardwood uses scalar implementations that produce the same results.</p>
+<p>With the module added, Hardwood uses SIMD when the CPU's preferred vector width holds at least four 32-bit values (128 bits). It uses the preferred width of the CPU: 128-bit for SSE/NEON, 256-bit for AVX2, 512-bit for AVX-512. Bit unpacking uses SIMD only on x86 CPUs with AVX2 or wider and on aarch64. On Java 21, without the module, or on a CPU with narrower vectors, Hardwood uses scalar implementations that produce the same results.</p>
 <p>To run the scalar implementations (for debugging or comparison), omit the <code>--add-modules jdk.incubator.vector</code> argument.</p>
 <h2 id="jfr-java-flight-recorder-events">JFR (Java Flight Recorder) Events<a class="headerlink" href="#jfr-java-flight-recorder-events" title="Permanent link">&para;</a></h2>
 <p>Hardwood emits JFR events during file reading. Start a JFR recording to capture them:</p>
@@ -2389,8 +2389,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/fe5732cd17e4d9e66960b5102a3932258de8150f" target="_blank" rel="noopener">
-      fe5732cd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/bf1d2d3791d796afcd099962717f68d7c88d4e6b" target="_blank" rel="noopener">
+      bf1d2d37
     </a>
   
 </div>
