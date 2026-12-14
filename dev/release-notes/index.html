@@ -2359,16 +2359,42 @@
 <h2 id="110cr2-unreleased">1.1.0.CR2 (unreleased)<a class="headerlink" href="#110cr2-unreleased" title="Permanent link">&para;</a></h2>
 <p>Highlights of this release:</p>
 <ul>
+<li>New API<ul>
+<li><code>FINITE_VECTOR</code> columns, such as <a href="../how-to/embeddings/">embeddings</a>, are read and written: <code>FileSchema.Builder.finiteVector(...)</code> declares one, and <code>addFloats</code> writes a vector in one call (<a href="https://github.com/hardwood-hq/hardwood/issues/1804">#1804</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1837">#1837</a>)</li>
 <li>A map key can be a group: a <code>struct</code>, <code>LIST</code>, <code>MAP</code> or <code>FILE</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
-<li>Faster <code>FLOAT16</code> reads through the row readers: a dictionary-encoded <code>FLOAT16</code> vector column reads about three times as fast (<a href="https://github.com/hardwood-hq/hardwood/issues/2053">#2053</a>)</li>
+<li><code>ParquetFileReader.getRowGroupIndexes(...)</code> returns a row group's column and offset indexes (<a href="https://github.com/hardwood-hq/hardwood/issues/554">#554</a>)</li>
+<li>The column reader builders take <code>head(...)</code> and <code>skip(...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/433">#433</a>)</li>
+<li><code>ListBuilder</code> appends a primitive array in one call (<code>addInts</code>, <code>addFloats</code>, …) and takes <code>addValue(Object)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2014">#2014</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2015">#2015</a>)</li>
+</ul>
+</li>
+<li>Faster reads<ul>
+<li>A read of top-level columns together with a struct's leaf or a list chooses the flat or nested path per column, taking up to 70 % less time (<a href="https://github.com/hardwood-hq/hardwood/issues/1169">#1169</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1903">#1903</a>)</li>
+<li>Reads of wide schemas and many small row groups are no longer quadratic in the column or row-group count (<a href="https://github.com/hardwood-hq/hardwood/issues/1974">#1974</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1976">#1976</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1977">#1977</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1979">#1979</a>)</li>
+<li>Faster decoding of bit-packed, <code>DELTA_BINARY_PACKED</code>, <code>BYTE_STREAM_SPLIT</code> and <code>ALP</code> values and of pages with nulls (<a href="https://github.com/hardwood-hq/hardwood/issues/1998">#1998</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2002">#2002</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2124">#2124</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2003">#2003</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2006">#2006</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2127">#2127</a>)</li>
+<li>A dictionary-encoded <code>FLOAT16</code> vector column reads about three times as fast through the row readers (<a href="https://github.com/hardwood-hq/hardwood/issues/2053">#2053</a>)</li>
+<li>An integer <code>IN</code> filter covering a row group's whole range skips the per-row checks (<a href="https://github.com/hardwood-hq/hardwood/issues/1748">#1748</a>)</li>
+</ul>
+</li>
+<li>Writing numeric and string columns takes up to 11 % less time, and the row writer does less work per record (<a href="https://github.com/hardwood-hq/hardwood/issues/1787">#1787</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2093">#2093</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1514">#1514</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1045">#1045</a>)</li>
+<li>Correctness fixes<ul>
+<li>An interrupted row reader fails instead of reporting the end of its rows (<a href="https://github.com/hardwood-hq/hardwood/issues/2064">#2064</a>)</li>
+<li><code>isNull</code> and <code>isNotNull</code> on a Variant's leaves no longer fail or match wrongly when evaluated per record (<a href="https://github.com/hardwood-hq/hardwood/issues/1157">#1157</a>)</li>
+<li>A column without an offset index no longer misaligns rows when a page index or skip trims its row group (<a href="https://github.com/hardwood-hq/hardwood/issues/2080">#2080</a>)</li>
+<li><code>getFileMetaData(int)</code> no longer hangs on a context of zero threads while a read has claimed that file's footer (<a href="https://github.com/hardwood-hq/hardwood/issues/2040">#2040</a>)</li>
+<li>A legacy <code>MAP_KEY_VALUE</code> annotation on a map's outer group is read as a <code>MAP</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2013">#2013</a>)</li>
+</ul>
+</li>
+<li>A release's artifacts on Maven Central can be <a href="../how-to/verify-a-release/">verified</a> to rebuild from its tag (<a href="https://github.com/hardwood-hq/hardwood/issues/2125">#2125</a>)</li>
 </ul>
 <p><strong>Breaking Changes:</strong></p>
 <ul>
+<li><code>LogicalType</code> permits the new <code>FiniteVectorType</code>; an exhaustive <code>switch</code> over it needs a case for it (<a href="https://github.com/hardwood-hq/hardwood/issues/1804">#1804</a>)</li>
 <li><code>PqList.floats()</code> returns a <code>PqFloatList</code> and <code>PqList.booleans()</code> a <code>PqBooleanList</code> instead of a <code>List&lt;Float&gt;</code> / <code>List&lt;Boolean&gt;</code>, reading the elements without boxing (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
 <li><code>get(int)</code> and <code>toArray()</code> of <code>PqList.floats()</code> and <code>booleans()</code> throw <code>NullPointerException</code> on a null element, which the boxed <code>List</code> returned as <code>null</code>; <code>PqList.values()</code> still returns <code>null</code> for it (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
 <li>The typed views of a <code>PqList</code> throw <code>IllegalArgumentException</code> for an element they do not read: the primitive views for an element of another physical type, and every leaf view for a group element, where <code>ints()</code>, <code>longs()</code>, <code>doubles()</code> and <code>binaries()</code> on a list of lists or of structs returned wrong values (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
 </ul>
 <p><strong>Changes to 1.1 preview API:</strong></p>
+<p>Code written against 1.1.0.CR1 needs the following changes in addition to the Breaking Changes above; the <a href="/api-changes/1.1.0.CR2/">API changes</a> list every signature.</p>
 <ul>
 <li><code>FileSchema</code> builders declare an annotated primitive by its annotation, which implies the physical type, as in <code>primitive("user", LogicalType.string(), OPTIONAL)</code>; <code>PrimitiveBuilder.logicalType(...)</code> is removed, and <code>AnnotatedPrimitiveBuilder.physicalType(...)</code> picks another physical type the annotation is legal on (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 <li>The <code>map(...)</code> verbs declare the key in a <code>KeyBuilder</code> lambda instead of taking its <code>PhysicalType</code>, as in <code>map("attributes", OPTIONAL, key -&gt; key.primitive(LogicalType.string()), value -&gt; ...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
@@ -2376,6 +2402,8 @@
 <li>A read touching a <code>FIXED_LEN_BYTE_ARRAY</code> column without a positive width, or a row group whose column chunks disagree with the schema, raises <code>ParquetReadException</code> instead of its subclass <code>SchemaIncompatibleException</code>, which a multi-file read now raises only for a file whose schema differs from the first file's (<a href="https://github.com/hardwood-hq/hardwood/issues/2008">#2008</a>)</li>
 <li>The fixed-size <code>LIST</code> fast path is always on, and the <code>hardwood.fixed-list-fast-path</code> reader option is removed (<a href="https://github.com/hardwood-hq/hardwood/issues/2030">#2030</a>)</li>
 </ul>
+<p>See the <a href="https://github.com/hardwood-hq/hardwood/milestone/14?closed=1">1.1.0.CR2 milestone</a> on GitHub for the full list of resolved issues.</p>
+<p>Thank you to all contributors to this release: <a href="https://github.com/CodyD604">Cody Dudley</a>, <a href="https://github.com/iifawzi">Fawzi Essam</a>, <a href="https://github.com/gunnarmorling">Gunnar Morling</a>, <a href="https://github.com/ZhaoMJ">Mingjie Zhao</a>, <a href="https://github.com/pkq403">pkq403</a>, <a href="https://github.com/richardstartin">Richard Startin</a>, <a href="https://github.com/rionmonster">Rion Williams</a>.</p>
 <h2 id="110cr1-2026-11-24">1.1.0.CR1 (2026-11-24)<a class="headerlink" href="#110cr1-2026-11-24" title="Permanent link">&para;</a></h2>
 <p><a href="https://www.morling.dev/blog/s3-writes-parallel-encoding-alp-hardwood-1-1-0-cr1/">Announcement blog post</a> ·
 <a href="/api-changes/1.1.0.CR1/">API changes</a></p>
@@ -2746,8 +2774,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/1b9ea227fb2fbf01e4e80fa281a7e1d4ab3117c4" target="_blank" rel="noopener">
-      1b9ea227
+    <a href="https://github.com/hardwood-hq/hardwood/tree/714f4834f485664b29de455d1bf73d60d3c57ea5" target="_blank" rel="noopener">
+      714f4834
     </a>
   
 </div>
