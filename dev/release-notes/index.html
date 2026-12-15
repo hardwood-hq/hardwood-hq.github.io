@@ -2372,6 +2372,7 @@
 <li>Reads of wide schemas and many small row groups are no longer quadratic in the column or row-group count (<a href="https://github.com/hardwood-hq/hardwood/issues/1974">#1974</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1976">#1976</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1977">#1977</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1979">#1979</a>)</li>
 <li>Faster decoding of bit-packed, <code>DELTA_BINARY_PACKED</code>, <code>BYTE_STREAM_SPLIT</code> and <code>ALP</code> values and of pages with nulls (<a href="https://github.com/hardwood-hq/hardwood/issues/1998">#1998</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2002">#2002</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2124">#2124</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2003">#2003</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2006">#2006</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2127">#2127</a>)</li>
 <li>A dictionary-encoded <code>FLOAT16</code> vector column reads about three times as fast through the row readers (<a href="https://github.com/hardwood-hq/hardwood/issues/2053">#2053</a>)</li>
+<li>Strings of a dictionary-encoded column are looked up faster, for dictionaries of up to 131,065 entries (<a href="https://github.com/hardwood-hq/hardwood/issues/2152">#2152</a>)</li>
 <li>An integer <code>IN</code> filter covering a row group's whole range skips the per-row checks (<a href="https://github.com/hardwood-hq/hardwood/issues/1748">#1748</a>)</li>
 </ul>
 </li>
@@ -2403,7 +2404,7 @@
 <li>The fixed-size <code>LIST</code> fast path is always on, and the <code>hardwood.fixed-list-fast-path</code> reader option is removed (<a href="https://github.com/hardwood-hq/hardwood/issues/2030">#2030</a>)</li>
 </ul>
 <p>See the <a href="https://github.com/hardwood-hq/hardwood/milestone/14?closed=1">1.1.0.CR2 milestone</a> on GitHub for the full list of resolved issues.</p>
-<p>Thank you to all contributors to this release: <a href="https://github.com/CodyD604">Cody Dudley</a>, <a href="https://github.com/iifawzi">Fawzi Essam</a>, <a href="https://github.com/gunnarmorling">Gunnar Morling</a>, <a href="https://github.com/ZhaoMJ">Mingjie Zhao</a>, <a href="https://github.com/pkq403">pkq403</a>, <a href="https://github.com/richardstartin">Richard Startin</a>, <a href="https://github.com/rionmonster">Rion Williams</a>.</p>
+<p>Thank you to all contributors to this release: <a href="https://github.com/CodyD604">Cody Dudley</a>, <a href="https://github.com/Eshwar-Tamminidi">Eshwar Chowdary T</a>, <a href="https://github.com/iifawzi">Fawzi Essam</a>, <a href="https://github.com/gunnarmorling">Gunnar Morling</a>, <a href="https://github.com/jerolba">Jeronimo López</a>, <a href="https://github.com/ZhaoMJ">Mingjie Zhao</a>, <a href="https://github.com/pkq403">pkq403</a>, <a href="https://github.com/richardstartin">Richard Startin</a>, <a href="https://github.com/rionmonster">Rion Williams</a>.</p>
 <h2 id="110cr1-2026-11-24">1.1.0.CR1 (2026-11-24)<a class="headerlink" href="#110cr1-2026-11-24" title="Permanent link">&para;</a></h2>
 <p><a href="https://www.morling.dev/blog/s3-writes-parallel-encoding-alp-hardwood-1-1-0-cr1/">Announcement blog post</a> ·
 <a href="/api-changes/1.1.0.CR1/">API changes</a></p>
@@ -2774,8 +2775,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cb5bb2fa96d5bab98420219e969ba23dc50b6a7a" target="_blank" rel="noopener">
-      cb5bb2fa
+    <a href="https://github.com/hardwood-hq/hardwood/tree/1ac17ddc935ef0730c05edc7fbe61eb43edb8982" target="_blank" rel="noopener">
+      1ac17ddc
     </a>
   
 </div>
