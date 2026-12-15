@@ -2257,7 +2257,7 @@
 <h3 id="check-the-signatures">Check the Signatures<a class="headerlink" href="#check-the-signatures" title="Permanent link">&para;</a></h3>
 <p>Every file on Maven Central has a PGP signature next to it, in a file of the same name ending in <code>.asc</code>. Import the release signing key and check a file against its signature:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gpg<span class="w"> </span>--keyserver<span class="w"> </span>keys.openpgp.org<span class="w"> </span>--recv-keys<span class="w"> </span>6E3736F3DF39FE291849A49525DBF076B638DF11
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gpg<span class="w"> </span>--verify<span class="w"> </span>hardwood-core-1.1.0.CR1.jar.asc<span class="w"> </span>hardwood-core-1.1.0.CR1.jar
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gpg<span class="w"> </span>--verify<span class="w"> </span>hardwood-core-1.1.0.CR2.jar.asc<span class="w"> </span>hardwood-core-1.1.0.CR2.jar
 </code></pre></div>
 <p>From 1.1.0.CR2 onwards, releases are signed with the key shown above. To verify older releases, import the key <code>D945F3A1C6A442E5F724445DC1F3DD268067CD55</code> the same way. It was revoked on 2026-11-25 as superseded by the current key, so <code>gpg --verify</code> reports the signatures of those releases as made by a revoked key.</p>
 <h3 id="rebuild-from-the-release-tag">Rebuild from the Release Tag<a class="headerlink" href="#rebuild-from-the-release-tag" title="Permanent link">&para;</a></h3>
@@ -2271,7 +2271,7 @@
 <p>Check out the release tag and run the build with <code>artifact:compare</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/hardwood-hq/hardwood.git
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>hardwood
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>git<span class="w"> </span>checkout<span class="w"> </span>v1.1.0.CR1
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>git<span class="w"> </span>checkout<span class="w"> </span>v1.1.0.CR2
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>./mvnw<span class="w"> </span>-T<span class="w"> </span><span class="m">1</span><span class="w"> </span>-Dquick<span class="w"> </span>-Pdeployment<span class="w"> </span>clean<span class="w"> </span>verify<span class="w"> </span>artifact:compare
 </code></pre></div>
 <p><code>-Pdeployment</code> builds the sources and javadoc JARs, <code>-Dquick</code> skips the tests, and <code>-T 1</code> builds one module at a time, which the comparison needs. <code>artifact:compare</code> downloads every published file but the javadoc JARs from Maven Central and compares it with the rebuilt one. The build fails if a file differs, and <code>target/hardwood-parent-&lt;version&gt;.buildcompare</code> lists the files that match and those that differ.</p>
@@ -2341,8 +2341,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/e1578021950a1f7405464b9c1d22dad56c3fb0d2" target="_blank" rel="noopener">
-      e1578021
+    <a href="https://github.com/hardwood-hq/hardwood/tree/d368e12b814d9889fc75f3fbba38fffff6d9e1d6" target="_blank" rel="noopener">
+      d368e12b
     </a>
   
 </div>
