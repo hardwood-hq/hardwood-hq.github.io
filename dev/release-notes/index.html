@@ -2364,6 +2364,8 @@
 <li>A map key can be a group: a <code>struct</code>, <code>LIST</code>, <code>MAP</code> or <code>FILE</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 <li><code>ParquetFileReader.getRowGroupIndexes(...)</code> returns a row group's column and offset indexes (<a href="https://github.com/hardwood-hq/hardwood/issues/554">#554</a>)</li>
 <li>The column reader builders take <code>head(...)</code> and <code>skip(...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/433">#433</a>)</li>
+<li><code>ParquetFileReader.open(file, config)</code> and <code>openAll(files, config)</code>, <code>Hardwood.open(file, config)</code> and <code>openAll(files, config)</code> take a <code>ReaderConfig</code> without a context, and <code>ParquetFileWriter.create(out, schema, context)</code> takes a context without a <code>WriterConfig</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2168">#2168</a>)</li>
+<li><code>ParquetFileWriter.getFileMetaData()</code> returns the footer <code>close()</code> wrote, and <code>OutputFile.length()</code> the length of the published file (<a href="https://github.com/hardwood-hq/hardwood/issues/2170">#2170</a>)</li>
 <li><code>ListBuilder</code> appends a primitive array in one call (<code>addInts</code>, <code>addFloats</code>, …) and takes <code>addValue(Object)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2014">#2014</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2015">#2015</a>)</li>
 </ul>
 </li>
@@ -2385,6 +2387,7 @@
 <li>A legacy <code>MAP_KEY_VALUE</code> annotation on a map's outer group is read as a <code>MAP</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2013">#2013</a>)</li>
 </ul>
 </li>
+<li><code>S3Credentials.toString()</code> masks the secret access key and the session token, and <code>S3Credentials.of(accessKeyId, secretAccessKey, sessionToken)</code> creates temporary credentials (<a href="https://github.com/hardwood-hq/hardwood/issues/2167">#2167</a>)</li>
 <li>A release's artifacts on Maven Central can be <a href="../how-to/verify-a-release/">verified</a> to rebuild from its tag (<a href="https://github.com/hardwood-hq/hardwood/issues/2125">#2125</a>)</li>
 </ul>
 <p><strong>Breaking Changes:</strong></p>
@@ -2392,6 +2395,8 @@
 <li><code>LogicalType</code> permits the new <code>FiniteVectorType</code>; an exhaustive <code>switch</code> over it needs a case for it (<a href="https://github.com/hardwood-hq/hardwood/issues/1804">#1804</a>)</li>
 <li><code>PqList.floats()</code> returns a <code>PqFloatList</code> and <code>PqList.booleans()</code> a <code>PqBooleanList</code> instead of a <code>List&lt;Float&gt;</code> / <code>List&lt;Boolean&gt;</code>, reading the elements without boxing (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
 <li><code>get(int)</code> and <code>toArray()</code> of <code>PqList.floats()</code> and <code>booleans()</code> throw <code>NullPointerException</code> on a null element, which the boxed <code>List</code> returned as <code>null</code>; <code>PqList.values()</code> still returns <code>null</code> for it (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
+<li><code>RowReader</code>, <code>PqStruct</code>, <code>PqMap</code>, <code>StructAccessor</code>, <code>FieldAccessor</code>, the <code>PqVariant</code> types and <code>HardwoodContext</code> are not meant to be implemented outside Hardwood and may gain methods in a minor release; a <code>HardwoodContext</code> of the caller's own is rejected with <code>IllegalArgumentException</code> instead of failing with <code>ClassCastException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2172">#2172</a>)</li>
+<li>A Variant <code>NULL</code> field of a <code>PqVariantObject</code> reads as a value or as null consistently: <code>getVariant</code>, <code>getValue</code> and <code>getRawValue</code> return it as a <code>PqVariant</code> of type <code>NULL</code>, as an array element already was, instead of <code>null</code>; the primitive getters (<code>getInt</code>, <code>getLong</code>, <code>getFloat</code>, <code>getDouble</code>, <code>getBoolean</code>) throw <code>NullPointerException</code>, as <code>FieldAccessor</code> documents, instead of <code>VariantTypeException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2169">#2169</a>)</li>
 <li>The typed views of a <code>PqList</code> throw <code>IllegalArgumentException</code> for an element they do not read: the primitive views for an element of another physical type, and every leaf view for a group element, where <code>ints()</code>, <code>longs()</code>, <code>doubles()</code> and <code>binaries()</code> on a list of lists or of structs returned wrong values (<a href="https://github.com/hardwood-hq/hardwood/issues/1419">#1419</a>)</li>
 </ul>
 <p><strong>Changes to 1.1 preview API:</strong></p>
@@ -2401,6 +2406,12 @@
 <li>The <code>map(...)</code> verbs declare the key in a <code>KeyBuilder</code> lambda instead of taking its <code>PhysicalType</code>, as in <code>map("attributes", OPTIONAL, key -&gt; key.primitive(LogicalType.string()), value -&gt; ...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2022">#2022</a>)</li>
 <li><code>MapBuilder</code> writes an entry as a typed key and value, as in <code>addStringKey("region").setStringValue("eu-central-1")</code>; <code>addEntry(Consumer&lt;StructBuilder&gt;)</code> is removed, and a <code>MAP</code> whose <code>key_value</code> group has more than two fields is refused (<a href="https://github.com/hardwood-hq/hardwood/issues/2012">#2012</a>)</li>
 <li>A read touching a <code>FIXED_LEN_BYTE_ARRAY</code> column without a positive width, or a row group whose column chunks disagree with the schema, raises <code>ParquetReadException</code> instead of its subclass <code>SchemaIncompatibleException</code>, which a multi-file read now raises only for a file whose schema differs from the first file's (<a href="https://github.com/hardwood-hq/hardwood/issues/2008">#2008</a>)</li>
+<li><code>ParquetFileWriter.create(out, schema, config, context)</code> takes its arguments as <code>create(out, schema, context, config)</code>, the order of <code>ParquetFileReader.open(file, context, config)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2168">#2168</a>)</li>
+<li><code>OutputFile</code> declares <code>length()</code>, the size of the published file; an <code>OutputFile</code> that does not extend <code>AbstractOutputFile</code> implements it (<a href="https://github.com/hardwood-hq/hardwood/issues/2170">#2170</a>)</li>
+<li><code>ParquetFileReader.getRowGroupIndexes(int)</code> is removed; <code>getRowGroupIndexes(fileIndex, rowGroupIndex)</code> addresses a row group of any file (<a href="https://github.com/hardwood-hq/hardwood/issues/2171">#2171</a>)</li>
+<li><code>WriterConfig.Builder.encoding(ColumnEncoding)</code> and <code>encoding(String, ColumnEncoding)</code> are renamed to <code>defaultEncoding(...)</code> and <code>columnEncoding(...)</code>, matching the <code>defaultEncoding()</code> and <code>columnEncodings()</code> getters (<a href="https://github.com/hardwood-hq/hardwood/issues/2171">#2171</a>)</li>
+<li><code>S3Source.Builder.anonymous()</code> takes a flag, <code>anonymous(true)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2171">#2171</a>)</li>
+<li><code>ColumnChunk.requireSameFile()</code> and <code>FileSchema.toSchemaElements()</code> are no longer public API (<a href="https://github.com/hardwood-hq/hardwood/issues/2171">#2171</a>)</li>
 <li>The fixed-size <code>LIST</code> fast path is always on, and the <code>hardwood.fixed-list-fast-path</code> reader option is removed (<a href="https://github.com/hardwood-hq/hardwood/issues/2030">#2030</a>)</li>
 </ul>
 <p>See the <a href="https://github.com/hardwood-hq/hardwood/milestone/14?closed=1">1.1.0.CR2 milestone</a> on GitHub for the full list of resolved issues.</p>
@@ -2775,8 +2786,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

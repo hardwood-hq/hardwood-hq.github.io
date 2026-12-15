@@ -2621,7 +2621,7 @@ their logical-type representation:</p>
   <code>PqList</code> / <code>PqMap</code>, as a value is.</li>
 <li><code>PqList.get(index)</code> / <code>PqList.values()</code>: same decoded mapping for list elements.</li>
 </ul>
-<p>The generic accessors, <code>PqList.iterator</code> included, return an un-annotated <code>BYTE_ARRAY</code> as
+<p>The generic accessors, <code>PqList.get</code> and <code>PqList.values()</code> included, return an un-annotated <code>BYTE_ARRAY</code> as
 <code>byte[]</code>, since it may hold arbitrary binary payloads (Protobuf, WKB, custom encodings); call
 <code>getString</code> when the column is known to hold UTF-8 text from an older writer that omitted the
 <code>STRING</code> annotation.</p>
@@ -2903,8 +2903,9 @@ such a name selects all of them (<a href="../query-controls/#column-projection-f
 <h2 id="null-handling">Null handling<a class="headerlink" href="#null-handling" title="Permanent link">&para;</a></h2>
 <p>Primitive accessors (<code>getInt</code>, <code>getLong</code>, <code>getFloat</code>, <code>getDouble</code>, <code>getBoolean</code>) throw
 <code>NullPointerException</code> if the field is null — always check <code>isNull()</code> first. Object accessors
-(<code>getString</code>, <code>getDate</code>, <code>getTimestamp</code>, <code>getLocalTimestamp</code>, <code>getDecimal</code>, <code>getUuid</code>,
-<code>getInterval</code>, <code>getStruct</code>, <code>getList</code>, <code>getMap</code>) return <code>null</code> for null fields.</p>
+(<code>getString</code>, <code>getBinary</code>, <code>getDate</code>, <code>getTime</code>, <code>getTimestamp</code>, <code>getLocalTimestamp</code>, <code>getDecimal</code>,
+<code>getUuid</code>, <code>getInterval</code>, <code>getVariant</code>, <code>getStruct</code>, <code>getList</code>, <code>getMap</code>, <code>getFile</code>, <code>getValue</code>,
+<code>getRawValue</code>) return <code>null</code> for null fields.</p>
 <p>A column annotated with the <code>UNKNOWN</code> logical type (e.g. PyArrow's <code>pa.null()</code>) holds a null value at
 every row: <code>column.logicalType()</code> returns <code>LogicalType.NullType</code>, <code>isNull(name)</code> is always <code>true</code>,
 and the object accessors return <code>null</code>.</p>
@@ -3109,8 +3110,8 @@ place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> return
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

@@ -67,9 +67,11 @@ loadScripts(document, 'script');</script>
 <div class="package-signature">package <span class="element-name">dev.hardwood.aws.auth</span></div>
 <section class="package-description" id="package-description">
 <div class="block"><p>Bridge between the AWS SDK credential chain and <a href="../../s3/S3Source.html" title="class in dev.hardwood.s3"><code>S3Source</code></a>.</p>
-<p><a href="SdkCredentialsProviders.html" title="class in dev.hardwood.aws.auth"><code>SdkCredentialsProviders</code></a> adapts AWS SDK <code>CredentialsProvider</code> instances
-into the <a href="../../s3/S3CredentialsProvider.html" title="interface in dev.hardwood.s3"><code>S3CredentialsProvider</code></a> interface used by
-<code>hardwood-s3</code>. The default chain resolves environment variables, profile
+<p><a href="SdkCredentialsProviders.html" title="class in dev.hardwood.aws.auth"><code>SdkCredentialsProviders</code></a> returns <a href="../../s3/S3CredentialsProvider.html" title="interface in dev.hardwood.s3"><code>S3CredentialsProvider</code></a>
+instances backed by the AWS SDK: <a href="SdkCredentialsProviders.html#defaultChain()"><code>SdkCredentialsProviders.defaultChain()</code></a>
+by the SDK's default credential chain, and
+<a href="SdkCredentialsProviders.html#fromProfile(java.lang.String)"><code>SdkCredentialsProviders.fromProfile(String)</code></a> by a named profile from
+<code>~/.aws/credentials</code>. The default chain resolves environment variables, profile
 files and container and instance metadata; SSO and web-identity profiles
 additionally need the AWS SDK's <code>sso</code>, <code>ssooidc</code> and <code>sts</code> modules on the
 classpath.</p>

@@ -2054,6 +2054,7 @@
 <p>Application code should import only from the packages marked <strong>Public API</strong>.</p>
 <p>API annotated <code>@Experimental</code>, such as <code>ColumnReader</code> and <code>RowWriter</code>, may change in any release.</p>
 <p>Always build values through the provided factory methods and builders; the canonical constructors of public records are not part of the public API. Reading a record through its accessors and matching on its type (<code>case LogicalType.DecimalType decimal</code>) are compatible like the rest of the public API. A minor release may add or restructure a record's components, keeping its accessors: code deconstructing a record (<code>case LogicalType.DecimalType(int precision, int scale)</code>) may then need adjusting, and what the record's <code>equals</code> compares changes with its components.</p>
+<p>An interface whose JavaDoc says it is not meant to be implemented outside Hardwood, such as <code>PqStruct</code>, <code>PqMap</code>, <code>StructAccessor</code>, <code>RowReader</code> or <code>HardwoodContext</code>, may gain methods in a minor release. Obtain its instances from Hardwood; a reader or writer handed a <code>HardwoodContext</code> of the caller's own throws <code>IllegalArgumentException</code>.</p>
 <p>A sealed interface may gain subtypes, and an enum constants, in a minor release. An exhaustive <code>switch</code> over one of them without a <code>default</code> branch then fails to compile until it handles the new case.</p>
 <table>
 <thead>
@@ -2170,8 +2171,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

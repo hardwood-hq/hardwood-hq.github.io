@@ -62,6 +62,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#create()" tabindex="0">create()</a></li>
 <li><a href="#write(java.nio.ByteBuffer)" tabindex="0">write(ByteBuffer)</a></li>
 <li><a href="#position()" tabindex="0">position()</a></li>
+<li><a href="#length()" tabindex="0">length()</a></li>
 <li><a href="#close()" tabindex="0">close()</a></li>
 <li><a href="#discard()" tabindex="0">discard()</a></li>
 <li><a href="#of(java.nio.file.Path)" tabindex="0">of(Path)</a></li>
@@ -96,7 +97,8 @@ seeked backward: the footer carries every offset a reader needs and is
 emitted last. An <code>OutputFile</code> is therefore a purely sequential sink.</p>
 <p>An <code>OutputFile</code> is used for one file. It starts uncreated; <a href="#create()"><code>create()</code></a> opens it,
 and the writer framework (<a href="writer/ParquetFileWriter.html" title="class in dev.hardwood.writer"><code>ParquetFileWriter</code></a>) calls it
-automatically. <a href="#write(java.nio.ByteBuffer)"><code>write(ByteBuffer)</code></a> and <a href="#position()"><code>position()</code></a> are allowed only while the file is open.
+automatically. <a href="#write(java.nio.ByteBuffer)"><code>write(ByteBuffer)</code></a> and <a href="#position()"><code>position()</code></a> are allowed only while the file is open, and
+<a href="#length()"><code>length()</code></a> only once <a href="#close()"><code>close()</code></a> has published it.
 The file ends either published by <a href="#close()"><code>close()</code></a> or thrown away by <a href="#discard()"><code>discard()</code></a>, and
 an ended file cannot be created again:</p>
 <table>
@@ -122,6 +124,13 @@ an ended file cannot be created again:</p>
 <td>throws</td>
 <td>allowed</td>
 <td>throws</td>
+<td>throws</td>
+</tr>
+<tr>
+<td><code>length</code></td>
+<td>throws</td>
+<td>throws</td>
+<td>the file's length</td>
 <td>throws</td>
 </tr>
 <tr>
@@ -182,20 +191,26 @@ file at the destination.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Creates an uncreated <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a> that keeps the file in memory.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1"><code>static <a href="OutputFile.html" title="interface in dev.hardwood">OutputFile</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1"><code><a href="#of(java.nio.file.Path)" class="member-name-link">of</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;path)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#length()" class="member-name-link">length</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Returns the length in bytes of the file <a href="#close()"><code>close()</code></a> published: every byte written, which
+is the <a href="#position()"><code>position()</code></a> the file was closed at.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1"><code>static <a href="OutputFile.html" title="interface in dev.hardwood">OutputFile</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1"><code><a href="#of(java.nio.file.Path)" class="member-name-link">of</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;path)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1">
 <div class="block">Creates an uncreated <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a> for a local file path.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>long</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#position()" class="member-name-link">position</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#position()" class="member-name-link">position</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Returns the number of bytes written so far, which is the offset at which
 the next <a href="#write(java.nio.ByteBuffer)"><code>write(ByteBuffer)</code></a> will begin.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#write(java.nio.ByteBuffer)" class="member-name-link">write</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#write(java.nio.ByteBuffer)" class="member-name-link">write</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Appends the remaining bytes of <code>data</code> to the file.</div>
 </div>
 </div>
@@ -259,6 +274,22 @@ the next <a href="#write(java.nio.ByteBuffer)"><code>write(ByteBuffer)</code></a
 <dd>the running byte offset</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the file is not open</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="length()">
+<h3>length</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type">long</span>&nbsp;<span class="element-name">length</span>()</div>
+<div class="block">Returns the length in bytes of the file <a href="#close()"><code>close()</code></a> published: every byte written, which
+is the <a href="#position()"><code>position()</code></a> the file was closed at.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the published file's length</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the file has not been published</dd>
 </dl>
 </div>
 </section>

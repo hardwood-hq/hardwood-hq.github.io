@@ -2052,7 +2052,7 @@
 -->
 <h1 id="reading-multiple-files">Reading Multiple Files<a class="headerlink" href="#reading-multiple-files" title="Permanent link">&para;</a></h1>
 <p>When processing multiple Parquet files, use the <code>Hardwood</code> class to share a thread pool across readers.
-<code>Hardwood.openAll(List&lt;InputFile&gt;)</code> returns a <code>ParquetFileReader</code> over many files. Read it through <code>rowReader()</code> and <code>columnReaders(projection)</code>, as a single file. <code>columnReader(String)</code> and <code>columnReader(int)</code> read a single file only and throw <code>UnsupportedOperationException</code> on a multi-file reader; take one column through <code>columnReaders(ColumnProjection.columns(name))</code>. A <code>RowGroupPredicate</code> filter names byte ranges of one file and is rejected the same way.</p>
+<code>hardwood.openAll(files)</code>, called on a <code>Hardwood</code> instance with a <code>List&lt;InputFile&gt;</code>, returns a <code>ParquetFileReader</code> over many files. Read it through <code>rowReader()</code> and <code>columnReaders(projection)</code>, as a single file. <code>columnReader(String)</code> and <code>columnReader(int)</code> read a single file only and throw <code>UnsupportedOperationException</code> on a multi-file reader; take one column through <code>columnReaders(ColumnProjection.columns(name))</code>. A <code>RowGroupPredicate</code> filter names byte ranges of one file and is rejected the same way.</p>
 <div class="admonition example">
 <p class="admonition-title">Try it yourself</p>
 <p>Want to run it or explore the capabilities yourself? <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/multi-file"><strong>Multi-File</strong></a> reads three months of data as one dataset, and <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/byte-buffer-source"><strong>Byte Buffer Source</strong></a> reads several in-memory <code>ByteBuffer</code>s as one dataset.</p>
@@ -2106,6 +2106,7 @@ column of the first file is projected and therefore required.</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
 </code></pre></div>
 <p>The caller owns the supplied context: it is not closed when the <code>Hardwood</code> instance is closed, so the same context — and its thread pool — can be reused across later reads and shared with single-file reads via <code>ParquetFileReader.open(InputFile, HardwoodContext)</code>.</p>
+<p><code>hardwood.open(file, config)</code> and <code>hardwood.openAll(files, config)</code> apply a <code>ReaderConfig</code> (<a href="../../reference/reader/#reader-options">Reader Options</a>).</p>
 
 
 
@@ -2155,8 +2156,8 @@ column of the first file is projected and therefore required.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

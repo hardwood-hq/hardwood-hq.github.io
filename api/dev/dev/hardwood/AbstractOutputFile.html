@@ -68,6 +68,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#create()" tabindex="0">create()</a></li>
 <li><a href="#write(java.nio.ByteBuffer)" tabindex="0">write(ByteBuffer)</a></li>
 <li><a href="#position()" tabindex="0">position()</a></li>
+<li><a href="#length()" tabindex="0">length()</a></li>
 <li><a href="#close()" tabindex="0">close()</a></li>
 <li><a href="#discard()" tabindex="0">discard()</a></li>
 <li><a href="#requireClosed()" tabindex="0">requireClosed()</a></li>
@@ -106,7 +107,8 @@ implements <a href="OutputFile.html" title="interface in dev.hardwood">OutputFil
 <div class="block"><p>A base for implementing <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a> that enforces its lifecycle.</p>
 <p>The public methods are final: each checks the state the lifecycle table in <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a>
 allows it in, throws <code>IllegalStateException</code> otherwise, and calls the protected <code>do</code> method
-that does the work. <a href="#position()"><code>position()</code></a> counts the bytes <a href="#doWrite(java.nio.ByteBuffer)"><code>doWrite(ByteBuffer)</code></a> accepted. A
+that does the work. <a href="#position()"><code>position()</code></a> counts the bytes <a href="#doWrite(java.nio.ByteBuffer)"><code>doWrite(ByteBuffer)</code></a> accepted, and
+<a href="#length()"><code>length()</code></a> returns that count once the file is published. A
 subclass implements <code>doWrite</code> and overrides the others it needs; they do nothing by default:</p>
 <table>
 <thead>
@@ -214,19 +216,25 @@ nothing was written.</div>
 <div class="block">Appends the remaining bytes of <code>data</code>, consuming the buffer.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final long</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#position()" class="member-name-link">position</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#length()" class="member-name-link">length</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the length in bytes of the file <a href="OutputFile.html#close()"><code>OutputFile.close()</code></a> published: every byte written, which
+is the <a href="OutputFile.html#position()"><code>OutputFile.position()</code></a> the file was closed at.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#position()" class="member-name-link">position</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the number of bytes written so far, which is the offset at which
 the next <a href="OutputFile.html#write(java.nio.ByteBuffer)"><code>OutputFile.write(ByteBuffer)</code></a> will begin.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#requireClosed()" class="member-name-link">requireClosed</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected final void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#requireClosed()" class="member-name-link">requireClosed</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Throws unless the file is published, for a subclass that hands out the finished file.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#write(java.nio.ByteBuffer)" class="member-name-link">write</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#write(java.nio.ByteBuffer)" class="member-name-link">write</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Appends the remaining bytes of <code>data</code> to the file.</div>
 </div>
 </div>
@@ -319,6 +327,23 @@ the next <a href="OutputFile.html#write(java.nio.ByteBuffer)"><code>OutputFile.w
 <dd><code><a href="OutputFile.html#position()">position</a></code>&nbsp;in interface&nbsp;<code><a href="OutputFile.html" title="interface in dev.hardwood">OutputFile</a></code></dd>
 <dt>Returns:</dt>
 <dd>the running byte offset</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="length()">
+<h3>length</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">length</span>()</div>
+<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="OutputFile.html#length()">OutputFile</a></code></span></div>
+<div class="block">Returns the length in bytes of the file <a href="OutputFile.html#close()"><code>OutputFile.close()</code></a> published: every byte written, which
+is the <a href="OutputFile.html#position()"><code>OutputFile.position()</code></a> the file was closed at.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="OutputFile.html#length()">length</a></code>&nbsp;in interface&nbsp;<code><a href="OutputFile.html" title="interface in dev.hardwood">OutputFile</a></code></dd>
+<dt>Returns:</dt>
+<dd>the published file's length</dd>
 </dl>
 </div>
 </section>

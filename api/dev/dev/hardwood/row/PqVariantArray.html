@@ -90,6 +90,7 @@ for (PqVariant e : arr) {
     }
 }
 </code></pre>
+<p>This interface is not meant to be implemented outside Hardwood.</p>
 </div>
 </div>
 </section>
@@ -150,7 +151,9 @@ for (PqVariant e : arr) {
 <h3>get</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="PqVariant.html" title="interface in dev.hardwood.row">PqVariant</a></span>&nbsp;<span class="element-name">get</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
-<div class="block">Element at the given zero-based index, decoded lazily.</div>
+<div class="block">Element at the given zero-based index, decoded lazily. An element holding a Variant
+<code>NULL</code> is returned as a <a href="PqVariant.html" title="interface in dev.hardwood.row"><code>PqVariant</code></a> whose <a href="PqVariant.html#type()"><code>PqVariant.type()</code></a> is <a href="VariantType.html#NULL"><code>VariantType.NULL</code></a>, not as
+<code>null</code>.</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link">IndexOutOfBoundsException</a></code> - if <code>index</code> is not in <code>[0, size())</code></dd>

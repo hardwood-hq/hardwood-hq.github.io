@@ -2309,7 +2309,7 @@ a multi-file reader rather than looping over single-file readers yourself, and t
 shared pool matters, since all the files draw on the same workers. See
 <a href="../../how-to/multi-file/">Read Multiple Files as One Dataset</a>.</p>
 <h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
-<p>A writer copies a batch's values into the open row group in parallel: the pool threads of a <code>HardwoodContext</code> and the calling thread each take the next column not yet claimed, and <code>writeBatch</code> returns once every column holds its values. When the row group is flushed, its column chunks are encoded and compressed in parallel the same way, a chunk at a time, and written in schema order. The file is the same as one written on a single thread. A writer opened without a context creates its own for the duration of the write; <code>ParquetFileWriter.create(out, schema, config, context)</code> uses yours, so writers and readers can draw on one pool.</p>
+<p>A writer copies a batch's values into the open row group in parallel: the pool threads of a <code>HardwoodContext</code> and the calling thread each take the next column not yet claimed, and <code>writeBatch</code> returns once every column holds its values. When the row group is flushed, its column chunks are encoded and compressed in parallel the same way, a chunk at a time, and written in schema order. The file is the same as one written on a single thread. A writer opened without a context creates its own for the duration of the write; <code>ParquetFileWriter.create(out, schema, context[, config])</code> uses yours, so writers and readers can draw on one pool.</p>
 <p>A schema of many columns spreads both the copying and the flush across all the threads. A schema of a few columns is bounded by its most expensive column while values are copied, since a column is copied by one thread. At flush, a chunk is encoded by one thread, but under a compressing codec such as <code>ZSTD</code> a pool thread with no chunk left compresses pages of the chunks still being encoded, so a schema of a few columns, or of one, spreads its flush across the threads too, and those threads stay with the flush until its last chunk is encoded; uncompressed, the flush of a few columns is bounded by its most expensive column chunk. Between two batches, the pool threads that copied values wait for the next batch for at most a millisecond before returning to the pool, and they return at once when a row group is flushed or the writer is closed. While batches keep arriving, each such thread goes to the back of the pool's queue every millisecond, so other work queued on a shared context runs in between.</p>
 <h2 id="a-context-of-zero-threads">A context of zero threads<a class="headerlink" href="#a-context-of-zero-threads" title="Permanent link">&para;</a></h2>
 <p><code>HardwoodContext.create(0)</code> creates a context without a pool. A read on it runs on the thread that calls the reader: when <code>hasNext()</code> or <code>nextBatch()</code> finds no batch ready, that call walks the page headers, decompresses and decodes pages until the batch is complete, and returns it. Nothing decodes while your loop works on a batch, so a read uses one core, the one your loop runs on.</p>
@@ -2414,8 +2414,8 @@ shared pool matters, since all the files draw on the same workers. See
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

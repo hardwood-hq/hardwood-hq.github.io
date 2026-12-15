@@ -2249,7 +2249,7 @@
 <ul>
 <li><strong>A file is valid only after <code>close()</code> returns.</strong> Before that, the destination holds pages without a footer, and no reader can open it. A writer abandoned mid-way leaves nothing readable.</li>
 <li><strong>A failure leaves nothing behind.</strong> When the writer cannot finish, it discards what it has written; see <a href="../../how-to/write-failures/">Handle Write Failures</a>. <code>RowWriter.tryWriteRow</code> rejects a record without failing the writer. The local backend writes to a temporary sibling path and renames atomically on close, so a reader never observes a half-written file at the target path.</li>
-<li><strong>The destination is a sequential sink.</strong> <code>OutputFile</code> is <code>create</code> / <code>write</code> / <code>position</code> / <code>close</code> / <code>discard</code>, with no seeking and no size known ahead of time. <code>close()</code> publishes the file and <code>discard()</code> throws it away; the writer calls exactly one of them.</li>
+<li><strong>The destination is a sequential sink.</strong> <code>OutputFile</code> is <code>create</code> / <code>write</code> / <code>position</code> / <code>close</code> / <code>discard</code>, with no seeking and no size known ahead of time. <code>close()</code> publishes the file and <code>discard()</code> throws it away; the writer calls exactly one of them. Once the file is published, <code>length()</code> returns its size.</li>
 </ul>
 <h2 id="memory-bounds">Memory bounds<a class="headerlink" href="#memory-bounds" title="Permanent link">&para;</a></h2>
 <p>A column chunk's metadata (its compressed and uncompressed sizes, its page offsets, its statistics) is only known once the chunk's bytes have been encoded. The writer therefore encodes and buffers a whole row group's columns in memory, then writes them out in schema order and records where each landed.</p>
@@ -2365,8 +2365,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

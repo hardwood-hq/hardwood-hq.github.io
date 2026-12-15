@@ -93,8 +93,7 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public enum </span><span class="element-name type-name-label">RangeBacking</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="RangeBacking.html" title="enum class in dev.hardwood.s3">RangeBacking</a>&gt;</span></div>
-<div class="block">How an <a href="S3InputFile.html" title="class in dev.hardwood.s3"><code>S3InputFile</code></a> caches fetched byte ranges. See #373 and the
-<code>_designs/S3_STORAGE.md#range-backing</code> design doc.</div>
+<div class="block">How an <a href="S3InputFile.html" title="class in dev.hardwood.s3"><code>S3InputFile</code></a> caches fetched byte ranges.</div>
 </div>
 </section>
 <section class="summary">
@@ -177,8 +176,8 @@ the order they are declared.</div>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="RangeBacking.html" title="enum class in dev.hardwood.s3">RangeBacking</a></span>&nbsp;<span class="element-name">NONE</span></div>
 <div class="block">No range cache. Every <a href="S3InputFile.html#readRange(long,int)"><code>S3InputFile.readRange(long, int)</code></a> call issues an
 HTTP <code>GET</code> (the tail-cache from <code>open()</code> still applies). This is
-the default — no behaviour change for existing callers and no
-new failure modes (writeable temp dir, disk capacity).</div>
+the default; it needs no writeable temp directory and no disk
+capacity.</div>
 </div>
 </section>
 </li>
@@ -195,8 +194,7 @@ that support sparse files.</p>
 <p>Inherits the 2 GB cap from <code>MappedByteBuffer.slice(int, int)</code>;
 not usable for files larger than <code>Integer.MAX_VALUE</code> bytes.
 Opt in via <code>S3Source.Builder.rangeBacking</code> when the workload
-re-reads byte ranges (interactive <code>dive</code> is the canonical
-caller).</p>
+re-reads byte ranges.</p>
 </div>
 </div>
 </section>

@@ -97,7 +97,9 @@ loadScripts(document, 'script');</script>
 <div class="block"><p>Appends the entries of one <code>MAP</code> instance.</p>
 <p>An entry is written in two calls: an <code>addXKey</code> call writes its key and returns the
 <a href="MapBuilder.ValueStage.html" title="interface in dev.hardwood.writer"><code>MapBuilder.ValueStage</code></a>, whose <code>setXValue</code> call writes its value and returns this builder. The names
-mirror the reader's <a href="../row/PqMap.Entry.html" title="interface in dev.hardwood.row"><code>PqMap.Entry</code></a> accessors:</p>
+follow those of the reader's <a href="../row/PqMap.Entry.html" title="interface in dev.hardwood.row"><code>PqMap.Entry</code></a> accessors (<code>getStringKey</code>,
+<code>getStringValue</code>); the reader has typed key getters for <code>int</code>, <code>long</code>, <code>String</code> and <code>byte[]</code>
+keys only, and reads a key of any other type through <code>getKey()</code>:</p>
 <pre style="white-space:pre-wrap;"><code class="language-java">row.setMap(&quot;props&quot;, props -&gt; props
         .addStringKey(&quot;region&quot;).setStringValue(&quot;eu-central-1&quot;)
         .addStringKey(&quot;zone&quot;).setNullValue());

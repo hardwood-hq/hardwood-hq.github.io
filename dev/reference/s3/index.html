@@ -2280,12 +2280,12 @@
 <tr>
 <td><code>credentials(...)</code></td>
 <td>—</td>
-<td>Static <code>S3Credentials</code>, an <code>S3CredentialsProvider</code>, or the AWS chain via <code>hardwood-aws-auth</code>. Required unless <code>anonymous()</code> is set.</td>
+<td>Static <code>S3Credentials</code>, an <code>S3CredentialsProvider</code>, or the AWS chain via <code>hardwood-aws-auth</code>. Required unless <code>anonymous(true)</code> is set.</td>
 </tr>
 <tr>
-<td><code>anonymous()</code></td>
+<td><code>anonymous(boolean)</code></td>
 <td>off</td>
-<td>Sends requests unsigned, for buckets that allow public access. Mutually exclusive with <code>credentials(...)</code>.</td>
+<td><code>true</code> sends requests unsigned, for buckets that allow public access. Mutually exclusive with <code>credentials(...)</code>.</td>
 </tr>
 <tr>
 <td><code>connectTimeout(Duration)</code></td>
@@ -2424,7 +2424,7 @@ properties:</p>
   against requester-pays buckets will fail with <code>403 AccessDenied</code> even with valid credentials.</li>
 </ul>
 <h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
-<p><code>S3Source.outputFile(String bucket, String key)</code> and <code>outputFile(String uri)</code> (an <code>s3://bucket/key</code> URI) return an <code>S3OutputFile</code>, the <code>OutputFile</code> for an S3 object, for <code>ParquetFileWriter</code>. A source built with <code>anonymous()</code> cannot create one; the call throws <code>IllegalStateException</code>.</p>
+<p><code>S3Source.outputFile(String bucket, String key)</code> and <code>outputFile(String uri)</code> (an <code>s3://bucket/key</code> URI) return an <code>S3OutputFile</code>, the <code>OutputFile</code> for an S3 object, for <code>ParquetFileWriter</code>. A source built with <code>anonymous(true)</code> cannot create one; the call throws <code>IllegalStateException</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2519,8 +2519,8 @@ properties:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

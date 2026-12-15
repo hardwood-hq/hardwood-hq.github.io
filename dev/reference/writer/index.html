@@ -1835,6 +1835,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-written-footer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The written footer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#created_by" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2504,6 +2515,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-written-footer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The written footer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#created_by" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2666,7 +2688,7 @@
 </code></pre></div>
 <p>The buffer grows with the file, so no size has to be given up front; the length of a Parquet file is only known once it has been written. The whole file is held on the heap, which costs the size of the finished file in addition to the memory the writer uses for the open row group. Each call to <code>buffer()</code> returns a buffer with its own position and limit, so reading the file back leaves it intact. The buffer's contents must not be modified; whether a change shows in the buffers other calls return is unspecified.</p>
 <p>The file is complete only after the writer is closed, and <code>buffer()</code> throws <code>IllegalStateException</code> before that, or if the destination was discarded.</p>
-<p>To write anywhere else, extend <code>AbstractOutputFile</code> (<code>@Experimental</code>). Its public methods are final: each rejects a call the file's state does not allow with <code>IllegalStateException</code>, then calls the protected method that does the work. <code>position()</code> counts the bytes <code>doWrite</code> accepted. A subclass implements <code>doWrite</code> and overrides the other methods it needs; they do nothing by default.</p>
+<p>To write anywhere else, extend <code>AbstractOutputFile</code> (<code>@Experimental</code>). Its public methods are final: each rejects a call the file's state does not allow with <code>IllegalStateException</code>, then calls the protected method that does the work. <code>position()</code> counts the bytes <code>doWrite</code> accepted, and <code>length()</code> returns that count once the file is published. A subclass implements <code>doWrite</code> and overrides the other methods it needs; they do nothing by default.</p>
 <table>
 <thead>
 <tr>
@@ -3017,7 +3039,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">        </span><span class="p">.</span><span class="na">compression</span><span class="p">(</span><span class="n">Compression</span><span class="p">.</span><span class="na">zstd</span><span class="p">())</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">        </span><span class="p">.</span><span class="na">rowGroupBufferTargetBytes</span><span class="p">(</span><span class="mi">64L</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">        </span><span class="p">.</span><span class="na">encoding</span><span class="p">(</span><span class="s">"temperature"</span><span class="p">,</span><span class="w"> </span><span class="n">ColumnEncoding</span><span class="p">.</span><span class="na">BYTE_STREAM_SPLIT</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">        </span><span class="p">.</span><span class="na">columnEncoding</span><span class="p">(</span><span class="s">"temperature"</span><span class="p">,</span><span class="w"> </span><span class="n">ColumnEncoding</span><span class="p">.</span><span class="na">BYTE_STREAM_SPLIT</span><span class="p">)</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
 <table>
@@ -3060,12 +3082,12 @@
 <td>Header and layout of every data page. <code>V1</code> writes <code>DATA_PAGE</code>s, each body compressed whole. <code>V2</code> writes <code>DATA_PAGE_V2</code>s, which store the repetition and definition levels uncompressed ahead of the values, compress the values only where that makes them smaller, and state each page's row and null counts in its header. Dictionary pages are the same under either.</td>
 </tr>
 <tr>
-<td><code>encoding(ColumnEncoding)</code></td>
+<td><code>defaultEncoding(ColumnEncoding)</code></td>
 <td><code>AUTO</code></td>
 <td>Encoding policy for every column without an override of its own.</td>
 </tr>
 <tr>
-<td><code>encoding(String, ColumnEncoding)</code></td>
+<td><code>columnEncoding(String, ColumnEncoding)</code></td>
 <td>—</td>
 <td>Encoding policy for one leaf column, overriding the file-wide default.</td>
 </tr>
@@ -3126,7 +3148,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>NullOrder</code> is <code>NULLS_FIRST</code> or <code>NULLS_LAST</code>. A column is named by its dotted leaf path, as for <code>encoding(String, ColumnEncoding)</code>.</p>
+<p><code>NullOrder</code> is <code>NULLS_FIRST</code> or <code>NULLS_LAST</code>. A column is named by its dotted leaf path, as for <code>columnEncoding(String, ColumnEncoding)</code>.</p>
 <p>Values compare in their column's order, the order its statistics use:</p>
 <table>
 <thead>
@@ -3751,9 +3773,19 @@
 <p><code>key_value_metadata</code> is application-defined: Parquet does not interpret it, and the writer validates nothing beyond requiring a key. It is where <code>ARROW:schema</code>, the pandas descriptor, <code>org.apache.spark.sql.parquet.row.metadata</code> and the table-format stamps live.</p>
 <p>Entries reach the file in the order they were added. A <code>null</code> value writes a key carrying no value, which the format allows and which is what a reader reports as a <code>null</code>, so the map <code>FileMetaData.keyValueMetadata()</code> returns can be passed straight to <code>keyValueMetadata(Map)</code> to reproduce another file's metadata exactly. A file given no entries carries no <code>key_value_metadata</code> field at all.</p>
 <p>Reading the field back is covered in <a href="../../how-to/metadata/">Read File Metadata</a>.</p>
+<h3 id="the-written-footer">The written footer<a class="headerlink" href="#the-written-footer" title="Permanent link">&para;</a></h3>
+<p>After <code>close()</code> has published the file, <code>getFileMetaData()</code> returns the <code>FileMetaData</code> it wrote: the row count, the row groups with their column chunks' offsets, sizes and statistics, the schema and the key-value metadata, as a reader of the file sees them. Before <code>close()</code>, and after a failed write, a failed <code>close()</code> or <code>abort()</code>, <code>getFileMetaData()</code> throws <code>IllegalStateException</code>. The file's length in bytes is the destination's <code>OutputFile.length()</code>, which likewise throws until the file is published.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">);</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">writer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">columnWriter</span><span class="p">().</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">));</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="p">}</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">FileMetaData</span><span class="w"> </span><span class="n">written</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">writer</span><span class="p">.</span><span class="na">getFileMetaData</span><span class="p">();</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="kt">long</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">written</span><span class="p">.</span><span class="na">numRows</span><span class="p">();</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="kt">long</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+</code></pre></div>
 <h3 id="created_by"><code>created_by</code><a class="headerlink" href="#created_by" title="Permanent link">&para;</a></h3>
 <p>The default identifier follows the convention Parquet readers parse, naming the library, its version and the build it came from:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>hardwood version &lt;version&gt; (build &lt;commit&gt;)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>hardwood version &lt;version&gt; (build &lt;commit&gt;)
 </code></pre></div>
 <p><code>ParquetFileWriter.DEFAULT_CREATED_BY</code> holds it. <code>createdBy(String)</code> replaces it; readers that key compatibility workarounds off this field expect the <code>&lt;app&gt; version &lt;version&gt; (build &lt;hash&gt;)</code> shape, and a bare application name is rejected by some of them.</p>
 <h2 id="ending-a-row-group">Ending a Row Group<a class="headerlink" href="#ending-a-row-group" title="Permanent link">&para;</a></h2>
@@ -3775,7 +3807,7 @@
 <td>The writer creates a context with one thread per available processor when it first needs one: on its first write of more than one column with more than one available processor, otherwise on its first flush of more than one column, or of one column under a codec other than <code>UNCOMPRESSED</code> with more than one available processor. It closes the context on <code>close()</code> or <code>abort()</code></td>
 </tr>
 <tr>
-<td><code>create(out, schema, config, context)</code></td>
+<td><code>create(out, schema, context)</code>, <code>create(out, schema, context, config)</code></td>
 <td>The threads of <code>context</code>, and on a context of zero threads (<code>HardwoodContext.create(0)</code>) the calling thread alone. The caller closes <code>context</code> after the writer; one context can serve several writers and readers</td>
 </tr>
 </tbody>
@@ -3921,8 +3953,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/48b8eb60407b2e10425d2ca58ed827dbd5d59829" target="_blank" rel="noopener">
-      48b8eb60
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4b3518f01f103c9ed0e3af6c9a59ccf76bf7d574" target="_blank" rel="noopener">
+      4b3518f0
     </a>
   
 </div>

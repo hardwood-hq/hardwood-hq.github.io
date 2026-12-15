@@ -62,7 +62,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#create()" tabindex="0">create()</a></li>
 <li><a href="#create(dev.hardwood.HardwoodContext)" tabindex="0">create(HardwoodContext)</a></li>
 <li><a href="#open(dev.hardwood.InputFile)" tabindex="0">open(InputFile)</a></li>
+<li><a href="#open(dev.hardwood.InputFile,dev.hardwood.reader.ReaderConfig)" tabindex="0">open(InputFile, ReaderConfig)</a></li>
 <li><a href="#openAll(java.util.List)" tabindex="0">openAll(List)</a></li>
+<li><a href="#openAll(java.util.List,dev.hardwood.reader.ReaderConfig)" tabindex="0">openAll(List, ReaderConfig)</a></li>
 <li><a href="#close()" tabindex="0">close()</a></li>
 </ol>
 </li>
@@ -142,9 +144,21 @@ created via <a href="HardwoodContext.html#create(int)"><code>HardwoodContext.cre
 <div class="block">Open a single Parquet file.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openAll(java.util.List)" class="member-name-link">openAll</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;? extends <a href="InputFile.html" title="interface in dev.hardwood">InputFile</a>&gt;&nbsp;inputFiles)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#open(dev.hardwood.InputFile,dev.hardwood.reader.ReaderConfig)" class="member-name-link">open</a><wbr>(<a href="InputFile.html" title="interface in dev.hardwood">InputFile</a>&nbsp;inputFile,
+ <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader">ReaderConfig</a>&nbsp;readerConfig)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Open a single Parquet file with an explicit <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader"><code>ReaderConfig</code></a>, as <a href="#open(dev.hardwood.InputFile)"><code>open(InputFile)</code></a> opens it.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openAll(java.util.List)" class="member-name-link">openAll</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;? extends <a href="InputFile.html" title="interface in dev.hardwood">InputFile</a>&gt;&nbsp;inputFiles)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Open multiple Parquet files for reading with cross-file prefetching.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openAll(java.util.List,dev.hardwood.reader.ReaderConfig)" class="member-name-link">openAll</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;? extends <a href="InputFile.html" title="interface in dev.hardwood">InputFile</a>&gt;&nbsp;inputFiles,
+ <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader">ReaderConfig</a>&nbsp;readerConfig)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Open multiple Parquet files with an explicit <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader"><code>ReaderConfig</code></a>, as <a href="#openAll(java.util.List)"><code>openAll(List)</code></a> opens them.</div>
 </div>
 </div>
 </div>
@@ -185,6 +199,12 @@ this instance is closed, so the same context — and its thread pool — can
 be reused for later reads and shared with standalone <a href="reader/ParquetFileReader.html" title="class in dev.hardwood.reader"><code>ParquetFileReader</code></a>s
 opened via <a href="reader/ParquetFileReader.html#open(dev.hardwood.InputFile,dev.hardwood.HardwoodContext)"><code>ParquetFileReader.open(InputFile, HardwoodContext)</code></a>.</p>
 </div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if <code>context</code> is <code>null</code>, or is not one
+<a href="HardwoodContext.html#create()"><code>HardwoodContext.create()</code></a>, <a href="HardwoodContext.html#create(int)"><code>HardwoodContext.create(int)</code></a> or
+<a href="HardwoodContext.html#builder()"><code>HardwoodContext.builder()</code></a> made</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -205,6 +225,21 @@ propagates when opening fails.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="open(dev.hardwood.InputFile,dev.hardwood.reader.ReaderConfig)">
+<h3>open</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></span>&nbsp;<span class="element-name">open</span><wbr><span class="parameters">(<a href="InputFile.html" title="interface in dev.hardwood">InputFile</a>&nbsp;inputFile,
+ <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader">ReaderConfig</a>&nbsp;readerConfig)</span>
+                       throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Open a single Parquet file with an explicit <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader"><code>ReaderConfig</code></a>, as <a href="#open(dev.hardwood.InputFile)"><code>open(InputFile)</code></a> opens it.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="openAll(java.util.List)">
 <h3>openAll</h3>
 <div class="horizontal-scroll">
@@ -217,6 +252,25 @@ or before the exception propagates when opening fails.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>inputFiles</code> - the input files to read (must not be empty)</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the first file cannot be opened or read</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the list is empty</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="openAll(java.util.List,dev.hardwood.reader.ReaderConfig)">
+<h3>openAll</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></span>&nbsp;<span class="element-name">openAll</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;? extends <a href="InputFile.html" title="interface in dev.hardwood">InputFile</a>&gt;&nbsp;inputFiles,
+ <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader">ReaderConfig</a>&nbsp;readerConfig)</span>
+                          throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Open multiple Parquet files with an explicit <a href="reader/ReaderConfig.html" title="class in dev.hardwood.reader"><code>ReaderConfig</code></a>, as <a href="#openAll(java.util.List)"><code>openAll(List)</code></a> opens them.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>inputFiles</code> - the input files to read (must not be empty)</dd>
+<dd><code>readerConfig</code> - the read-time behaviour</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the first file cannot be opened or read</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the list is empty</dd>
