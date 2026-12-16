@@ -2196,7 +2196,7 @@
 <tbody>
 <tr>
 <td><code>IOException</code></td>
-<td>The bytes did not arrive: a local-disk read error, an S3 transport failure (after retry exhaustion; see <a href="../s3/#s3source-builder-options"><code>maxRetries</code></a>), a file that cannot be opened. Checked, and declared by every method that reaches the file</td>
+<td>The bytes did not arrive: a local-disk read error, an S3 transport failure or an <code>S3CredentialsProvider</code> that threw (after retry exhaustion; see <a href="../s3/#s3source-builder-options"><code>maxRetries</code></a>), a file that cannot be opened. Checked, and declared by every method that reaches the file</td>
 </tr>
 <tr>
 <td><code>StaleMetadataException</code></td>
@@ -2247,7 +2247,7 @@
 </tr>
 <tr>
 <td><code>IllegalStateException</code></td>
-<td>The call came at a point the object's state does not allow, such as a <code>ColumnReader</code> accessor before <code>nextBatch()</code>, building a reader from a closed <code>ParquetFileReader</code>, or building a reader on a thread of the <code>HardwoodContext</code> it reads with; or a <code>MetadataSource</code> broke its contract by returning <code>null</code></td>
+<td>The call came at a point the object's state does not allow, such as a <code>ColumnReader</code> accessor before <code>nextBatch()</code>, building a reader from a closed <code>ParquetFileReader</code>, or building a reader on a thread of the <code>HardwoodContext</code> it reads with; or a <code>MetadataSource</code> or <code>S3CredentialsProvider</code> broke its contract by returning <code>null</code></td>
 </tr>
 <tr>
 <td><code>VariantTypeException</code></td>
@@ -2328,8 +2328,8 @@ the schema path of the offending group or column, not the file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/d2473fae09e5bd0fa4b63f044ccfc87f09a81c43" target="_blank" rel="noopener">
-      d2473fae
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f2fac2f9422096ef7415a767856a775b05d5172a" target="_blank" rel="noopener">
+      f2fac2f9
     </a>
   
 </div>

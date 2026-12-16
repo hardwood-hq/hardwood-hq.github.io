@@ -2300,7 +2300,7 @@
 <tr>
 <td><code>maxRetries(int)</code></td>
 <td>3</td>
-<td>Retries per request on transient failures (HTTP 500, 503, network errors) with exponential backoff and jitter. <code>0</code> disables retries.</td>
+<td>Retries per request on transient failures (HTTP 500, 503, network errors, an exception from the credentials provider) with exponential backoff and jitter. <code>0</code> disables retries.</td>
 </tr>
 <tr>
 <td><code>httpClient(HttpClient)</code></td>
@@ -2330,7 +2330,12 @@ names the object and the bytes received, and the cause carries the last network 
 read whose connection fails, before or during its body, is retried for the bytes not yet received,
 and the bytes received stay; for an object without a strong <code>ETag</code> the retry reads the whole range
 again. A response body that stops sending bytes fails like a lost connection. When an anonymous
-source receives HTTP 401 or 403, the message says that the request was sent without credentials.</p>
+source receives HTTP 401 or 403, the message says that the request was sent without credentials.
+When the credentials provider throws on every attempt, the message names the request and the
+object, and the provider's exception is in the cause chain; for a range read it is the cause of
+the cause. A provider that throws with the thread's interrupt flag set fails the request with an
+<code>InterruptedIOException</code>, without a retry. A provider that returns <code>null</code> fails the
+request with an <code>IllegalStateException</code>, without a retry.</p>
 <p>A range read must be answered with HTTP 206. An endpoint that ignores the <code>Range</code> header and
 answers HTTP 200 with the whole object makes the read fail with an <code>IOException</code> whose message
 names the range and the object and says that the endpoint ignored the <code>Range</code> header.</p>
@@ -2519,8 +2524,8 @@ properties:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/d2473fae09e5bd0fa4b63f044ccfc87f09a81c43" target="_blank" rel="noopener">
-      d2473fae
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f2fac2f9422096ef7415a767856a775b05d5172a" target="_blank" rel="noopener">
+      f2fac2f9
     </a>
   
 </div>
