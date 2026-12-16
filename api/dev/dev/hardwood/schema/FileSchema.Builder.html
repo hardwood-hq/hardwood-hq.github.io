@@ -277,9 +277,9 @@ field id are set by <code>column</code>.</div>
 <dd><code>type</code> - the physical type</dd>
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code></dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, or <code>type</code> is
-<code>FIXED_LEN_BYTE_ARRAY</code> (which needs a type length)</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, or <code>type</code> is <code>FIXED_LEN_BYTE_ARRAY</code> (which needs a type length)</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -301,10 +301,10 @@ argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>,
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code></dd>
 <dd><code>column</code> - sets the column's type length and field id</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, a type length is set on a type
-other than <code>FIXED_LEN_BYTE_ARRAY</code> or is not positive, or <code>type</code> is
-<code>FIXED_LEN_BYTE_ARRAY</code> with no type length</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, a type length is set on a type other than <code>FIXED_LEN_BYTE_ARRAY</code>
+or is not positive, or <code>type</code> is <code>FIXED_LEN_BYTE_ARRAY</code> with no type length</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -358,10 +358,10 @@ implies:</p>
 <dd><code>logicalType</code> - the annotation</dd>
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code></dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, <code>logicalType</code> is <code>UNKNOWN</code>, or
-<code>logicalType</code> annotates a group (<code>LIST</code>, <code>MAP</code>, <code>VARIANT</code>, <code>FILE</code>), which its
-own verb declares</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, <code>logicalType</code> is <code>UNKNOWN</code>, or <code>logicalType</code> annotates a group
+(<code>LIST</code>, <code>MAP</code>, <code>VARIANT</code>, <code>FILE</code>), which its own verb declares</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -388,11 +388,12 @@ the length its annotation implies: 16 bytes for <code>UUID</code>, 12 for <code>
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code></dd>
 <dd><code>column</code> - sets the column's physical type, type length and field id</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, <code>logicalType</code> annotates a
-group, the annotation is not legal on the physical type or type length,
-<code>logicalType</code> is <code>UNKNOWN</code> and <code>column</code> sets no physical type, or the type is
-<code>FIXED_LEN_BYTE_ARRAY</code> with no type length and the annotation implies none</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, <code>logicalType</code> annotates a group, the annotation is not legal on
+the physical type or type length, <code>logicalType</code> is <code>UNKNOWN</code> and <code>column</code> sets
+no physical type, or the type is <code>FIXED_LEN_BYTE_ARRAY</code> with no type length and
+the annotation implies none</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -411,8 +412,9 @@ group, the annotation is not legal on the physical type or type length,
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code></dd>
 <dd><code>filler</code> - declares the group's fields, and optionally its field id</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code> or the group has no fields</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code> or the group has no fields</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -433,8 +435,9 @@ and <code>size</code> (<code>INT64</code>), and <code>inline</code> (<code>BYTE_
 <dd><code>fileName</code> - the group name</dd>
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code></dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, or <code>repetition</code> is <code>REPEATED</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, or
+<code>repetition</code> is <code>REPEATED</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -454,8 +457,9 @@ argument is <code>null</code>, or <code>repetition</code> is <code>REPEATED</cod
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code></dd>
 <dd><code>group</code> - sets the group's field id</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, or <code>repetition</code> is <code>REPEATED</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, or
+<code>repetition</code> is <code>REPEATED</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -474,8 +478,9 @@ argument is <code>null</code>, or <code>repetition</code> is <code>REPEATED</cod
 <dd><code>repetition</code> - <code>REQUIRED</code> or <code>OPTIONAL</code> (whether the list itself may be null)</dd>
 <dd><code>element</code> - declares the list's element</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code> or no element is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code> or no element is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -497,8 +502,9 @@ declared by <code>element</code>.</div>
 <dd><code>group</code> - sets the list group's field id</dd>
 <dd><code>element</code> - declares the list's element</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code> or no element is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code> or no element is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -523,9 +529,10 @@ annotated <code>INT</code> or <code>DECIMAL</code>, or <code>FIXED_LEN_BYTE_ARRA
 <dd><code>numElements</code> - the number of elements of each non-null vector</dd>
 <dd><code>element</code> - declares the element</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, <code>numElements</code> is not positive,
-<code>element</code> declares no element, or the element is not one the annotation admits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, <code>numElements</code> is not positive, <code>element</code> declares no element, or
+the element is not one the annotation admits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -545,9 +552,10 @@ argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>,
 <dt>Parameters:</dt>
 <dd><code>group</code> - sets the vector group's field id</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, <code>numElements</code> is not positive,
-<code>element</code> declares no element, or the element is not one the annotation admits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, <code>numElements</code> is not positive, <code>element</code> declares no element, or
+the element is not one the annotation admits</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -570,8 +578,9 @@ the usual case, and a <code>struct</code> or <code>LIST</code> key is legal too.
 <dd><code>key</code> - declares the map's key</dd>
 <dd><code>value</code> - declares the map's value</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, or no key or no value is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, or no key or no value is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>
@@ -595,8 +604,9 @@ argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>,
 <dd><code>key</code> - declares the map's key</dd>
 <dd><code>value</code> - declares the map's value</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is <code>null</code>, empty or already declared, an
-argument is <code>null</code>, <code>repetition</code> is <code>REPEATED</code>, or no key or no value is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the name is empty or already declared, <code>repetition</code>
+is <code>REPEATED</code>, or no key or no value is declared</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if an argument is <code>null</code></dd>
 </dl>
 </div>
 </section>

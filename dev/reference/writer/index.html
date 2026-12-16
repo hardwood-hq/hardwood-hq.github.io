@@ -2835,7 +2835,7 @@
 </table>
 <p>A <code>FileSchema.GroupBuilder</code> sets the optional attributes of a <code>LIST</code>, <code>FINITE_VECTOR</code>, <code>MAP</code> or <code>FILE</code> group itself, with the same one-time rule. Its only method is <code>fieldId(fieldId)</code>.</p>
 <p>The writer requires at least one column: <code>build()</code> rejects a schema with no fields, and <code>ParquetFileWriter.create</code> rejects one built another way, such as the childless root a file that declares no columns is read as, both with <code>UnsupportedOperationException</code>.</p>
-<p>Each method throws <code>IllegalArgumentException</code> for a <code>null</code> argument, and for a field name that is empty or already declared among the same group's fields. <code>repetition</code> is <code>REQUIRED</code> or <code>OPTIONAL</code>; <code>REPEATED</code> is rejected, repetition being what <code>list</code> and <code>map</code> express. A message names a nested field by its dotted path, a list element as <code>&lt;list&gt;.list.element</code> and a map key or value as <code>&lt;map&gt;.key_value.key</code> or <code>&lt;map&gt;.key_value.value</code>. <code>typeLength</code> is rejected for every type but <code>FIXED_LEN_BYTE_ARRAY</code>, and a <code>FIXED_LEN_BYTE_ARRAY</code> column has a positive one. An annotated column declared without one takes the length its annotation implies:</p>
+<p>Each method throws <code>NullPointerException</code> for a <code>null</code> argument, and <code>IllegalArgumentException</code> for a field name that is empty or already declared among the same group's fields. <code>repetition</code> is <code>REQUIRED</code> or <code>OPTIONAL</code>; <code>REPEATED</code> is rejected, repetition being what <code>list</code> and <code>map</code> express. A message names a nested field by its dotted path, a list element as <code>&lt;list&gt;.list.element</code> and a map key or value as <code>&lt;map&gt;.key_value.key</code> or <code>&lt;map&gt;.key_value.value</code>. <code>typeLength</code> is rejected for every type but <code>FIXED_LEN_BYTE_ARRAY</code>, and a <code>FIXED_LEN_BYTE_ARRAY</code> column has a positive one. An annotated column declared without one takes the length its annotation implies:</p>
 <table>
 <thead>
 <tr>
@@ -3535,7 +3535,7 @@
 </tbody>
 </table>
 <p>A map whose <code>key_value</code> group holds only a key completes an entry with its key, and its <code>setXValue</code> calls throw <code>IllegalArgumentException</code>.</p>
-<p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array fails with <code>IllegalArgumentException</code>. An array holds no null entry; <code>addNull()</code> appends one.</p>
+<p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array fails with <code>NullPointerException</code>. An array holds no null entry; <code>addNull()</code> appends one.</p>
 <table>
 <thead>
 <tr>
@@ -3953,8 +3953,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/f2fac2f9422096ef7415a767856a775b05d5172a" target="_blank" rel="noopener">
-      f2fac2f9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f09c778ca33bc04fe992888fb7806f66af3e21c6" target="_blank" rel="noopener">
+      f09c778c
     </a>
   
 </div>
