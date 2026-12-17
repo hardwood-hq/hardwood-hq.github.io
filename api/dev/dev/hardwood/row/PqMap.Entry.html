@@ -107,13 +107,8 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public static interface </span><span class="element-name type-name-label">PqMap.Entry</span></div>
 <div class="block"><p>A single key-value entry in a map.</p>
-<p>The key-side accessor surface is intentionally narrower than the
-value side: real-world Parquet map keys cluster on <code>String</code>, <code>Int</code>,
-<code>Long</code>, and occasionally <code>Binary</code> (Avro maps are string-keyed by spec,
-and ID-keyed maps account for nearly all numeric-keyed cases). Other
-logical types are well-defined as keys but vanishingly rare in
-practice — they fall back to <a href="#getKey()"><code>getKey()</code></a> (decoded) and <a href="#getRawKey()"><code>getRawKey()</code></a> (raw)
-rather than each having a dedicated typed accessor.</p>
+<p>A key has typed accessors for <code>INT32</code>, <code>INT64</code>, text and binary keys; a key of any other
+type is read through <a href="#getKey()"><code>getKey()</code></a> (decoded) or <a href="#getRawKey()"><code>getRawKey()</code></a> (raw).</p>
 <p>This interface is not meant to be implemented outside Hardwood.</p>
 </div>
 </div>

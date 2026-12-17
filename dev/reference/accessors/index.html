@@ -1757,6 +1757,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#map-lookups-by-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Map lookups by key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#value-lifetime" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2280,6 +2291,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#map-lookups-by-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Map lookups by key
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#value-lifetime" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2638,10 +2660,66 @@ the matching <code>getStringValue()</code> / <code>getDateValue()</code> / <code
 etc., which avoid the boxed <code>Object</code> return of <code>getValue()</code>.</p>
 <p><code>PqMap.Entry</code>'s typed key accessors are <code>getStringKey()</code> / <code>getIntKey()</code> / <code>getLongKey()</code> /
 <code>getBinaryKey()</code>. Other key types (DATE / TIME / TIMESTAMP / DECIMAL / UUID) and group keys are
-read through <code>getKey()</code> (decoded) and <code>getRawKey()</code> (raw). A typed key accessor, and a <code>PqMap</code>
-lookup (<code>containsKey</code>, <code>getValue(key)</code>, <code>getRawValue(key)</code>), throws <code>IllegalArgumentException</code> on a
-key of another physical type or a group key; the message names the key's type and the accessor that
-reads it.</p>
+read through <code>getKey()</code> (decoded) and <code>getRawKey()</code> (raw). A typed key accessor throws
+<code>IllegalArgumentException</code> on a key of another physical type or a group key; the message names the
+key's type and the accessor that reads it.</p>
+<h2 id="map-lookups-by-key">Map lookups by key<a class="headerlink" href="#map-lookups-by-key" title="Permanent link">&para;</a></h2>
+<p><code>PqMap</code>'s <code>containsKey(key)</code>, <code>getValue(key)</code>, <code>getRawValue(key)</code> and <code>getEntry(key)</code> each take an
+<code>int</code>, a <code>long</code> or an <code>Object</code> key, and scan the entries from the last: of several entries with
+the same key, the last one is found. <code>getValue(key)</code> returns <code>null</code> for an absent key and for a null
+value alike; <code>getEntry(key)</code> returns <code>null</code> only for an absent key.</p>
+<p>The <code>int</code> and <code>long</code> overloads look up an <code>INT32</code> and an <code>INT64</code> key by its stored value, so on
+a <code>DATE</code> key <code>getValue(19723)</code> finds the entry of 2024-01-01. The <code>Object</code> overload takes the key in
+the form <code>Entry.getKey()</code> returns for the map's key type, without converting it:</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Integer</code>, <code>Short</code>, <code>Byte</code>, <code>Character</code>, <code>Long</code></td>
+<td>as the <code>int</code> and <code>long</code> overloads do</td>
+</tr>
+<tr>
+<td><code>String</code></td>
+<td>a key that holds text: <code>STRING</code>, <code>ENUM</code>, <code>JSON</code> or an unannotated <code>BYTE_ARRAY</code></td>
+</tr>
+<tr>
+<td><code>byte[]</code></td>
+<td>a <code>BYTE_ARRAY</code>, <code>FIXED_LEN_BYTE_ARRAY</code> or <code>INT96</code> key with the same stored bytes</td>
+</tr>
+<tr>
+<td><code>Float</code>, <code>Double</code></td>
+<td>as <code>equals</code> compares them: <code>NaN</code> matches <code>NaN</code>, <code>0.0</code> does not match <code>-0.0</code></td>
+</tr>
+<tr>
+<td><code>BigDecimal</code></td>
+<td>a <code>DECIMAL</code> key of the same numeric value, whatever the argument's scale</td>
+</tr>
+<tr>
+<td><code>PqStruct</code></td>
+<td>a struct key with the same field names in the order <code>getKey()</code> returns them (a projection naming the key's fields sets that order), each field matching</td>
+</tr>
+<tr>
+<td><code>PqList</code>, <code>PqMap</code></td>
+<td>a <code>LIST</code>, <code>FINITE_VECTOR</code> or <code>MAP</code> key whose elements or entries match in order</td>
+</tr>
+<tr>
+<td><code>PqFile</code></td>
+<td>a <code>FILE</code> key with equal fields</td>
+</tr>
+<tr>
+<td>any other value</td>
+<td>as its <code>equals</code> compares it, against the decoded key</td>
+</tr>
+</tbody>
+</table>
+<p>Within a group a null matches a null. An argument the key column cannot store matches no key: an <code>Instant</code> finer than the column's unit or outside its range, a <code>BigDecimal</code> with more fractional digits than the scale, a <code>byte[]</code> of another width on a fixed-width key, a <code>String</code> holding an unpaired surrogate. A <code>null</code> argument throws <code>NullPointerException</code>. An argument
+of a type the key does not take, and a group of another shape, throw <code>IllegalArgumentException</code>
+naming the key's type and the argument's.</p>
 <p>A list of primitives reads without boxing through these views:</p>
 <table>
 <thead>
@@ -3110,8 +3188,8 @@ place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> return
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/69a5d28d68b4042d5cf9be0339ca872e26043beb" target="_blank" rel="noopener">
-      69a5d28d
+    <a href="https://github.com/hardwood-hq/hardwood/tree/bbed492ec4b8f127ee4d53ee380dbfb54d9e24fd" target="_blank" rel="noopener">
+      bbed492e
     </a>
   
 </div>
