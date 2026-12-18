@@ -2237,7 +2237,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>-Dhardwood.uselibdeflate<span class="o">=</span><span class="nb">false</span>
 </code></pre></div>
 <h2 id="simd-acceleration-with-vector-api-java-22">SIMD Acceleration with Vector API (Java 22+)<a class="headerlink" href="#simd-acceleration-with-vector-api-java-22" title="Permanent link">&para;</a></h2>
-<p>Hardwood can use the Java Vector API (SIMD) to accelerate counting the non-null values of a page and unpacking bit-packed values: definition and repetition levels, dictionary ids, and the values of <code>DELTA_BINARY_PACKED</code> and <code>ALP</code> pages. SIMD requires <strong>Java 22 or newer</strong> and the Vector API incubator module, which is added with this JVM argument:</p>
+<p>Hardwood can use the Java Vector API (SIMD) to accelerate counting the non-null values of a page, building the validity bitmaps of flat nullable columns, and unpacking bit-packed values: definition and repetition levels, dictionary ids, and the values of <code>DELTA_BINARY_PACKED</code> and <code>ALP</code> pages. SIMD requires <strong>Java 22 or newer</strong> and the Vector API incubator module, which is added with this JVM argument:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>--add-modules<span class="w"> </span>jdk.incubator.vector
 </code></pre></div>
 <p>With the module added, Hardwood uses SIMD when the CPU's preferred vector width holds at least four 32-bit values (128 bits). It uses the preferred width of the CPU: 128-bit for SSE/NEON, 256-bit for AVX2, 512-bit for AVX-512. Bit unpacking uses SIMD only on x86 CPUs with AVX2 or wider and on aarch64. On Java 21, without the module, or on a CPU with narrower vectors, Hardwood uses scalar implementations that produce the same results.</p>
@@ -2389,8 +2389,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/bbed492ec4b8f127ee4d53ee380dbfb54d9e24fd" target="_blank" rel="noopener">
-      bbed492e
+    <a href="https://github.com/hardwood-hq/hardwood/tree/c2ca6e001d709ad4f3bef8aa77b5b96604a2cff7" target="_blank" rel="noopener">
+      c2ca6e00
     </a>
   
 </div>
