@@ -201,7 +201,10 @@ buffer.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>float[]</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFloats()" class="member-name-link">getFloats</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The values of a <code>FLOAT</code> column, or of a <code>FIXED_LEN_BYTE_ARRAY(2)</code> column annotated
+<code>FLOAT16</code>, each of whose values is widened to <code>float</code>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int[]</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getInts()" class="member-name-link">getInts</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -419,6 +422,12 @@ null.</div>
 <h3>getFloats</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">float[]</span>&nbsp;<span class="element-name">getFloats</span>()</div>
+<div class="block">The values of a <code>FLOAT</code> column, or of a <code>FIXED_LEN_BYTE_ARRAY(2)</code> column annotated
+<code>FLOAT16</code>, each of whose values is widened to <code>float</code>.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the column is neither a <code>FLOAT</code> nor a <code>FLOAT16</code> column</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -466,7 +475,8 @@ where a writer switched to plain encoding after its dictionary filled up, for th
 batch holding the switch and the rest of that row group. Read such a batch through
 the value accessors. A batch never draws on two dictionaries: a read that includes
 a binary column ends its batches at row-group boundaries. Dictionary ids are exposed for <code>BYTE_ARRAY</code>,
-<code>FIXED_LEN_BYTE_ARRAY</code> and <code>INT96</code> columns; for any other column this returns <code>null</code>.</p>
+<code>FIXED_LEN_BYTE_ARRAY</code> and <code>INT96</code> columns; for any other column, a <code>FLOAT16</code> one included, which
+the read holds as floats, this returns <code>null</code>.</p>
 </div>
 </div>
 </section>

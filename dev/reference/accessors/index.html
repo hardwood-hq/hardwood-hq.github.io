@@ -3029,7 +3029,10 @@ your application.</p>
 type) and decodes the 2-byte IEEE 754 half-precision payload to a single-precision <code>float</code>. The
 widening is lossless — half-precision NaN, ±Infinity, and signed zero round-trip cleanly, and the
 original NaN bit pattern is preserved (the Parquet spec does not canonicalize NaNs on write). Use
-<code>Float.isNaN(value)</code> for NaN checks rather than equality.</p>
+<code>Float.isNaN(value)</code> for NaN checks rather than equality. <code>PqList.floats()</code> and
+<code>ColumnReader.getFloats()</code> widen a <code>FLOAT16</code> the same way, while <code>getBinary</code>,
+<code>ColumnReader.getBinaryValues()</code> and <code>ColumnReader.getBinaries()</code> return its two stored bytes.
+<code>ColumnReader.getDictionaryIds()</code> and <code>getBinaryDictionary()</code> return <code>null</code> for a <code>FLOAT16</code> column.</p>
 <h2 id="timestamps-over-fixed_len_byte_array12">Timestamps over FIXED_LEN_BYTE_ARRAY(12)<a class="headerlink" href="#timestamps-over-fixed_len_byte_array12" title="Permanent link">&para;</a></h2>
 <p>A <code>TIMESTAMP</code> column is stored in an <code>INT64</code> or in a <code>FIXED_LEN_BYTE_ARRAY(12)</code>. The 12 bytes hold a
 signed two's complement little-endian 96-bit count of the annotation's time unit since the Unix
@@ -3188,8 +3191,8 @@ place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> return
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/c15193740e30fbe5dd263c95e2a4490c1b43f61e" target="_blank" rel="noopener">
-      c1519374
+    <a href="https://github.com/hardwood-hq/hardwood/tree/1ce84bf4be332cbcb91d21f139597ad283a1d74c" target="_blank" rel="noopener">
+      1ce84bf4
     </a>
   
 </div>
