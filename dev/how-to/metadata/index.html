@@ -1940,6 +1940,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="/api/dev/" class="md-nav__link">
         
   
@@ -2262,7 +2290,7 @@
 <h2 id="reuse-a-parsed-footer-across-readers">Reuse a parsed footer across readers<a class="headerlink" href="#reuse-a-parsed-footer-across-readers" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Experimental API</p>
-<p><code>MetadataSource</code>, <code>ParsedFooter</code>, <code>StaleMetadataException</code>, <code>HardwoodContext.builder()</code> and <code>InputFile.identity()</code> are annotated <code>@Experimental</code>: their shape may change in a future release.</p>
+<p><code>MetadataSource</code>, <code>ParsedFooter</code>, <code>StaleMetadataException</code>, <code>HardwoodContext.builder()</code> and <code>InputFile.identity()</code> are annotated <code>@Experimental</code>: their shape may change in a future release. See <a href="../../reference/compatibility/#experimental-api">Experimental API</a>.</p>
 </div>
 <p>A reader opened against a context with a <code>MetadataSource</code> takes the footer of each file it reads from the source instead of reading and parsing it from the file. This saves the footer parse on every open of a file whose footer the source holds, and on S3 the extra request a footer outside the object's initial tail read costs (see the <a href="../../reference/s3/">S3 reference</a>): install one in a process that opens the same files repeatedly, such as a lookup service opening a reader per request, an engine opening a file once per split, or a service reading the same dataset with <code>openAll</code> on every refresh.</p>
 <p>The source returns a <code>ParsedFooter</code>, and reads one with <code>ParsedFooter.readFrom(file)</code> for a file it holds none for:</p>
@@ -2337,7 +2365,7 @@ file unchanged until the parent reader is closed.</p>
 <h2 id="read-a-column-chunks-page-index">Read a column chunk's page index<a class="headerlink" href="#read-a-column-chunks-page-index" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Experimental API</p>
-<p><code>ParquetFileReader.getRowGroupIndexes(...)</code> and <code>RowGroupIndexes</code> are annotated <code>@Experimental</code>: their shape may change in a future release.</p>
+<p><code>ParquetFileReader.getRowGroupIndexes(...)</code> and <code>RowGroupIndexes</code> are annotated <code>@Experimental</code>: their shape may change in a future release. See <a href="../../reference/compatibility/#experimental-api">Experimental API</a>.</p>
 </div>
 <p><code>getRowGroupIndexes(fileIndex, rowGroupIndex)</code> returns a handle on a row group's page index, the file numbered as <code>getFileMetaData(int)</code> numbers files (<code>0</code> for a single-file reader). <code>getColumnIndex(column)</code> returns a chunk's <code>ColumnIndex</code>: each page's <code>min</code> / <code>max</code> (plain-encoded bytes, like <code>Statistics</code>), whether it holds only nulls, and its null count. <code>getOffsetIndex(column)</code> returns its <code>OffsetIndex</code>: each data page's location in the file and the first row it holds. Both return <code>null</code> for a chunk without that index.</p>
 <p><code>column</code> is the chunk's position in the row group's <code>columns()</code>, which for the first file is the column's <code>ColumnSchema.columnIndex()</code>:</p>
@@ -2450,8 +2478,8 @@ file unchanged until the parent reader is closed.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/59fbcad5e3406fa8a046671e886a872578e115ef" target="_blank" rel="noopener">
-      59fbcad5
+    <a href="https://github.com/hardwood-hq/hardwood/tree/d5290f9132949bcb7d51d593765a4b83286585a3" target="_blank" rel="noopener">
+      d5290f91
     </a>
   
 </div>

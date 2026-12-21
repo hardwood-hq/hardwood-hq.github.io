@@ -16,7 +16,7 @@
         <link rel="prev" href="../cli/">
       
       
-        <link rel="next" href="../../contributing/">
+        <link rel="next" href="../compatibility/">
       
       
         
@@ -1859,6 +1859,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="/api/dev/" class="md-nav__link">
         
   
@@ -2052,11 +2080,7 @@
 -->
 <h1 id="package-structure">Package Structure<a class="headerlink" href="#package-structure" title="Permanent link">&para;</a></h1>
 <p>Application code should import only from the packages marked <strong>Public API</strong>.</p>
-<p>API annotated <code>@Experimental</code>, such as <code>ColumnReader</code> and <code>ColumnWriter</code>, may change in any release.</p>
-<p>Always build values through the provided factory methods and builders; the canonical constructors of public records are not part of the public API. Reading a record through its accessors and matching on its type (<code>case LogicalType.DecimalType decimal</code>) are compatible like the rest of the public API. A minor release may add or restructure a record's components, keeping its accessors: code deconstructing a record (<code>case LogicalType.DecimalType(int precision, int scale)</code>) may then need adjusting, and what the record's <code>equals</code> compares changes with its components.</p>
-<p>An interface whose JavaDoc says it is not meant to be implemented outside Hardwood, such as <code>PqStruct</code>, <code>PqMap</code>, <code>PqFile</code>, <code>StructAccessor</code>, <code>RowReader</code> or <code>HardwoodContext</code>, may gain methods in a minor release. Obtain its instances from Hardwood; a reader or writer handed a <code>HardwoodContext</code> of the caller's own throws <code>IllegalArgumentException</code>. <code>OutputFile</code> may gain methods in a minor release as well; implement it by extending <code>AbstractOutputFile</code>, which is <code>@Experimental</code> to extend.</p>
-<p>A sealed interface may gain subtypes, and an enum constants, in a minor release. An exhaustive <code>switch</code> over one of them without a <code>default</code> branch then fails to compile until it handles the new case.</p>
-<p>The names of the JFR events in <code>dev.hardwood.jfr</code> and of their fields are stable. A minor release may add events, and fields to an event; what a field counts is defined by its description.</p>
+<p><a href="../compatibility/">API Compatibility</a> states which changes each kind of release may make to the public API.</p>
 <table>
 <thead>
 <tr>
@@ -2172,8 +2196,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/59fbcad5e3406fa8a046671e886a872578e115ef" target="_blank" rel="noopener">
-      59fbcad5
+    <a href="https://github.com/hardwood-hq/hardwood/tree/d5290f9132949bcb7d51d593765a4b83286585a3" target="_blank" rel="noopener">
+      d5290f91
     </a>
   
 </div>
