@@ -3097,7 +3097,7 @@
 <tr>
 <td><code>rowGroupBufferTargetBytes(long)</code></td>
 <td><code>128 MiB</code></td>
-<td>Bytes the writer holds for the open row group before cutting it: level streams, dictionary indices, value stores and dictionaries. A row group passes it by at most one record. A row group is also cut before a repeated column's chunk would reach <code>Integer.MAX_VALUE - 8</code> values and nulls, or before any column chunk would pass <code>Integer.MAX_VALUE - 8</code> bytes of <code>BYTE_ARRAY</code> / <code>FIXED_LEN_BYTE_ARRAY</code> values, so a target above 2 GiB can yield smaller row groups. See <a href="../../concepts/write-model/#memory-bounds">The Write Model</a>. Must be positive.</td>
+<td>Bytes the writer holds for the open row group before cutting it: level streams, dictionary indices, value stores and dictionaries. A row group passes it by at most one record. A row group is also cut before a repeated column's chunk would reach <code>Integer.MAX_VALUE - 8</code> values and nulls, or before any column chunk would pass <code>Integer.MAX_VALUE - 8</code> bytes of <code>BYTE_ARRAY</code> / <code>FIXED_LEN_BYTE_ARRAY</code> values, so a target above 2 GiB can yield smaller row groups. <code>Long.MAX_VALUE</code> means "cut on records alone", within those ceilings. See <a href="../../concepts/write-model/#memory-bounds">The Write Model</a>. Must be positive.</td>
 </tr>
 <tr>
 <td><code>compression(Compression)</code></td>
@@ -3982,8 +3982,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/d5290f9132949bcb7d51d593765a4b83286585a3" target="_blank" rel="noopener">
-      d5290f91
+    <a href="https://github.com/hardwood-hq/hardwood/tree/51f533b5d8f36cbfd1b41594c85b1f3f888e6d59" target="_blank" rel="noopener">
+      51f533b5
     </a>
   
 </div>
