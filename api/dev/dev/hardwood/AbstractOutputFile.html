@@ -100,8 +100,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <object type="image/svg+xml" data="AbstractOutputFile.svg"  style="max-width:60%;float:right;"></object>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
-</span><span class="modifiers">public abstract class </span><span class="element-name type-name-label">AbstractOutputFile</span>
+<div class="type-signature"><span class="modifiers">public abstract class </span><span class="element-name type-name-label">AbstractOutputFile</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="OutputFile.html" title="interface in dev.hardwood">OutputFile</a></span></div>
 <div class="block"><p>A base for implementing <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a> that enforces its lifecycle.</p>
@@ -147,7 +146,9 @@ nothing held when it fails. When <code>doClose()</code> throws, the file ends di
 runs, a failure of it is attached to the <code>doClose()</code> failure as suppressed, and the
 <code>doClose()</code> failure is rethrown. The file is discarded before <code>doDiscard()</code> runs and is not
 discarded again, so <code>doDiscard()</code> must release what it can before it throws.</p>
-<p><strong>This API is <a href="Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> the shape may change in future releases.</p>
+<p><strong>Extending this class is <a href="Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> its constructor and protected methods may change
+in future releases. The public methods, which implement <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a>, are as stable as
+<a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a> is.</p>
 </div>
 </div>
 </section>
@@ -258,7 +259,8 @@ the next <a href="OutputFile.html#write(java.nio.ByteBuffer)"><code>OutputFile.w
 <section class="detail" id="&lt;init&gt;(java.lang.String)">
 <h3>AbstractOutputFile</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="element-name">AbstractOutputFile</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</span></div>
+<div class="member-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">protected</span>&nbsp;<span class="element-name">AbstractOutputFile</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>destination</code> - the destination, as the <code>IllegalStateException</code>s name it, such as a
@@ -390,7 +392,8 @@ an uncreated file as discarded.</div>
 <section class="detail" id="requireClosed()">
 <h3>requireClosed</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">requireClosed</span>()</div>
+<div class="member-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">protected final</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">requireClosed</span>()</div>
 <div class="block">Throws unless the file is published, for a subclass that hands out the finished file.</div>
 <dl class="notes">
 <dt>Throws:</dt>
@@ -403,7 +406,8 @@ an uncreated file as discarded.</div>
 <section class="detail" id="doCreate()">
 <h3>doCreate</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doCreate</span>()
+<div class="member-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doCreate</span>()
                  throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Acquires the destination's resources, such as opening a file channel. Does nothing by
 default.</div>
@@ -418,11 +422,13 @@ default.</div>
 <section class="detail" id="doWrite(java.nio.ByteBuffer)">
 <h3>doWrite</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doWrite</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</span>
+<div class="member-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doWrite</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</span>
                          throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Appends the remaining bytes of <code>data</code>, consuming the buffer. Returning with bytes left in
 <code>data</code> makes <code>write</code> throw <code>IllegalStateException</code>, since <code>position()</code> would no longer
-match the file.</div>
+match the file. The caller may reuse the buffer once this returns, so an implementation
+that keeps the bytes past the call copies them.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>data</code> - the bytes to append</dd>
@@ -436,7 +442,8 @@ match the file.</div>
 <section class="detail" id="doClose()">
 <h3>doClose</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doClose</span>()
+<div class="member-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doClose</span>()
                 throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Publishes the file at the destination. May leave resources held when it fails, for
 <a href="#doDiscard()"><code>doDiscard()</code></a> to release. Does nothing by default.</div>
@@ -451,7 +458,8 @@ match the file.</div>
 <section class="detail" id="doDiscard()">
 <h3>doDiscard</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doDiscard</span>()
+<div class="member-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doDiscard</span>()
                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Releases the resources and throws away what was written, leaving the destination as if
 nothing was written. Releases what it can before it throws, since it is not called again.

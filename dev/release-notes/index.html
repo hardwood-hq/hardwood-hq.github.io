@@ -2448,6 +2448,11 @@
 <p>See <a href="https://github.com/hardwood-hq/hardwood/releases">GitHub Releases</a> for downloads and more information.</p>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="110final-unreleased">1.1.0.Final (unreleased)<a class="headerlink" href="#110final-unreleased" title="Permanent link">&para;</a></h3>
+<p><strong>API stability:</strong></p>
+<ul>
+<li>Stable as of 1.1: the row writer (<code>ParquetFileWriter.create(...)</code>, <code>rowWriter()</code>, <code>RowWriter</code>, <code>StructBuilder</code>, <code>ListBuilder</code>, <code>MapBuilder</code>, <code>RowWriteResult</code>), <code>WriterConfig</code> with <code>Compression</code>, <code>ColumnEncoding</code>, <code>DataPageVersion</code> and <code>PrecisionLossPolicy</code>, the <code>FileSchema</code> builders, <code>OutputFile</code> with <code>InMemoryOutputFile</code>, <code>S3OutputFile</code>, <code>ReaderConfig</code>, <code>PqBooleanList</code>, <code>PqFloatList</code> and <code>LogicalType.finiteVector(...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2176">#2176</a>)</li>
+<li><code>@Experimental</code> as of 1.1: the column writer (<code>ParquetFileWriter.columnWriter()</code>, <code>ColumnWriter</code>, all of <code>ColumnBatch</code>), extending <code>AbstractOutputFile</code>, <code>ParquetFileReader.getRowGroupIndexes(...)</code> with <code>RowGroupIndexes</code>, and footer caching (<code>HardwoodContext.builder()</code>, <code>MetadataSource</code>, <code>ParsedFooter</code>, <code>StaleMetadataException</code>, <code>InputFile.identity()</code>), beside <code>ColumnReader</code> with its <code>LayerKind</code>, <code>BinaryValues</code>, <code>ColumnDictionary</code> and <code>BinaryDictionary</code>, and <code>Validity</code>; <code>ColumnReaders</code>, the column reader builders and <code>ParquetFileReader</code>'s <code>columnReader(...)</code>, <code>buildColumnReader(...)</code>, <code>columnReaders(...)</code> and <code>buildColumnReaders(...)</code>, unannotated in 1.0 although they return the experimental readers, are annotated as well (<a href="https://github.com/hardwood-hq/hardwood/issues/2176">#2176</a>)</li>
+</ul>
 <p><strong>Breaking Changes:</strong></p>
 <ul>
 <li><code>PqMap</code>'s <code>containsKey</code>, <code>getValue(key)</code> and <code>getRawValue(key)</code> take an <code>Object</code> key in place of their <code>String</code> and <code>byte[]</code> overloads and find keys of every type, group keys included, and the new <code>getEntry(key)</code> returns the matching entry; calls with a <code>String</code>, a <code>byte[]</code> or a boxed integer compile and return what they did, but code compiled against an earlier release fails with <code>NoSuchMethodError</code> until it is recompiled (<a href="https://github.com/hardwood-hq/hardwood/issues/2166">#2166</a>)</li>
@@ -2900,8 +2905,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/caa40a581a5e2c96cb454cf02a893ce10245919a" target="_blank" rel="noopener">
-      caa40a58
+    <a href="https://github.com/hardwood-hq/hardwood/tree/59fbcad5e3406fa8a046671e886a872578e115ef" target="_blank" rel="noopener">
+      59fbcad5
     </a>
   
 </div>

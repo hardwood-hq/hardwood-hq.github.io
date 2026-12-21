@@ -114,8 +114,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <object type="image/svg+xml" data="StructBuilder.svg"  style="max-width:60%;float:right;"></object>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
-</span><span class="modifiers">public interface </span><span class="element-name type-name-label">StructBuilder</span></div>
+<div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">StructBuilder</span></div>
 <div class="block"><p>Sets the fields of one struct — a record being written, or a struct nested inside one.</p>
 <p>A record is a struct, so <a href="RowWriter.html#writeRow(java.util.function.Consumer)"><code>RowWriter.writeRow(Consumer)</code></a> hands the same builder a nested
 <a href="#setStruct(java.lang.String,java.util.function.Consumer)"><code>setStruct(String, Consumer)</code></a> does. Fields are addressed by the name they carry in the schema, or by their
@@ -146,7 +145,7 @@ scope, naming a field the schema does not have, or using a setter that does not 
 field's declared type all throw at the call.</p>
 <p>The builder is valid only inside the lambda it was passed to. A retained one used while no
 scope of its field is open throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>.</p>
-<p><strong>This API is <a href="../Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> the shape may change in future releases.</p>
+<p>This interface is not meant to be implemented outside Hardwood.</p>
 </div>
 </div>
 </section>
@@ -186,8 +185,7 @@ setters perform.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setBinary(java.lang.String,byte%5B%5D)" class="member-name-link">setBinary</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  byte[]&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Sets a <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code> field from its bytes, which are
-referenced rather than copied and must not be mutated until the record is written.</div>
+<div class="block">Sets a <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code> field from its bytes.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="StructBuilder.html" title="interface in dev.hardwood.writer">StructBuilder</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#setBoolean(int,boolean)" class="member-name-link">setBoolean</a><wbr>(int&nbsp;fieldIndex,
@@ -571,10 +569,12 @@ bytes. A <code>null</code> value sets the field null. An unannotated <code>BYTE_
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="StructBuilder.html" title="interface in dev.hardwood.writer">StructBuilder</a></span>&nbsp;<span class="element-name">setBinary</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  byte[]&nbsp;value)</span></div>
-<div class="block">Sets a <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code> field from its bytes, which are
-referenced rather than copied and must not be mutated until the record is written. A
-<code>FIXED_LEN_BYTE_ARRAY</code> field requires exactly its declared length, and a <code>DECIMAL</code> field
-an unscaled value the declared precision holds. A <code>null</code> value sets the field null.</div>
+<div class="block">Sets a <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code> field from its bytes. The array is
+referenced rather than copied, and the record stays staged after <a href="RowWriter.html#writeRow(java.util.function.Consumer)"><code>RowWriter.writeRow(Consumer)</code></a>
+returns, so the array must not be mutated until <a href="ParquetFileWriter.html#endRowGroup()"><code>ParquetFileWriter.endRowGroup()</code></a> or
+<a href="ParquetFileWriter.html#close()"><code>ParquetFileWriter.close()</code></a> returns. A <code>FIXED_LEN_BYTE_ARRAY</code> field requires exactly
+its declared length, and a <code>DECIMAL</code> field an unscaled value the declared precision
+holds. A <code>null</code> value sets the field null.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>

@@ -2251,6 +2251,10 @@
 -->
 <h1 id="column-oriented-writing">Column-Oriented Writing<a class="headerlink" href="#column-oriented-writing" title="Permanent link">&para;</a></h1>
 <p><code>ColumnWriter</code> takes an aligned slice of typed arrays — one per leaf column — through a <code>ColumnBatch</code>. It is the write-side mirror of <code>ColumnReader</code>, and the API to use when you already hold columns. Obtain one from <code>ParquetFileWriter.columnWriter()</code>; the file writer keeps ownership, so the view is not closeable.</p>
+<div class="admonition warning">
+<p class="admonition-title">Experimental API</p>
+<p><code>ColumnWriter</code>, <code>ColumnBatch</code> and <code>Validity</code> are annotated <code>@Experimental</code>: their shape may change in a future release.</p>
+</div>
 <h2 id="writing-a-file">Writing a File<a class="headerlink" href="#writing-a-file" title="Permanent link">&para;</a></h2>
 <p>Writing takes three objects: a <code>FileSchema</code> describing what the file holds, an <code>OutputFile</code> naming where it goes, and a <code>ParquetFileWriter</code> joining them.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.OutputFile</span><span class="p">;</span>
@@ -2311,10 +2315,6 @@
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"score"</span><span class="p">,</span><span class="w"> </span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">Validity</span><span class="p">.</span><span class="na">ofNulls</span><span class="p">(</span><span class="n">nulls</span><span class="p">)));</span>
 </code></pre></div>
 <p>A null mask on a <code>REQUIRED</code> column is rejected. A <code>boolean[]</code> mask is length-checked against the values; a <code>Validity</code> has no intrinsic length, so it is not.</p>
-<div class="admonition warning">
-<p class="admonition-title">Experimental API</p>
-<p>The null-mask overloads, taking a <code>Validity</code> or a <code>boolean[]</code>, and the <code>struct</code> / <code>list</code> / <code>map</code> / <code>vector</code> layer setters are annotated <code>@Experimental</code>: their shape may change in a future release.</p>
-</div>
 <h2 id="binary-and-fixed-width-values">Binary and Fixed-Width Values<a class="headerlink" href="#binary-and-fixed-width-values" title="Permanent link">&para;</a></h2>
 <p><code>bytes(...)</code> writes a <code>BYTE_ARRAY</code> column and <code>fixed(...)</code> a <code>FIXED_LEN_BYTE_ARRAY</code> column, both taking <code>byte[][]</code>. A <code>STRING</code> column takes its values as UTF-8 bytes the caller encodes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kt">byte</span><span class="o">[][]</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">byte</span><span class="o">[</span><span class="n">people</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="o">][]</span><span class="p">;</span>
@@ -2431,8 +2431,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/caa40a581a5e2c96cb454cf02a893ce10245919a" target="_blank" rel="noopener">
-      caa40a58
+    <a href="https://github.com/hardwood-hq/hardwood/tree/59fbcad5e3406fa8a046671e886a872578e115ef" target="_blank" rel="noopener">
+      59fbcad5
     </a>
   
 </div>

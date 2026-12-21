@@ -97,14 +97,13 @@ loadScripts(document, 'script');</script>
 <hr>
 <object type="image/svg+xml" data="MapBuilder.ValueStage.svg"  style="max-width:60%;float:right;"></object>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
-</span><span class="modifiers">public static interface </span><span class="element-name type-name-label">MapBuilder.ValueStage</span></div>
+<div class="type-signature"><span class="modifiers">public static interface </span><span class="element-name type-name-label">MapBuilder.ValueStage</span></div>
 <div class="block"><p>Takes the value of the entry an <code>addXKey</code> call started. Each of its setters completes
 the entry and returns the <a href="MapBuilder.html" title="interface in dev.hardwood.writer"><code>MapBuilder</code></a>, so the next entry chains on.</p>
 <p>Each setter throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> if no entry awaits a value, which includes
 a second value for the same key, and <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link"><code>IllegalArgumentException</code></a> if the map declares
 no value or the setter does not fit the value's type.</p>
-<p><strong>This API is <a href="../Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> the shape may change in future releases.</p>
+<p>This interface is not meant to be implemented outside Hardwood.</p>
 </div>
 </div>
 </section>
@@ -358,7 +357,8 @@ a null value.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="MapBuilder.html" title="interface in dev.hardwood.writer">MapBuilder</a></span>&nbsp;<span class="element-name">setBinaryValue</span><wbr><span class="parameters">(byte[]&nbsp;value)</span></div>
 <div class="block">Completes the entry with a <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code> value. A <code>null</code>
-value writes a null value.</div>
+value writes a null value. The array is referenced rather than copied, as
+[StructBuilder#setBinary(String, byte[])] describes.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>

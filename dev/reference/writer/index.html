@@ -2688,7 +2688,7 @@
 </code></pre></div>
 <p>The buffer grows with the file, so no size has to be given up front; the length of a Parquet file is only known once it has been written. The whole file is held on the heap, which costs the size of the finished file in addition to the memory the writer uses for the open row group. Each call to <code>buffer()</code> returns a buffer with its own position and limit, so reading the file back leaves it intact. The buffer's contents must not be modified; whether a change shows in the buffers other calls return is unspecified.</p>
 <p>The file is complete only after the writer is closed, and <code>buffer()</code> throws <code>IllegalStateException</code> before that, or if the destination was discarded.</p>
-<p>To write anywhere else, extend <code>AbstractOutputFile</code> (<code>@Experimental</code>). Its public methods are final: each rejects a call the file's state does not allow with <code>IllegalStateException</code>, then calls the protected method that does the work. <code>position()</code> counts the bytes <code>doWrite</code> accepted, and <code>length()</code> returns that count once the file is published. A subclass implements <code>doWrite</code> and overrides the other methods it needs; they do nothing by default.</p>
+<p>To write anywhere else, extend <code>AbstractOutputFile</code>, which is <code>@Experimental</code> to extend. Its public methods are final: each rejects a call the file's state does not allow with <code>IllegalStateException</code>, then calls the protected method that does the work. <code>position()</code> counts the bytes <code>doWrite</code> accepted, and <code>length()</code> returns that count once the file is published. A subclass implements <code>doWrite</code> and overrides the other methods it needs; they do nothing by default.</p>
 <table>
 <thead>
 <tr>
@@ -2706,7 +2706,7 @@
 <tr>
 <td><code>doWrite(ByteBuffer)</code></td>
 <td><code>write</code></td>
-<td>Appends all of the buffer's remaining bytes; <code>write</code> throws <code>IllegalStateException</code> if any are left. Required</td>
+<td>Appends all of the buffer's remaining bytes; <code>write</code> throws <code>IllegalStateException</code> if any are left. The buffer may be reused once it returns, so bytes kept past the call are copied. Required</td>
 </tr>
 <tr>
 <td><code>doClose()</code></td>
@@ -3507,6 +3507,7 @@
 </tbody>
 </table>
 <p><code>ListBuilder</code> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, <code>addFile</code>, <code>addNull</code>, …, <code>addValue</code>.</p>
+<p>A <code>byte[]</code> handed to the row writer (<code>setBinary</code>, <code>addBinary</code>, <code>addBinaryKey</code>, <code>setBinaryValue</code>, or one of the <code>setValue</code> forms) is referenced, not copied. The record stays staged after <code>writeRow</code> returns, so do not modify the array until <code>endRowGroup()</code> or <code>close()</code> returns. The bulk list appends (<code>addInts</code>, <code>addFloats</code>, …) copy their arrays, which may be reused once the call returns.</p>
 <p><code>MapBuilder</code> writes an entry in two calls. An <code>addXKey</code> call (<code>addIntKey</code>, <code>addStringKey</code>, <code>addStructKey</code>, <code>addFileKey</code>, …, <code>addKey</code>) takes the key and returns a <code>MapBuilder.ValueStage</code>; one <code>setXValue</code> call on it (<code>setIntValue</code>, <code>setStringValue</code>, <code>setStructValue</code>, <code>setFileValue</code>, <code>setNullValue</code>, …, <code>setValue</code>) takes the value and returns the <code>MapBuilder</code>. <code>X</code> is the same set of types the <code>StructBuilder</code> setters take, and <code>addKey</code> / <code>setValue</code> take the forms <code>setValue</code> takes. The key is the first field of the map's <code>key_value</code> group and the value the second, whatever their names. A <code>null</code> key fails the record.</p>
 <table>
 <thead>
@@ -3953,8 +3954,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/caa40a581a5e2c96cb454cf02a893ce10245919a" target="_blank" rel="noopener">
-      caa40a58
+    <a href="https://github.com/hardwood-hq/hardwood/tree/59fbcad5e3406fa8a046671e886a872578e115ef" target="_blank" rel="noopener">
+      59fbcad5
     </a>
   
 </div>

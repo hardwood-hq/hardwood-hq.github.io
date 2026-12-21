@@ -153,7 +153,8 @@ an ended file cannot be created again:</p>
 <a href="#close()"><code>close()</code></a> returns successfully. A writer abandoned before <code>close()</code> produces no
 footer and therefore no readable file.</p>
 <p>To implement an <code>OutputFile</code>, extend <a href="AbstractOutputFile.html" title="class in dev.hardwood"><code>AbstractOutputFile</code></a>, which enforces this
-lifecycle and leaves only the work at the destination to the subclass.</p>
+lifecycle and leaves only the work at the destination to the subclass. The interface may
+gain methods in a minor release, which <a href="AbstractOutputFile.html" title="class in dev.hardwood"><code>AbstractOutputFile</code></a> then implements.</p>
 </div>
 </div>
 </section>
@@ -358,13 +359,11 @@ published file stays published.</div>
 <section class="detail" id="inMemory()">
 <h3>inMemory</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations"><a href="Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
-</span><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="InMemoryOutputFile.html" title="class in dev.hardwood">InMemoryOutputFile</a></span>&nbsp;<span class="element-name">inMemory</span>()</div>
+<div class="member-signature"><span class="modifiers">static</span>&nbsp;<span class="return-type"><a href="InMemoryOutputFile.html" title="class in dev.hardwood">InMemoryOutputFile</a></span>&nbsp;<span class="element-name">inMemory</span>()</div>
 <div class="block"><p>Creates an uncreated <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a> that keeps the file in memory. The finished file is
 retrieved from <a href="InMemoryOutputFile.html#buffer()"><code>InMemoryOutputFile.buffer()</code></a> after the writer is closed.</p>
 <p>The buffer grows with the file, so no size has to be given up front; the length of a
 Parquet file is only known once it has been written.</p>
-<p><strong>This API is <a href="Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> the shape may change in future releases.</p>
 </div>
 <dl class="notes">
 <dt>Returns:</dt>
