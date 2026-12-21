@@ -2453,6 +2453,12 @@
 <li><code>PqMap</code>'s <code>containsKey</code>, <code>getValue(key)</code> and <code>getRawValue(key)</code> take an <code>Object</code> key in place of their <code>String</code> and <code>byte[]</code> overloads and find keys of every type, group keys included, and the new <code>getEntry(key)</code> returns the matching entry; calls with a <code>String</code>, a <code>byte[]</code> or a boxed integer compile and return what they did, but code compiled against an earlier release fails with <code>NoSuchMethodError</code> until it is recompiled (<a href="https://github.com/hardwood-hq/hardwood/issues/2166">#2166</a>)</li>
 <li>An exception thrown by an <code>S3CredentialsProvider</code> is retried like a network failure, and then fails the read or write with an <code>IOException</code> naming the object, with the provider's exception in its cause chain, instead of escaping unchanged; a provider returning <code>null</code> fails with <code>IllegalStateException</code> instead of <code>NullPointerException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2175">#2175</a>)</li>
 <li>A <code>null</code> argument the API does not accept throws <code>NullPointerException</code> whose message names the argument, as in <code>&lt;parameter&gt; must not be null</code>, and a non-null argument it rejects <code>IllegalArgumentException</code>: <code>Hardwood.create(null)</code>, a <code>null</code> projection given to the row and column reader builders of <code>ParquetFileReader</code> and <code>AvroReaders</code>, a <code>null</code> array or name given to <code>ColumnProjection.columns(...)</code>, a <code>null</code> list given to <code>openAll(...)</code> a <code>null</code> array given to <code>RowGroupPredicate.and(...)</code> and a <code>null</code> name given to <code>ColumnReaders.getColumnReader(...)</code> throw <code>NullPointerException</code> instead of <code>IllegalArgumentException</code>, and <code>S3Source.Builder.endpoint(null)</code> and <code>region(null)</code> throw it instead of storing the <code>null</code>, which for <code>endpoint</code> sent the requests to AWS (<a href="https://github.com/hardwood-hq/hardwood/issues/2174">#2174</a>)</li>
+<li><code>getTimestamp</code> and <code>getLocalTimestamp</code> on a column of the other <code>isAdjustedToUTC</code> kind, and <code>ColumnReader</code>'s typed value accessors and <code>getBinaryDictionary()</code> on a column of another type, no longer throw the <code>IllegalStateException</code> they documented; like every wrong-type accessor call they fail with a runtime exception whose type is not specified (<a href="../reference/accessors/#type-mismatches">Type mismatches</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2214">#2214</a>)</li>
+<li>A typed accessor asked for a type its column does not hold, the group accessors on a field of another kind included, fails with a message naming the file, the column or field, what it holds and the accessor that reads it, where many failed with a bare <code>ClassCastException</code> or <code>NullPointerException</code> or a message naming neither, apart from <code>PqStruct</code>'s <code>getInt</code>, <code>getLong</code>, <code>getDouble</code> and <code>getBoolean</code> by name (<a href="https://github.com/hardwood-hq/hardwood/issues/2214">#2214</a>)</li>
+</ul>
+<p><strong>Bug fixes:</strong></p>
+<ul>
+<li><code>PqMap.Entry</code>'s leaf value accessors on a map whose values are a group fail instead of returning the group's first leaf, as <code>getLongValue()</code> and <code>getBinaryValue()</code> did, or <code>null</code> where that leaf was null, as the logical value accessors did (<a href="https://github.com/hardwood-hq/hardwood/issues/2219">#2219</a>)</li>
 </ul>
 <p><strong>Changes to 1.1 preview API:</strong></p>
 <ul>
@@ -2894,8 +2900,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/239fe047f9f3e6d00d9a26d3e71fd00f9daa017b" target="_blank" rel="noopener">
-      239fe047
+    <a href="https://github.com/hardwood-hq/hardwood/tree/caa40a581a5e2c96cb454cf02a893ce10245919a" target="_blank" rel="noopener">
+      caa40a58
     </a>
   
 </div>

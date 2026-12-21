@@ -2231,7 +2231,7 @@
 <tbody>
 <tr>
 <td><code>IllegalArgumentException</code></td>
-<td>Accessing a column not in the projection, an invalid column name, or asking a column for a type it does not hold, such as <code>getFloat</code> on a column that is neither <code>FLOAT</code> nor <code>FLOAT16</code>, or <code>getFile</code> on a group not annotated <code>FILE</code></td>
+<td>Accessing a column not in the projection, or an invalid column name</td>
 </tr>
 <tr>
 <td><code>NullPointerException</code></td>
@@ -2256,8 +2256,8 @@
 </tbody>
 </table>
 <p>Requesting the wrong type for a column, such as <code>getLong</code> on an <code>INT32</code> column, is a programming
-error whose exception type is deliberately unspecified, and is covered in
-<a href="../accessors/#type-mismatches">Type mismatches</a>.</p>
+error; it fails with a runtime exception whose type is not specified, as
+<a href="../accessors/#type-mismatches">Type mismatches</a> describes.</p>
 <p>Hardwood raises <code>UncheckedIOException</code> from no public method. Reading a <code>RowReader</code> inside a
 <code>Stream</code> or an <code>Iterator</code> means wrapping the checked exception at that boundary yourself and
 unwrapping it where the stream is consumed.</p>
@@ -2328,8 +2328,8 @@ the schema path of the offending group or column, not the file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/239fe047f9f3e6d00d9a26d3e71fd00f9daa017b" target="_blank" rel="noopener">
-      239fe047
+    <a href="https://github.com/hardwood-hq/hardwood/tree/caa40a581a5e2c96cb454cf02a893ce10245919a" target="_blank" rel="noopener">
+      caa40a58
     </a>
   
 </div>

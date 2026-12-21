@@ -2660,9 +2660,9 @@ the matching <code>getStringValue()</code> / <code>getDateValue()</code> / <code
 etc., which avoid the boxed <code>Object</code> return of <code>getValue()</code>.</p>
 <p><code>PqMap.Entry</code>'s typed key accessors are <code>getStringKey()</code> / <code>getIntKey()</code> / <code>getLongKey()</code> /
 <code>getBinaryKey()</code>. Other key types (DATE / TIME / TIMESTAMP / DECIMAL / UUID) and group keys are
-read through <code>getKey()</code> (decoded) and <code>getRawKey()</code> (raw). A typed key accessor throws
-<code>IllegalArgumentException</code> on a key of another physical type or a group key; the message names the
-key's type and the accessor that reads it.</p>
+read through <code>getKey()</code> (decoded) and <code>getRawKey()</code> (raw). A typed key accessor fails on a
+key of another physical type or a group key, with a message naming the key's type and the accessor
+that reads it (<a href="#type-mismatches">Type mismatches</a>).</p>
 <h2 id="map-lookups-by-key">Map lookups by key<a class="headerlink" href="#map-lookups-by-key" title="Permanent link">&para;</a></h2>
 <p><code>PqMap</code>'s <code>containsKey(key)</code>, <code>getValue(key)</code>, <code>getRawValue(key)</code> and <code>getEntry(key)</code> each take an
 <code>int</code>, a <code>long</code> or an <code>Object</code> key, and scan the entries from the last: of several entries with
@@ -2718,8 +2718,8 @@ the form <code>Entry.getKey()</code> returns for the map's key type, without con
 </tbody>
 </table>
 <p>Within a group a null matches a null. An argument the key column cannot store matches no key: an <code>Instant</code> finer than the column's unit or outside its range, a <code>BigDecimal</code> with more fractional digits than the scale, a <code>byte[]</code> of another width on a fixed-width key, a <code>String</code> holding an unpaired surrogate. A <code>null</code> argument throws <code>NullPointerException</code>. An argument
-of a type the key does not take, and a group of another shape, throw <code>IllegalArgumentException</code>
-naming the key's type and the argument's.</p>
+of a type the key does not take, and a group of another shape, fail with a message naming the key's
+type and the argument's (<a href="#type-mismatches">Type mismatches</a>).</p>
 <p>A list of primitives reads without boxing through these views:</p>
 <table>
 <thead>
@@ -2763,7 +2763,7 @@ returns a new primitive array. <code>PqIntList</code>, <code>PqLongList</code> a
 an annotated element (the days of a <code>DATE</code>, the unscaled value of a <code>DECIMAL</code>); <code>floats()</code> alone
 converts. On a null element <code>get(int)</code>, <code>toArray()</code>, the iterator and <code>forEach</code> throw
 <code>NullPointerException</code>; <code>values()</code> returns <code>null</code> for it. A view of an element it does not read,
-a group element included, throws <code>IllegalArgumentException</code>. For nested <code>list&lt;list&lt;int&gt;&gt;</code>, iterate
+a group element included, fails when the view is created (<a href="#type-mismatches">Type mismatches</a>). For nested <code>list&lt;list&lt;int&gt;&gt;</code>, iterate
 the outer list via <code>lists()</code> and call <code>ints()</code> on each inner <code>PqList</code>.</p>
 <h2 id="value-lifetime">Value lifetime<a class="headerlink" href="#value-lifetime" title="Permanent link">&para;</a></h2>
 <p>A value an accessor returns does not change when the reader moves to another row, and can be held
@@ -2954,9 +2954,9 @@ NaN or infinite element as stored.</p>
 <code>BYTE_ARRAY</code> annotated <code>STRING</code>, <code>ENUM</code> or <code>JSON</code>, or one carrying no annotation, which older
 writers used for text before the annotation existed. On any other column — a <code>DECIMAL</code>, a
 <code>UUID</code>, an <code>INTERVAL</code>, a <code>FLOAT16</code>, a <code>BSON</code>, a <code>GEOMETRY</code> or <code>GEOGRAPHY</code>, an <code>INT96</code>, a
-fixed-width <code>FIXED_LEN_BYTE_ARRAY</code>, or a column not held as bytes at all — it throws
-<code>IllegalArgumentException</code> naming the column, its type and the accessor of the same kind that reads
-it, such as <code>getUuid</code>, <code>getUuidValue</code> or <code>uuids()</code> for a <code>UUID</code>.</p>
+fixed-width <code>FIXED_LEN_BYTE_ARRAY</code>, or a column not held as bytes at all — it fails with a
+message naming the column, its type and the accessor of the same kind that reads it, such as
+<code>getUuid</code>, <code>getUuidValue</code> or <code>uuids()</code> for a <code>UUID</code> (<a href="#type-mismatches">Type mismatches</a>).</p>
 <p>The same columns are the ones a <code>String</code> filter literal applies to; see
 <a href="../query-controls/#binary-columns">Query Controls</a>. The rule holds for every string accessor:
 <code>getString</code> on <code>RowReader</code> and <code>PqStruct</code>, <code>strings()</code> on <code>PqList</code>, <code>getStringKey</code> /
@@ -2989,16 +2989,12 @@ every row: <code>column.logicalType()</code> returns <code>LogicalType.NullType<
 and the object accessors return <code>null</code>.</p>
 <h2 id="type-mismatches">Type mismatches<a class="headerlink" href="#type-mismatches" title="Permanent link">&para;</a></h2>
 <p>Requesting the wrong type for a column (e.g. <code>getInt</code> on a <code>LONG</code> column, <code>getDate</code> on a <code>STRING</code>
-column) is a programming error; the call fails at runtime with an unchecked exception. The
-specific exception type is unspecified and may change between releases — do not catch it as part of
-normal control flow. Reading a column that does not hold text as a string is specified: the string
-accessors listed under <a href="#text-columns">Text columns</a> throw <code>IllegalArgumentException</code>, as their
-<code>@throws</code> records, and so do <code>PqMap.Entry</code>'s typed key accessors and the <code>PqMap</code> key lookups on a
-key of another type or a group key. So does a typed view of a <code>PqList</code> whose element it does not
-read: every typed view of a list of groups (structs, lists, maps), other than <code>structs()</code>,
-<code>lists()</code>, <code>maps()</code>, <code>variants()</code> and <code>files()</code>, throws <code>IllegalArgumentException</code>, and so does a
-primitive view (<code>ints()</code>, <code>longs()</code>, <code>floats()</code>, <code>doubles()</code>, <code>booleans()</code>) of an element of another
-physical type. If the column type isn't known statically, check it up front via
+column) is a programming error, and the call fails with a runtime exception, typically
+<code>IllegalArgumentException</code> or <code>ClassCastException</code>. Its message usually names the column, what it
+holds and the accessor that reads it. The exception type and message may change between releases
+and should not be relied upon. A <code>PqVariantObject</code> getter on a Variant value of another type
+throws <code>VariantTypeException</code>.</p>
+<p>If the column type isn't known statically, check it up front via
 <code>reader.getFileSchema().getColumn(name)</code> and inspect the returned <code>ColumnSchema</code>'s <code>type()</code> /
 <code>logicalType()</code> — see <a href="../../how-to/metadata/">Inspect File Metadata</a>.</p>
 <p>A column whose annotation its physical type cannot carry is not an error. <code>FLOAT16</code> is defined as
@@ -3015,7 +3011,7 @@ predicate on the column is rejected at reader creation.</p>
 <p>The <code>getTimestamp</code> / <code>getLocalTimestamp</code> pair is split along the column's <code>isAdjustedToUTC</code> flag:
 <code>getTimestamp</code> requires <code>isAdjustedToUTC = true</code> and returns <code>Instant</code>; <code>getLocalTimestamp</code>
 requires <code>isAdjustedToUTC = false</code> and returns <code>LocalDateTime</code>. Calling the wrong one for a column
-throws <code>IllegalStateException</code> naming the column and the actual flag value. If the kind isn't known
+fails with a message naming the column, its annotation and the accessor that reads it. If the kind isn't known
 statically, branch on <code>((LogicalType.TimestampType) column.logicalType()).isAdjustedToUTC()</code> before
 the accessor call, or use the generic <code>getValue</code> accessor, which returns <code>Instant</code> or
 <code>LocalDateTime</code> per the column's flag. For why the pair is split, see
@@ -3191,8 +3187,8 @@ place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> return
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/239fe047f9f3e6d00d9a26d3e71fd00f9daa017b" target="_blank" rel="noopener">
-      239fe047
+    <a href="https://github.com/hardwood-hq/hardwood/tree/caa40a581a5e2c96cb454cf02a893ce10245919a" target="_blank" rel="noopener">
+      caa40a58
     </a>
   
 </div>
