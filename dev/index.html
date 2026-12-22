@@ -2251,33 +2251,28 @@
 
 -->
 <h1 id="hardwood">Hardwood<a class="headerlink" href="#hardwood" title="Permanent link">&para;</a></h1>
-<p><em>A modern lightweight Java reader and writer for the <a href="https://parquet.apache.org/">Apache Parquet</a> file format.
-Available as a Java library and a command-line tool.</em></p>
+<p><em>A lightweight Java reader and writer for the <a href="https://parquet.apache.org/">Apache Parquet</a> file format.
+Available as a library for the JVM (Java 21 or newer) and as a self-contained command-line tool.</em></p>
 <div class="admonition news">
 <p class="admonition-title">What's new</p>
 <ul>
 <li><strong>2026-12-22</strong> — <a href="https://www.morling.dev/blog/now-it-writes-too-hardwood-1-1/">Hardwood 1.1</a>: Parquet write support, faster reads and smarter filtering, vector columns</li>
-<li><strong>2026-12-16</strong> — <a href="https://www.morling.dev/blog/vector-columns-faster-nested-reads-hardwood-1-1-0-cr2/">Hardwood 1.1.0.CR2</a>: vector columns, more concise writer schemas, faster nested reads</li>
-<li><strong>2026-11-24</strong> — <a href="https://www.morling.dev/blog/s3-writes-parallel-encoding-alp-hardwood-1-1-0-cr1/">Hardwood 1.1.0.CR1</a>: writing to S3, parallel encoding, ALP, a rewritten read engine</li>
-<li><strong>2026-10-12</strong> — <a href="https://www.morling.dev/blog/row-group-control-faster-s3-reads-footer-caching-hardwood-1-1-0-beta2/">Hardwood 1.1.0.Beta2</a>: row group control in the writer, faster S3 reads, footer caching</li>
-<li><strong>2026-08-31</strong> — <a href="https://www.morling.dev/blog/parquet-file-write-support-bloom-filters-improved-performance-hardwood-1-1-0-beta1/">Hardwood 1.1.0.Beta1</a>: Parquet write support, Bloom filter pruning, faster reads</li>
 <li><strong>2026-06-25</strong> — <a href="https://www.morling.dev/blog/hardwood-1-0-fast-lightweight-apache-parquet-reader-for-the-jvm/">Hardwood 1.0</a>: the release announcement and the story behind the project</li>
 <li><strong>2026-06-01</strong> — <a href="https://www.youtube.com/watch?v=9Ov0Cn_ArHE">Confluent Developer Podcast, Ep. 31</a>: Gunnar Morling on building a new Parquet parser with AI</li>
 </ul>
+<p>See the <a href="release-notes/">release notes</a> for all releases, previews included.</p>
 </div>
 <h2 id="why-hardwood">Why Hardwood<a class="headerlink" href="#why-hardwood" title="Permanent link">&para;</a></h2>
-<p>Hardwood gives applications fast and efficient support for reading and writing Parquet, without pulling in Hadoop, Avro, or the wider <a href="https://github.com/apache/parquet-java">parquet-java</a> dependency tree.
+<p>Hardwood reads and writes Parquet without pulling in Hadoop, Avro, or the wider <a href="https://github.com/apache/parquet-java">parquet-java</a> dependency tree.
 It is built to be:</p>
 <ul>
-<li><strong>Light-weight</strong>: Zero transitive dependencies beyond optional compression libraries (Snappy, ZSTD, LZ4, Brotli)</li>
-<li><strong>Fast</strong>: Hardwood aims to be the fastest Parquet reader and writer for the JVM (<a href="https://www.morling.dev/blog/hardwood-1-0-fast-lightweight-apache-parquet-reader-for-the-jvm/#_performance">1.0 read benchmarks</a>)</li>
-<li><strong>Complete</strong>: Read and write support for flat and nested schemas, every logical type, every primitive type in current use, and the encodings and codecs in current use, with new format additions tracked as they land</li>
-<li><strong>Scalable</strong>: Hardwood is multi-threaded at the core, pages are decoded in parallel, with cross-file prefetching for multi-file reads</li>
-<li><strong>Embeddable</strong>: The Hardwood library can be used in GraalVM native binaries; a WASM build of <code>dive</code> runs in the browser as a <a href="/experiments/dive-web/">preview</a></li>
-<li><strong>Agent-friendly</strong>: Hardwood's CLI comes with a skill which lets your agents inspect and analyse Parquet files</li>
-<li><strong>Compatible</strong>: A <a href="how-to/compat/">drop-in shim module</a> facilitates migration from <code>parquet-java</code>, with documented divergences where Hardwood applies stricter semantics (e.g. SQL three-valued <code>notEq</code>)</li>
+<li><strong>Light-weight</strong>: No mandatory dependencies, only optional compression libraries (Snappy, ZSTD, LZ4, Brotli); works in GraalVM native binaries</li>
+<li><strong>Fast</strong>: Decodes pages and encodes column chunks in parallel, aiming to be the fastest Parquet reader and writer for the JVM (<a href="https://hardwood.dev/hardwood-benchmark-results/">benchmarks</a>)</li>
+<li><strong>Complete</strong>: Reads and writes flat and nested schemas, with the types, encodings and codecs in current use (writing <code>VARIANT</code> is planned for 1.2); see <a href="reference/format-support/">Format Support</a></li>
+<li><strong>Cloud-ready</strong>: Reads from and writes to <a href="reference/s3/">S3</a> without Hadoop, fetching only the row groups and pages a query needs</li>
+<li><strong>Compatible</strong>: A <a href="how-to/compat/">drop-in shim</a> eases migration of <code>parquet-java</code> readers</li>
 </ul>
-<p>The <a href="reference/cli/">CLI</a> inspects and analyses Parquet files and includes an interactive TUI for exploring a file's schema, row groups, pages, and data.</p>
+<p>The <a href="reference/cli/">CLI</a> inspects and analyses Parquet files, with an interactive TUI for exploring a file's schema, row groups, pages, and data (<a href="/experiments/dive-web/">try it in the browser</a>). It comes with a skill for AI coding agents.</p>
 <h2 id="quick-example">Quick Example<a class="headerlink" href="#quick-example" title="Permanent link">&para;</a></h2>
 <p>Reading a file with the <a href="how-to/row-reader/">row-based API</a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.InputFile</span><span class="p">;</span>
@@ -2316,34 +2311,20 @@ It is built to be:</p>
 <p><a href="getting-started/">Set up Hardwood in your project</a>, then read <a href="tutorial/first-read/">your first file end-to-end</a>.
 Alternatively, <a href="getting-started/#command-line-tool">install the Hardwood CLI</a> for working with Parquet files on the command line.</p>
 <h2 id="status-and-limitations">Status and Limitations<a class="headerlink" href="#status-and-limitations" title="Permanent link">&para;</a></h2>
-<p>The row-oriented APIs, <code>RowReader</code> for reading and <code>RowWriter</code> for writing, are stable and suitable for production use.
-The column-oriented APIs are annotated <a href="reference/compatibility/#experimental-api"><code>@Experimental</code></a>, so their shape may still change: <code>ColumnReader</code> and <code>ColumnReaders</code> with their builders and types such as <code>Validity</code> and <code>LayerKind</code>, and <code>ColumnWriter</code> with its <code>ColumnBatch</code> (see <a href="how-to/#choosing-a-writer">Choosing a Writer</a>).
-Footer caching through a <code>MetadataSource</code>, <code>getRowGroupIndexes(...)</code>, and extending <code>AbstractOutputFile</code> for custom destinations are <code>@Experimental</code> as well.</p>
-<p>Writing targets local files through <code>OutputFile.of(Path)</code>, the heap through <code>OutputFile.inMemory()</code>, and S3 through <code>S3Source.outputFile(...)</code> (<a href="reference/s3/#writing">S3 writing</a>).
-Reads have no file-size ceiling, but a column chunk read without an OffsetIndex is capped at 2 GB, and some backends carry their own limits; see <a href="reference/reader/#limits">Limits</a>.</p>
+<p>The row-oriented APIs, <code>RowReader</code> and <code>RowWriter</code>, are stable and suitable for production use.
+The column-oriented APIs, <code>ColumnReader</code> and <code>ColumnWriter</code>, and a few newer extension points are <a href="reference/compatibility/#experimental-api"><code>@Experimental</code></a>: their shape may still change.</p>
+<p>Files are read from and written to local disk, memory and S3.
+Reads have no file-size ceiling, though some setups have a 2 GB cap; see <a href="reference/reader/#limits">Limits</a>.</p>
 <h2 id="roadmap">Roadmap<a class="headerlink" href="#roadmap" title="Permanent link">&para;</a></h2>
-<p>1.1, in its release candidate phase:</p>
-<ul>
-<li><strong>Write support</strong>: <code>RowWriter</code> and <code>ColumnWriter</code> over nested structs, lists and maps, with the types, encodings and codecs listed in <a href="reference/format-support/">Format Support</a>, statistics, page indexes and Bloom filters, written to local files, memory or S3, with column chunks encoded in parallel. (<a href="https://github.com/hardwood-hq/hardwood/issues/9">#9</a>)</li>
-<li><strong>Substantially improved read performance</strong>: a rebuilt read engine that decodes every column on the context's pool, structs read without nested record assembly, and dictionary-encoded batches on <code>ColumnReader</code>.</li>
-<li><strong>Remote reads with fewer requests</strong>: a file's footer and page index fetched with the request that opens it, later files of a multi-file read opened ahead, and parsed footers reused across readers through a <code>MetadataSource</code>.</li>
-<li><strong>More predicate pushdown</strong>: row groups skipped by Bloom filters and dictionary pages, predicates on dictionary-encoded columns evaluated once per dictionary entry, and null tests on struct, <code>LIST</code> and <code>MAP</code> groups.</li>
-<li><strong>A reworked exception model</strong>: a corrupt file raises <code>ParquetReadException</code>, and a read failure names the file and, where it has them, the row group and column it occurred in.</li>
-<li><strong>Hardened reads of untrusted files</strong>: a size, count or length a file's bytes cannot back fails the read before anything is allocated from it. (<a href="https://github.com/hardwood-hq/hardwood/issues/610">#610</a>)</li>
-<li><strong>New format features</strong>: the <code>ALP</code> encoding, read and written, <code>TIMESTAMP</code> over <code>FIXED_LEN_BYTE_ARRAY(12)</code>, and the <code>FILE</code> logical type.</li>
-</ul>
 <p>Planned for 1.2:</p>
 <ul>
 <li><strong>Parquet Modular Encryption</strong>: read files encrypted under the <a href="https://github.com/apache/parquet-format/blob/master/Encryption.md">Modular Encryption spec</a>. (<a href="https://github.com/hardwood-hq/hardwood/issues/128">#128</a>)</li>
-<li><strong>Bounded read memory</strong>: a heap quota per <code>HardwoodContext</code>, shared by the reads using it. (<a href="https://github.com/hardwood-hq/hardwood/issues/1859">#1859</a>)</li>
-<li><strong>Copying and rewriting files</strong>: copy a file through the column and row APIs without a hand-written bridge, and rewrite or merge files by copying unchanged row groups. (<a href="https://github.com/hardwood-hq/hardwood/issues/1291">#1291</a>)</li>
-<li><strong>Complete Variant support</strong>: writing Variant columns, and predicate pushdown and projection on shredded Variant paths. (<a href="https://github.com/hardwood-hq/hardwood/issues/1488">#1488</a>)</li>
 <li><strong>Stable <code>ColumnReader</code> API</strong>: move columnar access out of <code>@Experimental</code>. (<a href="https://github.com/hardwood-hq/hardwood/issues/522">#522</a>)</li>
+<li><strong>Complete Variant support</strong>: writing Variant columns, and predicate pushdown and projection on shredded Variant paths. (<a href="https://github.com/hardwood-hq/hardwood/issues/1488">#1488</a>)</li>
+<li><strong>Apache Flink format</strong>: a <code>hardwood-flink</code> module that reads Parquet files in Flink jobs. (<a href="https://github.com/hardwood-hq/hardwood/issues/2237">#2237</a>)</li>
+<li><strong>Copying and rewriting files</strong>: copy a file through the column and row APIs without a hand-written bridge, and rewrite or merge files by copying unchanged row groups. (<a href="https://github.com/hardwood-hq/hardwood/issues/1291">#1291</a>)</li>
 </ul>
-<p>Planned for a later release:</p>
-<ul>
-<li><strong>Apache Arrow interop</strong>: <code>ColumnReader</code> output as Arrow <code>FieldVector</code> / <code>VectorSchemaRoot</code>. (<a href="https://github.com/hardwood-hq/hardwood/issues/153">#153</a>)</li>
-</ul>
+<p>Potential further ideas for this or future releases include a heap quota per <code>HardwoodContext</code>, shared by the reads using it (<a href="https://github.com/hardwood-hq/hardwood/issues/1859">#1859</a>), <code>ColumnReader</code> output as Apache Arrow <code>FieldVector</code> / <code>VectorSchemaRoot</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/153">#153</a>), and a <code>hardwood-iceberg</code> module that reads Apache Iceberg tables (<a href="https://github.com/hardwood-hq/hardwood/issues/1882">#1882</a>).</p>
 <p>See the <a href="https://github.com/hardwood-hq/hardwood/milestones">GitHub milestones</a> for the issues of past and upcoming releases, and <a href="reference/format-support/">Format Support</a> for the parts of the Parquet format Hardwood reads and writes.</p>
 <h2 id="getting-help">Getting help<a class="headerlink" href="#getting-help" title="Permanent link">&para;</a></h2>
 <p>Ask questions on <a href="https://github.com/hardwood-hq/hardwood/discussions">GitHub Discussions</a> and file bugs on the <a href="https://github.com/hardwood-hq/hardwood/issues">issue tracker</a>; see <a href="contributing/">Contributing</a>.</p>
@@ -2405,8 +2386,8 @@ Reads have no file-size ceiling, but a column chunk read without an OffsetIndex 
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/1f874424b5e148f96d2c355ebf784f738e2c55aa" target="_blank" rel="noopener">
-      1f874424
+    <a href="https://github.com/hardwood-hq/hardwood/tree/ae1152ba638f2e44ab7c3506570e9e3d7076530e" target="_blank" rel="noopener">
+      ae1152ba
     </a>
   
 </div>
