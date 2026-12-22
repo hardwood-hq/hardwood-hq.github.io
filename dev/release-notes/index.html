@@ -2476,27 +2476,46 @@
 <p>See <a href="https://github.com/hardwood-hq/hardwood/releases">GitHub Releases</a> for downloads and more information.</p>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="110final-unreleased">1.1.0.Final (unreleased)<a class="headerlink" href="#110final-unreleased" title="Permanent link">&para;</a></h3>
-<p><strong>API stability:</strong></p>
+<p><a href="/api-changes/1.1.0.Final/">API changes</a> ·
+<a href="/api-changes/1.1.0.Final/since-1.0/">API changes since 1.0</a></p>
+<p>Highlights of this release:</p>
 <ul>
-<li>Stable as of 1.1: the row writer (<code>ParquetFileWriter.create(...)</code>, <code>rowWriter()</code>, <code>RowWriter</code>, <code>StructBuilder</code>, <code>ListBuilder</code>, <code>MapBuilder</code>, <code>RowWriteResult</code>), <code>WriterConfig</code> with <code>Compression</code>, <code>ColumnEncoding</code>, <code>DataPageVersion</code> and <code>PrecisionLossPolicy</code>, the <code>FileSchema</code> builders, <code>OutputFile</code> with <code>InMemoryOutputFile</code>, <code>S3OutputFile</code>, <code>ReaderConfig</code>, <code>PqBooleanList</code>, <code>PqFloatList</code> and <code>LogicalType.finiteVector(...)</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2176">#2176</a>)</li>
-<li><code>@Experimental</code> as of 1.1: the column writer (<code>ParquetFileWriter.columnWriter()</code>, <code>ColumnWriter</code>, all of <code>ColumnBatch</code>), extending <code>AbstractOutputFile</code>, <code>ParquetFileReader.getRowGroupIndexes(...)</code> with <code>RowGroupIndexes</code>, and footer caching (<code>HardwoodContext.builder()</code>, <code>MetadataSource</code>, <code>ParsedFooter</code>, <code>StaleMetadataException</code>, <code>InputFile.identity()</code>), beside <code>ColumnReader</code> with its <code>LayerKind</code>, <code>BinaryValues</code>, <code>ColumnDictionary</code> and <code>BinaryDictionary</code>, and <code>Validity</code>; <code>ColumnReaders</code>, the column reader builders and <code>ParquetFileReader</code>'s <code>columnReader(...)</code>, <code>buildColumnReader(...)</code>, <code>columnReaders(...)</code> and <code>buildColumnReaders(...)</code>, unannotated in 1.0 although they return the experimental readers, are annotated as well (<a href="https://github.com/hardwood-hq/hardwood/issues/2176">#2176</a>)</li>
+<li><code>PqMap</code> looks up keys of every type, group keys included, through <code>containsKey</code>, <code>getValue</code> and <code>getRawValue</code>, and <code>getEntry(...)</code> returns the matching entry (<a href="https://github.com/hardwood-hq/hardwood/issues/2166">#2166</a>)</li>
+<li><code>ColumnReader.getFloats()</code> reads a <code>FLOAT16</code> column, widened to <code>float</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2210">#2210</a>)</li>
+<li>Faster reads<ul>
+<li>Validity bitmaps of flat nullable columns are built with the <a href="../reference/configuration/#simd-acceleration-with-vector-api-java-22">Vector API</a>, when it is enabled (<a href="https://github.com/hardwood-hq/hardwood/issues/2201">#2201</a>)</li>
+<li>A file of many small row groups without an offset index reads up to a third faster (<a href="https://github.com/hardwood-hq/hardwood/issues/2191">#2191</a>)</li>
+<li>An unfiltered <code>skip(...)</code> and <code>head(...)</code> read of one file sets up only the row groups it touches (<a href="https://github.com/hardwood-hq/hardwood/issues/2205">#2205</a>)</li>
+<li>Setting up a read of a file with many row groups takes less work per row group (<a href="https://github.com/hardwood-hq/hardwood/issues/2230">#2230</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2232">#2232</a>)</li>
+</ul>
+</li>
+<li>Writing a wide schema takes half the CPU, and a numeric dictionary-encoded column is charged up to half the memory per entry, so byte-bound row groups hold more rows (<a href="https://github.com/hardwood-hq/hardwood/issues/2193">#2193</a>)</li>
 </ul>
 <p><strong>Breaking Changes:</strong></p>
 <ul>
-<li><code>PqMap</code>'s <code>containsKey</code>, <code>getValue(key)</code> and <code>getRawValue(key)</code> take an <code>Object</code> key in place of their <code>String</code> and <code>byte[]</code> overloads and find keys of every type, group keys included, and the new <code>getEntry(key)</code> returns the matching entry; calls with a <code>String</code>, a <code>byte[]</code> or a boxed integer compile and return what they did, but code compiled against an earlier release fails with <code>NoSuchMethodError</code> until it is recompiled (<a href="https://github.com/hardwood-hq/hardwood/issues/2166">#2166</a>)</li>
-<li>An exception thrown by an <code>S3CredentialsProvider</code> is retried like a network failure, and then fails the read or write with an <code>IOException</code> naming the object, with the provider's exception in its cause chain, instead of escaping unchanged; a provider returning <code>null</code> fails with <code>IllegalStateException</code> instead of <code>NullPointerException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2175">#2175</a>)</li>
-<li>A <code>null</code> argument the API does not accept throws <code>NullPointerException</code> whose message names the argument, as in <code>&lt;parameter&gt; must not be null</code>, and a non-null argument it rejects <code>IllegalArgumentException</code>: <code>Hardwood.create(null)</code>, a <code>null</code> projection given to the row and column reader builders of <code>ParquetFileReader</code> and <code>AvroReaders</code>, a <code>null</code> array or name given to <code>ColumnProjection.columns(...)</code>, a <code>null</code> list given to <code>openAll(...)</code> a <code>null</code> array given to <code>RowGroupPredicate.and(...)</code> and a <code>null</code> name given to <code>ColumnReaders.getColumnReader(...)</code> throw <code>NullPointerException</code> instead of <code>IllegalArgumentException</code>, and <code>S3Source.Builder.endpoint(null)</code> and <code>region(null)</code> throw it instead of storing the <code>null</code>, which for <code>endpoint</code> sent the requests to AWS (<a href="https://github.com/hardwood-hq/hardwood/issues/2174">#2174</a>)</li>
-<li><code>getTimestamp</code> and <code>getLocalTimestamp</code> on a column of the other <code>isAdjustedToUTC</code> kind, and <code>ColumnReader</code>'s typed value accessors and <code>getBinaryDictionary()</code> on a column of another type, no longer throw the <code>IllegalStateException</code> they documented; like every wrong-type accessor call they fail with a runtime exception whose type is not specified (<a href="../reference/accessors/#type-mismatches">Type mismatches</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2214">#2214</a>)</li>
-<li>A typed accessor asked for a type its column does not hold, the group accessors on a field of another kind included, fails with a message naming the file, the column or field, what it holds and the accessor that reads it, where many failed with a bare <code>ClassCastException</code> or <code>NullPointerException</code> or a message naming neither, apart from <code>PqStruct</code>'s <code>getInt</code>, <code>getLong</code>, <code>getDouble</code> and <code>getBoolean</code> by name (<a href="https://github.com/hardwood-hq/hardwood/issues/2214">#2214</a>)</li>
+<li><code>PqMap</code>'s <code>containsKey</code>, <code>getValue</code> and <code>getRawValue</code> take an <code>Object</code> key in place of their <code>String</code> and <code>byte[]</code> overloads; calls compile unchanged, but code compiled against an earlier release needs recompiling (<a href="https://github.com/hardwood-hq/hardwood/issues/2166">#2166</a>)</li>
+<li>An exception thrown by an <code>S3CredentialsProvider</code> is retried and then fails the read or write with an <code>IOException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2175">#2175</a>)</li>
+<li>A <code>null</code> argument the API rejects throws <code>NullPointerException</code>, where some methods threw <code>IllegalArgumentException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2174">#2174</a>)</li>
+<li>Wrong-type accessor calls no longer throw the <code>IllegalStateException</code> some of them documented (<a href="../reference/accessors/#type-mismatches">Type mismatches</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/2214">#2214</a>)</li>
+<li><code>ColumnReader.getDictionaryIds()</code> and <code>getBinaryDictionary()</code> return <code>null</code> for a <code>FLOAT16</code> column (<a href="https://github.com/hardwood-hq/hardwood/issues/2210">#2210</a>)</li>
 </ul>
 <p><strong>Bug fixes:</strong></p>
 <ul>
 <li><code>PqMap.Entry</code>'s leaf value accessors on a map whose values are a group fail instead of returning the group's first leaf, as <code>getLongValue()</code> and <code>getBinaryValue()</code> did, or <code>null</code> where that leaf was null, as the logical value accessors did (<a href="https://github.com/hardwood-hq/hardwood/issues/2219">#2219</a>)</li>
+<li>A write whose column chunk encode runs out of heap fails instead of hanging (<a href="https://github.com/hardwood-hq/hardwood/issues/2218">#2218</a>)</li>
+<li>A writer whose <code>rowGroupBufferTargetBytes</code> is far above what <code>rowGroupTargetRows</code> fills, such as <code>Long.MAX_VALUE</code>, no longer sizes its column buffers from the byte target (<a href="https://github.com/hardwood-hq/hardwood/issues/2224">#2224</a>)</li>
+<li>A truncated <code>INT64</code> <code>DELTA_BINARY_PACKED</code> page fails with the byte count of the miniblock it ends in instead of the whole block's (<a href="https://github.com/hardwood-hq/hardwood/issues/2238">#2238</a>)</li>
+</ul>
+<p><strong>Security:</strong></p>
+<ul>
+<li><code>hardwood-bom</code> manages zstd-jni 1.6.0-2, which fixes the advisories published against 1.6.0-1, and the CLI ships it; Hardwood's own use of zstd-jni reaches none of the affected code (<a href="https://github.com/hardwood-hq/hardwood/issues/2244">#2244</a>)</li>
 </ul>
 <p><strong>Changes to 1.1 preview API:</strong></p>
 <ul>
-<li>A <code>null</code> argument to the writer API throws <code>NullPointerException</code> instead of <code>IllegalArgumentException</code>: the <code>FileSchema</code> builders, <code>WriterConfig.Builder</code>, <code>ParquetFileWriter.keyValueMetadata(...)</code> and <code>createdBy(...)</code>, <code>Compression.of(...)</code>, the <code>ColumnBatch</code> setters, a <code>null</code> field name given to the row writer's setters, <code>ListBuilder</code>'s bulk appends, <code>SortingColumn</code> and <code>RowWriteResult.Rejected</code>; so do <code>LogicalType.time(...)</code> and <code>timestamp(...)</code> for a <code>null</code> unit (<a href="https://github.com/hardwood-hq/hardwood/issues/2174">#2174</a>)</li>
+<li>A <code>null</code> argument to the writer API throws <code>NullPointerException</code> instead of <code>IllegalArgumentException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2174">#2174</a>)</li>
 </ul>
+<p>See the <a href="https://github.com/hardwood-hq/hardwood/milestone/5?closed=1">1.1.0.Final milestone</a> on GitHub for the full list of resolved issues.</p>
+<p>Thank you to all contributors to this release: <a href="https://github.com/gunnarmorling">Gunnar Morling</a>, <a href="https://github.com/ZhaoMJ">Mingjie Zhao</a>.</p>
 <h3 id="110cr2-2026-12-15">1.1.0.CR2 (2026-12-15)<a class="headerlink" href="#110cr2-2026-12-15" title="Permanent link">&para;</a></h3>
 <p><a href="https://www.morling.dev/blog/vector-columns-faster-nested-reads-hardwood-1-1-0-cr2/">Announcement blog post</a> ·
 <a href="/api-changes/1.1.0.CR2/">API changes</a></p>
@@ -2933,8 +2952,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/66498161922d13ac627582a7e8f0a0a88fc8e205" target="_blank" rel="noopener">
-      66498161
+    <a href="https://github.com/hardwood-hq/hardwood/tree/c276d5715bb63b3a0e2ba595a861fe21778d6c9e" target="_blank" rel="noopener">
+      c276d571
     </a>
   
 </div>
