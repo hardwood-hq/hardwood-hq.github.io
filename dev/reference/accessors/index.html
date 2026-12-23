@@ -3045,11 +3045,9 @@ message naming the column, its type and the accessor of the same kind that reads
 <a href="../query-controls/#binary-columns">Query Controls</a>. The rule holds for every string accessor:
 <code>getString</code> on <code>RowReader</code> and <code>PqStruct</code>, <code>strings()</code> on <code>PqList</code>, <code>getStringKey</code> /
 <code>getStringValue</code> on <code>PqMap.Entry</code>, and <code>ColumnReader.getStrings</code>.</p>
-<p>Where the refusal falls depends on the accessor. The per-value ones — <code>getString</code>,
-<code>getStringKey</code>, <code>getStringValue</code> — answer the null test first, so a null value reads as <code>null</code>
-whatever its column holds and the refusal comes on the first present value. <code>PqList.strings()</code>
-and <code>ColumnReader.getStrings()</code> ask about the column once for a whole run of values, and refuse
-one that does not hold text whatever its values are.</p>
+<p>The refusal does not depend on the values: <code>getString</code>, <code>getStringKey</code> and <code>getStringValue</code>
+refuse such a column on a null value too, and <code>PqList.strings()</code> and <code>ColumnReader.getStrings()</code>
+refuse it once for a whole run of values.</p>
 <h2 id="fields-that-share-a-name">Fields that share a name<a class="headerlink" href="#fields-that-share-a-name" title="Permanent link">&para;</a></h2>
 <p>Parquet allows sibling fields to share a name. Such a name is ambiguous, and every lookup by it
 throws <code>IllegalArgumentException</code>:</p>
@@ -3074,8 +3072,8 @@ and the object accessors return <code>null</code>.</p>
 <h2 id="type-mismatches">Type mismatches<a class="headerlink" href="#type-mismatches" title="Permanent link">&para;</a></h2>
 <p>Requesting the wrong type for a column (e.g. <code>getInt</code> on a <code>LONG</code> column, <code>getDate</code> on a <code>STRING</code>
 column) is a programming error, and the call fails with a runtime exception, typically
-<code>IllegalArgumentException</code> or <code>ClassCastException</code>. Its message usually names the column, what it
-holds and the accessor that reads it. The exception type and message may change between releases
+<code>IllegalArgumentException</code>, whether or not the value is null. Its message usually names the column,
+what it holds and the accessor that reads it. The exception type and message may change between releases
 and should not be relied upon. A <code>PqVariantObject</code> getter on a Variant value of another type
 throws <code>VariantTypeException</code>.</p>
 <p>If the column type isn't known statically, check it up front via
@@ -3271,8 +3269,8 @@ place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> return
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/828e41c29ee3a7e038903c023fc93d5aef8ebacf" target="_blank" rel="noopener">
-      828e41c2
+    <a href="https://github.com/hardwood-hq/hardwood/tree/92df2c0fff1fe5300cf5cc33d06d57f001383427" target="_blank" rel="noopener">
+      92df2c0f
     </a>
   
 </div>
