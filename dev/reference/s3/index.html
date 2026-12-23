@@ -2408,21 +2408,14 @@
 </tr>
 </tbody>
 </table>
-<p>When the retry budget is exhausted, the read or write fails with an <code>IOException</code>. For an HTTP
-error status, the message names the object and the status. For a range read left incomplete, it
-names the object and the bytes received, and the cause carries the last network failure. A range
-read whose connection fails, before or during its body, is retried for the bytes not yet received,
-and the bytes received stay; for an object without a strong <code>ETag</code> the retry reads the whole range
-again. A response body that stops sending bytes fails like a lost connection. When an anonymous
-source receives HTTP 401 or 403, the message says that the request was sent without credentials.
-When the credentials provider throws on every attempt, the message names the request and the
-object, and the provider's exception is in the cause chain; for a range read it is the cause of
-the cause. A provider that throws with the thread's interrupt flag set fails the request with an
-<code>InterruptedIOException</code>, without a retry. A provider that returns <code>null</code> fails the
-request with an <code>IllegalStateException</code>, without a retry.</p>
+<p>When the retry budget is exhausted, the read or write fails; <a href="../error-handling/">Error Handling</a>
+describes how failures are reported. A range read whose connection fails, before or during its
+body, is retried for the bytes not yet received; for an object without a strong <code>ETag</code> the retry
+reads the whole range again. A response body that stops sending bytes fails like a lost connection.
+A credentials provider that returns <code>null</code>, or that throws with the thread's interrupt flag set,
+fails the request without a retry.</p>
 <p>A range read must be answered with HTTP 206. An endpoint that ignores the <code>Range</code> header and
-answers HTTP 200 with the whole object makes the read fail with an <code>IOException</code> whose message
-names the range and the object and says that the endpoint ignored the <code>Range</code> header.</p>
+answers HTTP 200 with the whole object makes the read fail.</p>
 <h2 id="footer-pre-fetch">Footer pre-fetch<a class="headerlink" href="#footer-pre-fetch" title="Permanent link">&para;</a></h2>
 <p><code>open()</code> issues one GET for the last 256 KiB of the object, or the whole object if it is
 smaller. That single round-trip discovers the object size, so there is never a
@@ -2430,8 +2423,7 @@ separate HEAD request. A read falling entirely inside that trailing window is an
 without a further request, so reading an object of up to 256 KiB costs that one GET. The
 reader releases the window once it has read past the file. An HTTP 200 answer to this GET
 is accepted when the whole object fits in 256 KiB; the object then forms the window. A longer
-answer fails the open with an <code>IOException</code> whose message names the object and says that the
-endpoint ignored the <code>Range</code> header.</p>
+answer, from an endpoint that ignores the <code>Range</code> header, fails the open.</p>
 <p>For most files the window also carries the Parquet footer and the page index, which is why
 opening a file usually costs one GET. It is a cost heuristic rather than a guarantee: footer
 size grows with row groups × columns and with the size of the per-column statistics,
@@ -2442,9 +2434,8 @@ extra GET is not made.</p>
 <p>The <code>ETag</code> header of this response is the object's <code>InputFile.identity()</code>, quotes included. It is
 empty when the endpoint sends no <code>ETag</code>. Every later range request carries a strong <code>ETag</code> as
 <code>If-Match</code>, so a read never mixes bytes of two versions of the object. When the object has been
-replaced since the open, the endpoint answers HTTP 412, and the read fails with a
-<code>ParquetReadException</code> whose message names the object and says that the file changed since it
-was opened. Opening the file again reads the new version. Without an <code>ETag</code>, or with a weak one (<code>W/"&lt;tag&gt;"</code>),
+replaced since the open, the endpoint answers HTTP 412, and the read fails.
+Opening the file again reads the new version. Without an <code>ETag</code>, or with a weak one (<code>W/"&lt;tag&gt;"</code>),
 range requests are sent without <code>If-Match</code>, and a replaced object is not detected.</p>
 <p>This applies to every <code>S3InputFile</code>, independent of the range backing below.</p>
 <h2 id="io-behavior">I/O behavior<a class="headerlink" href="#io-behavior" title="Permanent link">&para;</a></h2>
@@ -2488,8 +2479,8 @@ properties:</p>
 <ul>
 <li>Disk and memory footprint scale with bytes fetched, not with file size, on
   filesystems that support sparse files (ext4, xfs, apfs, ntfs).</li>
-<li>Files larger than <code>Integer.MAX_VALUE</code> bytes (2 GB) cannot be range-backed; <code>open()</code>
-  throws an <code>UnsupportedOperationException</code> naming the limit. Read those with <code>RangeBacking.NONE</code>.</li>
+<li>Files larger than <code>Integer.MAX_VALUE</code> bytes (2 GB) cannot be range-backed, and
+  opening one fails. Read those with <code>RangeBacking.NONE</code>.</li>
 <li>The backing file is created in <code>tempDir</code>, which must exist and be writeable with
   room for the worst-case bytes fetched per file. <code>S3Source.builder().build()</code> rejects
   a directory that is missing or not writeable.</li>
@@ -2513,7 +2504,7 @@ properties:</p>
   against requester-pays buckets will fail with <code>403 AccessDenied</code> even with valid credentials.</li>
 </ul>
 <h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
-<p><code>S3Source.outputFile(String bucket, String key)</code> and <code>outputFile(String uri)</code> (an <code>s3://bucket/key</code> URI) return an <code>S3OutputFile</code>, the <code>OutputFile</code> for an S3 object, for <code>ParquetFileWriter</code>. A source built with <code>anonymous(true)</code> cannot create one; the call throws <code>IllegalStateException</code>.</p>
+<p><code>S3Source.outputFile(String bucket, String key)</code> and <code>outputFile(String uri)</code> (an <code>s3://bucket/key</code> URI) return an <code>S3OutputFile</code>, the <code>OutputFile</code> for an S3 object, for <code>ParquetFileWriter</code>. A source built with <code>anonymous(true)</code> cannot create one.</p>
 <table>
 <thead>
 <tr>
@@ -2532,7 +2523,7 @@ properties:</p>
 </tr>
 <tr>
 <td>Size limit</td>
-<td>10,000 parts, so 10,000 × <code>uploadPartSize</code> bytes (about 78 GiB at the default). A write beyond it fails with an <code>IOException</code></td>
+<td>10,000 parts, so 10,000 × <code>uploadPartSize</code> bytes (about 78 GiB at the default). A write beyond it fails</td>
 </tr>
 <tr>
 <td>Visibility</td>
@@ -2558,7 +2549,6 @@ properties:</p>
 </table>
 <p>When close fails after the completing request reached S3 and its response was lost, the object may have been published although close throws.</p>
 <p>The credentials need <code>s3:PutObject</code> and <code>s3:AbortMultipartUpload</code> on the key. An upload that cannot be aborted, for instance because the process ended, keeps its parts until a bucket lifecycle rule for incomplete multipart uploads removes them.</p>
-<p>A failed request's message names the request, the object, the HTTP status, and the error code and message S3 returned, such as <code>NoSuchBucket</code> for a bucket that does not exist.</p>
 
 
 
@@ -2608,8 +2598,8 @@ properties:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/92df2c0fff1fe5300cf5cc33d06d57f001383427" target="_blank" rel="noopener">
-      92df2c0f
+    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
+      cc07b1eb
     </a>
   
 </div>
