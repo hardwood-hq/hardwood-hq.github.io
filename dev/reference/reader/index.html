@@ -2292,11 +2292,11 @@
 </tr>
 <tr>
 <td><code>HardwoodContext.create(n)</code>, <code>HardwoodContext.builder().threads(n)</code></td>
-<td>A pool of <code>n</code> threads; <code>n = 0</code> creates a context without a pool, whose reads run on the threads calling the readers. A negative <code>n</code> fails with an <code>IllegalArgumentException</code></td>
+<td>A pool of <code>n</code> threads; <code>n = 0</code> creates a context without a pool, whose reads run on the threads calling the readers. <code>n</code> must not be negative</td>
 </tr>
 </tbody>
 </table>
-<p>On a context of zero threads, <code>executor()</code> throws an <code>UnsupportedOperationException</code>, and the reads of files not in memory fetch bytes ahead on virtual threads. See <a href="../../concepts/concurrency-model/#a-context-of-zero-threads">A context of zero threads</a>.</p>
+<p>On a context of zero threads, <code>executor()</code> fails, and the reads of files not in memory fetch bytes ahead on virtual threads. See <a href="../../concepts/concurrency-model/#a-context-of-zero-threads">A context of zero threads</a>.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <p>A column chunk read without an OffsetIndex must be at most 2 GB of <em>compressed</em> data; a chunk with an OffsetIndex is read in page groups and has no such limit. Files larger than 2 GB are read both locally and from S3, except by the in-memory (<code>ByteBuffer</code>) backend and by an S3 file opened with <a href="../s3/#range-backing"><code>RangeBacking.SPARSE_TEMPFILE</code></a>, which the <code>dive</code> TUI uses for every file; both are limited to 2 GB per file. For datasets that don't fit a single supported file, split the data into multiple files at write time and read them as one; see <a href="../../how-to/multi-file/">Read Multiple Files as One Dataset</a>.</p>
 
@@ -2348,8 +2348,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

@@ -2710,9 +2710,8 @@ payload. Use them to skip the logical-type
 decode — see <a href="../../how-to/row-reader/#reading-the-physical-value">Reading the physical value</a>.</p>
 <p><code>getValue</code> on a signed <code>INT(8)</code> or <code>INT(16)</code> column returns a <code>Byte</code> or a <code>Short</code>, and on an
 unsigned one the stored <code>Integer</code>. A file can store a value outside the range its annotation
-states (a stored <code>1000</code> on an <code>INT(8)</code> column): <code>getValue</code> fails on such a value with a
-<code>ParquetReadException</code> naming the value and the range, while <code>getInt</code> returns it as stored. Filter
-predicates compare the value <code>getInt</code> returns.</p>
+states (a stored <code>1000</code> on an <code>INT(8)</code> column): <code>getValue</code> fails on such a value
+with a <code>ParquetReadException</code>, while <code>getInt</code> returns it as stored. Filter predicates compare the value <code>getInt</code> returns.</p>
 <h2 id="generic-accessors">Generic accessors<a class="headerlink" href="#generic-accessors" title="Permanent link">&para;</a></h2>
 <p>When the column type is not known ahead of time, the generic accessors return values decoded to
 their logical-type representation:</p>
@@ -2801,7 +2800,7 @@ the form <code>Entry.getKey()</code> returns for the map's key type, without con
 </tr>
 </tbody>
 </table>
-<p>Within a group a null matches a null. An argument the key column cannot store matches no key: an <code>Instant</code> finer than the column's unit or outside its range, a <code>BigDecimal</code> with more fractional digits than the scale, a <code>byte[]</code> of another width on a fixed-width key, a <code>String</code> holding an unpaired surrogate. A <code>null</code> argument throws <code>NullPointerException</code>. An argument
+<p>Within a group a null matches a null. An argument the key column cannot store matches no key: an <code>Instant</code> finer than the column's unit or outside its range, a <code>BigDecimal</code> with more fractional digits than the scale, a <code>byte[]</code> of another width on a fixed-width key, a <code>String</code> holding an unpaired surrogate. The argument must not be <code>null</code>. An argument
 of a type the key does not take, and a group of another shape, fail with a message naming the key's
 type and the argument's (<a href="#type-mismatches">Type mismatches</a>).</p>
 <p>A list of primitives reads without boxing through these views:</p>
@@ -2845,8 +2844,8 @@ type and the argument's (<a href="#type-mismatches">Type mismatches</a>).</p>
 returns a new primitive array. <code>PqIntList</code>, <code>PqLongList</code> and <code>PqDoubleList</code> also have a
 <code>PrimitiveIterator.OfInt</code> / <code>OfLong</code> / <code>OfDouble</code> and <code>forEach</code>. A view returns the stored value of
 an annotated element (the days of a <code>DATE</code>, the unscaled value of a <code>DECIMAL</code>); <code>floats()</code> alone
-converts. On a null element <code>get(int)</code>, <code>toArray()</code>, the iterator and <code>forEach</code> throw
-<code>NullPointerException</code>; <code>values()</code> returns <code>null</code> for it. A view of an element it does not read,
+converts. On a null element <code>get(int)</code>, <code>toArray()</code>, the iterator and <code>forEach</code> fail;
+<code>values()</code> returns <code>null</code> for it. A view of an element it does not read,
 a group element included, fails when the view is created (<a href="#type-mismatches">Type mismatches</a>). For nested <code>list&lt;list&lt;int&gt;&gt;</code>, iterate
 the outer list via <code>lists()</code> and call <code>ints()</code> on each inner <code>PqList</code>.</p>
 <h2 id="value-lifetime">Value lifetime<a class="headerlink" href="#value-lifetime" title="Permanent link">&para;</a></h2>
@@ -2945,8 +2944,8 @@ a group may define any of them, in any order, or none, and each is <code>OPTIONA
 </tbody>
 </table>
 <p>A field is set when its child is present and non-null; a string child holding the empty string is
-not set. <code>offset()</code> returns <code>0</code> when no offset is set; <code>size()</code> throws <code>IllegalStateException</code> when
-no size is set. A <code>PqFile</code> the reader returns can be held after the reader moves on; what it keeps
+not set. <code>offset()</code> returns <code>0</code> when no offset is set; <code>size()</code> fails when no size is
+set. A <code>PqFile</code> the reader returns can be held after the reader moves on; what it keeps
 in memory is listed under <a href="#value-lifetime">Value lifetime</a>.</p>
 <p>A value is valid when:</p>
 <ul>
@@ -3050,7 +3049,7 @@ refuse such a column on a null value too, and <code>PqList.strings()</code> and 
 refuse it once for a whole run of values.</p>
 <h2 id="fields-that-share-a-name">Fields that share a name<a class="headerlink" href="#fields-that-share-a-name" title="Permanent link">&para;</a></h2>
 <p>Parquet allows sibling fields to share a name. Such a name is ambiguous, and every lookup by it
-throws <code>IllegalArgumentException</code>:</p>
+fails:</p>
 <ul>
 <li>the by-name accessors of <code>RowReader</code> and <code>PqStruct</code>, for a name that more than one of the row's or
   the struct's fields has;</li>
@@ -3119,7 +3118,7 @@ epoch, which spans the years 0001 to 9999 at every unit, nanoseconds included.</
 read both carriers alike and return the same <code>Instant</code> or <code>LocalDateTime</code>. <code>getBinary</code>,
 <code>getRawValue</code> and <code>ColumnReader</code> return the 12 stored bytes.</p>
 <p>A stored count outside the range of <code>Instant</code> or <code>LocalDateTime</code>, about a billion years either
-side of the epoch, throws <code>DateTimeException</code> naming the stored bytes; <code>getBinary</code> reads it.</p>
+side of the epoch, throws <code>DateTimeException</code>; <code>getBinary</code> reads it.</p>
 <h2 id="legacy-int96-timestamps">Legacy INT96 timestamps<a class="headerlink" href="#legacy-int96-timestamps" title="Permanent link">&para;</a></h2>
 <p>Parquet files written by older versions of Apache Spark and Hive store timestamps in the deprecated
 INT96 physical type without a TIMESTAMP logical type annotation. <code>getTimestamp</code> decodes INT96
@@ -3269,8 +3268,8 @@ place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> return
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

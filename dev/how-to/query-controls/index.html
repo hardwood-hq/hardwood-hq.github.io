@@ -2488,8 +2488,8 @@ encoding automatically:</p>
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1">// DECIMAL columns — scale and physical type are resolved from the column schema</span>
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">FilterPredicate</span><span class="w"> </span><span class="n">filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FilterPredicate</span><span class="p">.</span><span class="na">gtEq</span><span class="p">(</span><span class="s">"amount"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BigDecimal</span><span class="p">(</span><span class="s">"99.99"</span><span class="p">));</span>
 </code></pre></div>
-<p>The literal types each column takes, and the order it compares in, are listed under <a href="../../reference/query-controls/#predicate-literals-by-column-type">Predicate literals by column type</a>; a literal of another type throws <code>IllegalArgumentException</code> at reader creation. A literal the column cannot store follows <a href="../../reference/query-controls/#literals-the-column-cannot-hold">Literals the column cannot hold</a>. Which predicates the Bloom filter and dictionary sharpen is listed under <a href="../../reference/query-controls/#bloom-filter-and-dictionary-pruning">Bloom filter and dictionary pruning</a>.</p>
-<p>A predicate on a column or group nested inside a <code>LIST</code> or a <code>MAP</code> has no single answer per row, and is rejected with <code>IllegalArgumentException</code> at reader creation.</p>
+<p>The literal types each column takes, and the order it compares in, are listed under <a href="../../reference/query-controls/#predicate-literals-by-column-type">Predicate literals by column type</a>; a literal of another type is rejected at reader creation. A literal the column cannot store follows <a href="../../reference/query-controls/#literals-the-column-cannot-hold">Literals the column cannot hold</a>. Which predicates the Bloom filter and dictionary sharpen is listed under <a href="../../reference/query-controls/#bloom-filter-and-dictionary-pruning">Bloom filter and dictionary pruning</a>.</p>
+<p>A predicate on a column or group nested inside a <code>LIST</code> or a <code>MAP</code> has no single answer per row, and is rejected at reader creation.</p>
 <h2 id="column-projection">Column Projection<a class="headerlink" href="#column-projection" title="Permanent link">&para;</a></h2>
 <p>Column projection reads only a subset of columns from a Parquet file; unneeded columns are not fetched, decoded or allocated.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.InputFile</span><span class="p">;</span>
@@ -2510,13 +2510,13 @@ encoding automatically:</p>
 <a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rowReader</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="s">"name"</span><span class="p">);</span>
 <a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">        </span><span class="n">Instant</span><span class="w"> </span><span class="n">createdAt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rowReader</span><span class="p">.</span><span class="na">getTimestamp</span><span class="p">(</span><span class="s">"created_at"</span><span class="p">);</span>
 <a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">        </span><span class="c1">// Accessing non-projected columns throws IllegalArgumentException</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">        </span><span class="c1">// rowReader.getInt("age");  // throws "Field 'age' not in projection"</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">        </span><span class="c1">// Accessing a column outside the projection fails</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">        </span><span class="c1">// rowReader.getInt("age");</span>
 <a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="p">}</span>
 </code></pre></div>
 <p><code>ColumnProjection.all()</code> reads every column (the default); <code>ColumnProjection.columns(...)</code> selects by name, including a whole struct and its children or a dot-notation nested field. See <a href="../../reference/query-controls/#column-projection-forms">Query Controls</a> for the full list of forms.</p>
-<p>A filter column does not need to be in the projection. A filter column outside the projection is not a field of the row at any depth (see <a href="../../reference/query-controls/#column-projection-forms">Query Controls</a> for the exceptions an accessor raises); project a column you intend to read.</p>
+<p>A filter column does not need to be in the projection. A filter column outside the projection is not a field of the row at any depth, and an accessor fails on it; project a column you intend to read.</p>
 <h2 id="row-limit">Row Limit<a class="headerlink" href="#row-limit" title="Permanent link">&para;</a></h2>
 <p>A row limit instructs the reader to stop after the specified number of rows. On remote backends like S3, only the row groups and pages needed to satisfy the limit are fetched. It combines with column projection and filters:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileReader</span><span class="w"> </span><span class="n">fileReader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileReader</span><span class="p">.</span><span class="na">open</span><span class="p">(</span><span class="n">InputFile</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">path</span><span class="p">));</span>
@@ -2557,7 +2557,7 @@ encoding automatically:</p>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
 <p>The same <code>filter(RowGroupPredicate)</code> overload is available on <code>RowReaderBuilder</code> and <code>ColumnReadersBuilder</code>. On <code>RowReaderBuilder</code>, <code>skip(N)</code> and <code>head(N)</code> index over the <em>row-group-filtered</em> sequence. Combining <code>RowGroupPredicate</code> with <code>tail(N)</code> is rejected, since tail mode requires a known total row count.</p>
-<p>A byte range names positions in one file, so <code>RowGroupPredicate</code> applies to a reader opened on a single file. On a reader opened with <code>openAll</code> over several files, <code>build()</code> throws <code>UnsupportedOperationException</code>; open one reader per split's file instead.</p>
+<p>A byte range names positions in one file, so <code>RowGroupPredicate</code> applies to a reader opened on a single file. On a reader opened with <code>openAll</code> over several files, <code>build()</code> fails; open one reader per split's file instead.</p>
 <p><code>byteRange(start, end)</code> where <code>end &lt; start</code> is an empty range, for which the reader yields zero rows. A tail split whose <code>splitStart + splitLength</code> overflows <code>long</code> therefore reads nothing.</p>
 <h2 id="reading-the-tail-of-a-file">Reading the Tail of a File<a class="headerlink" href="#reading-the-tail-of-a-file" title="Permanent link">&para;</a></h2>
 <p>The <code>tail(N)</code> builder method reads the trailing rows of the file instead of the leading ones. Row groups that do not overlap the tail are skipped entirely, so pages for earlier row groups are never fetched or decoded.</p>
@@ -2571,7 +2571,7 @@ encoding automatically:</p>
 <a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="p">}</span>
 </code></pre></div>
-<p>Tail mode reads a single file: on a reader opened with <code>openAll</code> over several files, <code>build()</code> throws <code>UnsupportedOperationException</code>. It cannot be combined with <code>head(long)</code>, <code>skip(long)</code>, a filter predicate (see <a href="../../concepts/row-selection/#supported-combinations">Supported combinations</a>) or a <code>RowGroupPredicate</code>; <code>build()</code> throws <code>IllegalArgumentException</code> for any of these. For the last rows that match a filter, read the tail of the unfiltered file and test each row yourself, or read with the filter and keep the trailing matches.</p>
+<p>Tail mode reads a single file: on a reader opened with <code>openAll</code> over several files, <code>build()</code> fails. It cannot be combined with <code>head(long)</code>, <code>skip(long)</code>, a filter predicate (see <a href="../../concepts/row-selection/#supported-combinations">Supported combinations</a>) or a <code>RowGroupPredicate</code>; <code>build()</code> rejects any of these. For the last rows that match a filter, read the tail of the unfiltered file and test each row yourself, or read with the filter and keep the trailing matches.</p>
 <h2 id="skipping-rows-skip">Skipping Rows (<code>skip</code>)<a class="headerlink" href="#skipping-rows-skip" title="Permanent link">&para;</a></h2>
 <p>The <code>skip(long)</code> builder method is SQL <code>OFFSET</code>: it discards leading rows before reading. What "leading rows" means depends on whether a filter is present; see <a href="../../concepts/row-selection/">Row Selection</a> for the model.</p>
 <p><strong>Without a filter,</strong> <code>skip(n)</code> is a physical absolute row index. Earlier row groups are not opened, and their pages are not fetched or decoded.</p>
@@ -2649,8 +2649,8 @@ encoding automatically:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

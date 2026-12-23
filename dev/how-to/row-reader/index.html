@@ -2425,7 +2425,7 @@ for it, and finds the last of several entries with the same key. How each
 type of key matches is listed in <a href="../../reference/accessors/#map-lookups-by-key">Map lookups by key</a>.</p>
 </details>
 <h3 id="typed-accessor-methods">Typed Accessor Methods<a class="headerlink" href="#typed-accessor-methods" title="Permanent link">&para;</a></h3>
-<p>Every accessor takes either a column name (<code>getInt("column_name")</code>) or a field index (<code>getInt(fieldIndex)</code>). The accessor for each Parquet type and the null- and type-mismatch contracts are listed in <a href="../../reference/accessors/">Typed Accessors</a>. Primitive accessors (<code>getInt</code>, <code>getLong</code>, <code>getFloat</code>, <code>getDouble</code>, <code>getBoolean</code>) throw <code>NullPointerException</code> on a null field, so check <code>isNull()</code> first.</p>
+<p>Every accessor takes either a column name (<code>getInt("column_name")</code>) or a field index (<code>getInt(fieldIndex)</code>). The accessor for each Parquet type and the null- and type-mismatch contracts are listed in <a href="../../reference/accessors/">Typed Accessors</a>. Primitive accessors (<code>getInt</code>, <code>getLong</code>, <code>getFloat</code>, <code>getDouble</code>, <code>getBoolean</code>) fail on a null field, so check <code>isNull()</code> first.</p>
 <h4 id="index-based-access">Index-based access<a class="headerlink" href="#index-based-access" title="Permanent link">&para;</a></h4>
 <p>For hot loops, look up field indices once outside the loop and pass them to the accessors instead of names. A field index is the field's position among the reader's projected top-level fields, in the order the projection requests them (see <a href="../../reference/query-controls/#index-order">Index order</a>); <code>getFieldCount()</code> and <code>getFieldName(int)</code> report those positions. It is not the file's leaf-column index (<code>ColumnSchema.columnIndex()</code>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// Resolve field indices once (before the loop)</span>
@@ -2532,8 +2532,8 @@ type of key matches is listed in <a href="../../reference/accessors/#map-lookups
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

@@ -2248,7 +2248,7 @@
 <h1 id="map-rows-to-your-own-types">Map Rows to Your Own Types<a class="headerlink" href="#map-rows-to-your-own-types" title="Permanent link">&para;</a></h1>
 <p>A row maps to an object of your own type by reading each field with an accessor and passing the values to the type's constructor. Which accessors to call depends on whether the schema is known when the mapping code is written.</p>
 <h2 id="map-a-schema-known-at-compile-time">Map a schema known at compile time<a class="headerlink" href="#map-a-schema-known-at-compile-time" title="Permanent link">&para;</a></h2>
-<p>Read each field with the typed accessor of its type. Object accessors (<code>getString</code>, <code>getDate</code>, <code>getTimestamp</code>, <code>getDecimal</code>, …) return <code>null</code> for a null field; primitive accessors throw <code>NullPointerException</code> on one, so test <code>isNull</code> first for an optional primitive field.</p>
+<p>Read each field with the typed accessor of its type. Object accessors (<code>getString</code>, <code>getDate</code>, <code>getTimestamp</code>, <code>getDecimal</code>, …) return <code>null</code> for a null field; primitive accessors fail on one, so test <code>isNull</code> first for an optional primitive field.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kd">record</span> <span class="nc">Trip</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="w"> </span><span class="n">pickup</span><span class="p">,</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">fare</span><span class="p">,</span><span class="w"> </span><span class="n">Address</span><span class="w"> </span><span class="n">dropoff</span><span class="p">,</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">tags</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kd">record</span> <span class="nc">Address</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">city</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">zip</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2369,8 +2369,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

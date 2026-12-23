@@ -2280,7 +2280,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>contains</code> and <code>userDefined</code> are not available. <code>in</code> and <code>notIn</code> take a non-empty <code>Set</code>; an empty one throws <code>IllegalArgumentException</code> when the predicate is built.</p>
+<p><code>contains</code> and <code>userDefined</code> are not available. <code>in</code> and <code>notIn</code> take a non-empty <code>Set</code>; an empty one is rejected when the predicate is built.</p>
 <h2 id="binary-literals"><code>Binary</code> literals<a class="headerlink" href="#binary-literals" title="Permanent link">&para;</a></h2>
 <p>A <code>Binary</code> literal, in a comparison or in a set, converts by the type of the column it filters:</p>
 <table>
@@ -2306,7 +2306,7 @@
 </tbody>
 </table>
 <h2 id="nulls">Nulls<a class="headerlink" href="#nulls" title="Permanent link">&para;</a></h2>
-<p>A <code>null</code> literal throws <code>IllegalArgumentException</code> when the reader is built, whether it is the value of a comparison or an element of an <code>in</code> / <code>notIn</code> set. The shim has no null test; Hardwood's own reader API filters on nulls with <code>isNull</code> / <code>isNotNull</code> (see <a href="../../how-to/query-controls/">Query Controls</a>).</p>
+<p>A <code>null</code> literal is rejected when the reader is built, whether it is the value of a comparison or an element of an <code>in</code> / <code>notIn</code> set. The shim has no null test; Hardwood's own reader API filters on nulls with <code>isNull</code> / <code>isNotNull</code> (see <a href="../../how-to/query-controls/">Query Controls</a>).</p>
 <p>A null row matches no comparison and no set predicate, so <code>notEq</code> and <code>notIn</code> return no null rows, where parquet-java's record filter returns them. <a href="../../concepts/compatibility-philosophy/">Compatibility Philosophy</a> explains this choice.</p>
 
 
@@ -2357,8 +2357,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

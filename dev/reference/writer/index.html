@@ -2758,7 +2758,7 @@
 </tr>
 </tbody>
 </table>
-<p>An <code>OutputFile</code> writes one file. <code>ParquetFileWriter.create</code> throws <code>IllegalStateException</code> for an <code>OutputFile</code> another writer has already used.</p>
+<p>An <code>OutputFile</code> writes one file. <code>ParquetFileWriter.create</code> rejects an <code>OutputFile</code> another writer has already used.</p>
 <p>An in-memory file can be written and read back without a filesystem: <code>buffer()</code> returns the whole file as a <code>ByteBuffer</code> positioned at its first byte, which is what <code>InputFile.of(ByteBuffer)</code> expects.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">InMemoryOutputFile</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OutputFile</span><span class="p">.</span><span class="na">inMemory</span><span class="p">();</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
@@ -2771,8 +2771,8 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
 </code></pre></div>
 <p>The buffer grows with the file, so no size has to be given up front; the length of a Parquet file is only known once it has been written. The whole file is held on the heap, which costs the size of the finished file in addition to the memory the writer uses for the open row group. Each call to <code>buffer()</code> returns a buffer with its own position and limit, so reading the file back leaves it intact. The buffer's contents must not be modified; whether a change shows in the buffers other calls return is unspecified.</p>
-<p>The file is complete only after the writer is closed, and <code>buffer()</code> throws <code>IllegalStateException</code> before that, or if the destination was discarded.</p>
-<p>To write anywhere else, extend <code>AbstractOutputFile</code>, which is <code>@Experimental</code> to extend. Its public methods are final: each rejects a call the file's state does not allow with <code>IllegalStateException</code>, then calls the protected method that does the work. <code>position()</code> counts the bytes <code>doWrite</code> accepted, and <code>length()</code> returns that count once the file is published. A subclass implements <code>doWrite</code> and overrides the other methods it needs; they do nothing by default.</p>
+<p>The file is complete only after the writer is closed, and <code>buffer()</code> fails before that, or if the destination was discarded.</p>
+<p>To write anywhere else, extend <code>AbstractOutputFile</code>, which is <code>@Experimental</code> to extend. Its public methods are final: each rejects a call the file's state does not allow, then calls the protected method that does the work. <code>position()</code> counts the bytes <code>doWrite</code> accepted, and <code>length()</code> returns that count once the file is published. A subclass implements <code>doWrite</code> and overrides the other methods it needs; they do nothing by default.</p>
 <table>
 <thead>
 <tr>
@@ -2790,7 +2790,7 @@
 <tr>
 <td><code>doWrite(ByteBuffer)</code></td>
 <td><code>write</code></td>
-<td>Appends all of the buffer's remaining bytes; <code>write</code> throws <code>IllegalStateException</code> if any are left. The buffer may be reused once it returns, so bytes kept past the call are copied. Required</td>
+<td>Appends all of the buffer's remaining bytes; <code>write</code> fails if any are left. The buffer may be reused once it returns, so bytes kept past the call are copied. Required</td>
 </tr>
 <tr>
 <td><code>doClose()</code></td>
@@ -2890,7 +2890,7 @@
 </tbody>
 </table>
 <p><code>LIST</code>, <code>MAP</code>, <code>FINITE_VECTOR</code>, <code>VARIANT</code> and <code>FILE</code> annotate a group and are rejected in a primitive's type position; <code>list</code>, <code>map</code>, <code>finiteVector</code> and <code>file</code> declare their groups, and the writer does not build a <code>VARIANT</code> group.</p>
-<p>A <code>FileSchema.PrimitiveBuilder</code> sets the optional attributes of one unannotated primitive leaf, and a <code>FileSchema.AnnotatedPrimitiveBuilder</code> those of one annotated leaf. Each attribute can be set one time; a second call throws <code>IllegalArgumentException</code>.</p>
+<p>A <code>FileSchema.PrimitiveBuilder</code> sets the optional attributes of one unannotated primitive leaf, and a <code>FileSchema.AnnotatedPrimitiveBuilder</code> those of one annotated leaf. Each attribute can be set one time; a second call is rejected.</p>
 <table>
 <thead>
 <tr>
@@ -2918,8 +2918,8 @@
 </tbody>
 </table>
 <p>A <code>FileSchema.GroupBuilder</code> sets the optional attributes of a <code>LIST</code>, <code>FINITE_VECTOR</code>, <code>MAP</code> or <code>FILE</code> group itself, with the same one-time rule. Its only method is <code>fieldId(fieldId)</code>.</p>
-<p>The writer requires at least one column: <code>build()</code> rejects a schema with no fields, and <code>ParquetFileWriter.create</code> rejects one built another way, such as the childless root a file that declares no columns is read as, both with <code>UnsupportedOperationException</code>.</p>
-<p>Each method throws <code>NullPointerException</code> for a <code>null</code> argument, and <code>IllegalArgumentException</code> for a field name that is empty or already declared among the same group's fields. <code>repetition</code> is <code>REQUIRED</code> or <code>OPTIONAL</code>; <code>REPEATED</code> is rejected, repetition being what <code>list</code> and <code>map</code> express. A message names a nested field by its dotted path, a list element as <code>&lt;list&gt;.list.element</code> and a map key or value as <code>&lt;map&gt;.key_value.key</code> or <code>&lt;map&gt;.key_value.value</code>. <code>typeLength</code> is rejected for every type but <code>FIXED_LEN_BYTE_ARRAY</code>, and a <code>FIXED_LEN_BYTE_ARRAY</code> column has a positive one. An annotated column declared without one takes the length its annotation implies:</p>
+<p>The writer requires at least one column: <code>build()</code> rejects a schema with no fields, and <code>ParquetFileWriter.create</code> rejects one built another way, such as the childless root a file that declares no columns is read as.</p>
+<p>Arguments must not be <code>null</code>, and a field name must not be empty or already declared among the same group's fields. <code>repetition</code> is <code>REQUIRED</code> or <code>OPTIONAL</code>; <code>REPEATED</code> is rejected, repetition being what <code>list</code> and <code>map</code> express. A message names a nested field by its dotted path, a list element as <code>&lt;list&gt;.list.element</code> and a map key or value as <code>&lt;map&gt;.key_value.key</code> or <code>&lt;map&gt;.key_value.value</code>. <code>typeLength</code> is rejected for every type but <code>FIXED_LEN_BYTE_ARRAY</code>, and a <code>FIXED_LEN_BYTE_ARRAY</code> column has a positive one. An annotated column declared without one takes the length its annotation implies:</p>
 <table>
 <thead>
 <tr>
@@ -2977,7 +2977,7 @@
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
 <p>The element of a <code>FINITE_VECTOR</code> is declared on a <code>FileSchema.VectorElementBuilder</code>, whose <code>primitive(type[, column])</code> takes a physical type or an annotation and declares the element <code>REQUIRED</code>; the lambda declares it exactly once.</p>
-<p><code>finiteVector</code> throws <code>IllegalArgumentException</code> for a <code>numElements</code> that is not positive, for an <code>element</code> lambda that declares no element or declares it twice, and for an element type the annotation does not admit, such as a <code>BYTE_ARRAY</code> or a <code>DATE</code>:</p>
+<p><code>finiteVector</code> rejects a <code>numElements</code> that is not positive, an <code>element</code> lambda that declares no element or declares it twice, and an element type the annotation does not admit, such as a <code>BYTE_ARRAY</code> or a <code>DATE</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">FileSchema</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FileSchema</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">"item"</span><span class="p">)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT64</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="na">finiteVector</span><span class="p">(</span><span class="s">"embedding"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="mi">768</span><span class="p">,</span><span class="w"> </span><span class="n">element</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">element</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">FLOAT</span><span class="p">))</span>
@@ -3008,7 +3008,7 @@
 </tr>
 </tbody>
 </table>
-<p>The synthetic <code>list</code> and <code>key_value</code> groups, the root and the children of a <code>FILE</code> group carry no field id; <code>fieldId</code> on the <code>StructBuilder</code> that declares the root's fields throws <code>IllegalArgumentException</code>. The builder does not check that field ids are unique.</p>
+<p>The synthetic <code>list</code> and <code>key_value</code> groups, the root and the children of a <code>FILE</code> group carry no field id; <code>fieldId</code> on the <code>StructBuilder</code> that declares the root's fields is rejected. The builder does not check that field ids are unique.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">FileSchema</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FileSchema</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">"event"</span><span class="p">)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT64</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">        </span><span class="p">.</span><span class="na">struct</span><span class="p">(</span><span class="s">"location"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">location</span>
@@ -3085,7 +3085,7 @@
 </tr>
 <tr>
 <td><code>LogicalType.decimal(precision, scale)</code></td>
-<td><code>DECIMAL(precision, scale)</code> — <code>precision</code> is positive and <code>scale</code> lies in <code>[0, precision]</code>; other values throw <code>IllegalArgumentException</code></td>
+<td><code>DECIMAL(precision, scale)</code> — <code>precision</code> is positive and <code>scale</code> lies in <code>[0, precision]</code></td>
 </tr>
 <tr>
 <td><code>LogicalType.time(isAdjustedToUTC, unit)</code></td>
@@ -3113,7 +3113,7 @@
 </tr>
 <tr>
 <td><code>LogicalType.finiteVector(numElements)</code></td>
-<td><code>FINITE_VECTOR(numElements)</code> — annotates a group; declared with <code>finiteVector(...)</code>, and rejected on a column; a <code>numElements</code> that is not positive throws <code>IllegalArgumentException</code></td>
+<td><code>FINITE_VECTOR(numElements)</code> — annotates a group; declared with <code>finiteVector(...)</code>, and rejected on a column; <code>numElements</code> is positive</td>
 </tr>
 </tbody>
 </table>
@@ -3264,7 +3264,7 @@
 </tr>
 </tbody>
 </table>
-<p>The writer checks the order within each row group as rows are written. The first row that sorts before the row ahead of it fails the write with an <code>IllegalArgumentException</code> naming the row, its row group and the column, and the writer accepts no more rows. Under <code>RowWriter</code>, rows are checked when their staged batch is written, which can be a later <code>writeRow</code>, <code>endRowGroup()</code> or <code>close()</code>. A new row group starts the order again.</p>
+<p>The writer checks the order within each row group as rows are written. The first row that sorts before the row ahead of it fails the write, and the writer accepts no more rows. Under <code>RowWriter</code>, rows are checked when their staged batch is written, which can be a later <code>writeRow</code>, <code>endRowGroup()</code> or <code>close()</code>. A new row group starts the order again.</p>
 <p>When the writer is created, it rejects a sorting column that:</p>
 <ul>
 <li>names no leaf column of the schema;</li>
@@ -3407,12 +3407,12 @@
 </tr>
 </tbody>
 </table>
-<p><code>level(int)</code> on the factories of codecs with levels returns the codec at that level; a level outside the codec's range is rejected with <code>IllegalArgumentException</code>. A higher level writes a smaller file and takes longer to write; reading the file takes about as long at any level. The level is not recorded in the file.</p>
+<p><code>level(int)</code> on the factories of codecs with levels returns the codec at that level; a level outside the codec's range is rejected. A higher level writes a smaller file and takes longer to write; reading the file takes about as long at any level. The level is not recorded in the file.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">        </span><span class="p">.</span><span class="na">compression</span><span class="p">(</span><span class="n">Compression</span><span class="p">.</span><span class="na">zstd</span><span class="p">().</span><span class="na">level</span><span class="p">(</span><span class="mi">9</span><span class="p">))</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<p><code>Compression.of(CompressionCodec)</code> returns a codec chosen at runtime at its default level. It refuses <code>LZ4</code> and <code>LZO</code> with <code>UnsupportedOperationException</code>: <code>LZ4</code> files are read but not written, and <code>LZO</code> files are neither read nor written. A missing library fails when the writer is created rather than mid-file.</p>
+<p><code>Compression.of(CompressionCodec)</code> returns a codec chosen at runtime at its default level. It rejects <code>LZ4</code> and <code>LZO</code>: <code>LZ4</code> files are read but not written, and <code>LZO</code> files are neither read nor written. A missing library fails when the writer is created rather than mid-file.</p>
 <h2 id="physical-types-and-columnar-setters">Physical Types and Columnar Setters<a class="headerlink" href="#physical-types-and-columnar-setters" title="Permanent link">&para;</a></h2>
 <p>Every physical type Parquet defines is written except <code>INT96</code>, which is deprecated and rejected when the writer is created. Each <code>ColumnBatch</code> setter comes in four shapes: by index or name, all-present or nullable (a <code>Validity</code> or a <code>boolean[]</code> mask).</p>
 <table>
@@ -3597,7 +3597,7 @@
 <thead>
 <tr>
 <th>Call</th>
-<th>Throws <code>IllegalStateException</code></th>
+<th>Fails when</th>
 </tr>
 </thead>
 <tbody>
@@ -3615,12 +3615,12 @@
 </tr>
 <tr>
 <td>any <code>MapBuilder</code> or <code>ValueStage</code> call from within one of the map's key or value fillers</td>
-<td>always</td>
+<td>in every case</td>
 </tr>
 </tbody>
 </table>
-<p>A map whose <code>key_value</code> group holds only a key completes an entry with its key, and its <code>setXValue</code> calls throw <code>IllegalArgumentException</code>.</p>
-<p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array fails with <code>NullPointerException</code>. An array holds no null entry; <code>addNull()</code> appends one.</p>
+<p>A map whose <code>key_value</code> group holds only a key completes an entry with its key, and its <code>setXValue</code> calls fail.</p>
+<p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array is rejected. An array holds no null entry; <code>addNull()</code> appends one.</p>
 <table>
 <thead>
 <tr>
@@ -3661,7 +3661,7 @@
 <p>A <code>FINITE_VECTOR</code> is set like any <code>LIST</code>. A non-null vector holding another number of elements than its length, an empty one included, is rejected, and so is an element of type <code>FLOAT</code>, <code>DOUBLE</code> or <code>FLOAT16</code> that is NaN or infinite. The row-oriented layer rejects the record; the columnar API rejects the batch.</p>
 <p>The columnar API also takes a <code>FINITE_VECTOR</code> without offsets, through <code>vector(path)</code> or <code>vector(path, nulls)</code>. Every vector then takes <code>n</code> consecutive values of the element column, a null one included, so vector <code>i</code> is the values <code>[i * n, (i + 1) * n)</code>. The values of a null vector are not written, but are checked like the others, so they hold values the column accepts, such as zeros. An element column whose value count is not a multiple of <code>n</code> is rejected.</p>
 <p>Timestamp columns split by <code>isAdjustedToUTC</code>, mirroring the reader's split between <code>getTimestamp</code> and <code>getLocalTimestamp</code>: using the wrong setter throws. Both APIs also accept every setter by field index; see <a href="../../how-to/write-row-by-row/#addressing-fields-by-index">Addressing fields by index</a>.</p>
-<p><code>setValue(String, Object)</code> and <code>setValue(int, Object)</code> take the value in the form <code>getValue</code> returns for the field's type and write it through that type's setter, with its checks. A <code>null</code> sets the field null; a value of any other Java type fails with <code>IllegalArgumentException</code>, and nothing is converted.</p>
+<p><code>setValue(String, Object)</code> and <code>setValue(int, Object)</code> take the value in the form <code>getValue</code> returns for the field's type and write it through that type's setter, with its checks. A <code>null</code> sets the field null; a value of any other Java type is rejected, and nothing is converted.</p>
 <table>
 <thead>
 <tr>
@@ -3709,7 +3709,7 @@
 </tbody>
 </table>
 <p>A <code>PqStruct</code> is copied by name: each field the target struct declares takes the source's field of that name, a field the source lacks stays unset, and a source field the target does not declare is not written. A <code>PqList</code>'s elements and a <code>PqMap</code>'s entries are copied in order the same way. A <code>PqVariant</code> is rejected.</p>
-<p><code>ListBuilder.addValue(Object)</code> appends one element in the form <code>PqList.get</code> returns for the element type, which is the form <code>setValue</code> takes for a field of that type, and writes it through that type's <code>addX</code>, with its checks. A <code>null</code> appends a null element, as <code>addNull()</code> does; a value of any other Java type fails with <code>IllegalArgumentException</code>.</p>
+<p><code>ListBuilder.addValue(Object)</code> appends one element in the form <code>PqList.get</code> returns for the element type, which is the form <code>setValue</code> takes for a field of that type, and writes it through that type's <code>addX</code>, with its checks. A <code>null</code> appends a null element, as <code>addNull()</code> does; a value of any other Java type is rejected.</p>
 <p>A timestamp column's physical type sets the range of values it holds; its unit sets the precision on either:</p>
 <table>
 <thead>
@@ -3859,7 +3859,7 @@
 <p>Entries reach the file in the order they were added. A <code>null</code> value writes a key carrying no value, which the format allows and which is what a reader reports as a <code>null</code>, so the map <code>FileMetaData.keyValueMetadata()</code> returns can be passed straight to <code>keyValueMetadata(Map)</code> to reproduce another file's metadata exactly. A file given no entries carries no <code>key_value_metadata</code> field at all.</p>
 <p>Reading the field back is covered in <a href="../../how-to/metadata/">Read File Metadata</a>.</p>
 <h3 id="the-written-footer">The written footer<a class="headerlink" href="#the-written-footer" title="Permanent link">&para;</a></h3>
-<p>After <code>close()</code> has published the file, <code>getFileMetaData()</code> returns the <code>FileMetaData</code> it wrote: the row count, the row groups with their column chunks' offsets, sizes and statistics, the schema and the key-value metadata, as a reader of the file sees them. Before <code>close()</code>, and after a failed write, a failed <code>close()</code> or <code>abort()</code>, <code>getFileMetaData()</code> throws <code>IllegalStateException</code>. The file's length in bytes is the destination's <code>OutputFile.length()</code>, which likewise throws until the file is published.</p>
+<p>After <code>close()</code> has published the file, <code>getFileMetaData()</code> returns the <code>FileMetaData</code> it wrote: the row count, the row groups with their column chunks' offsets, sizes and statistics, the schema and the key-value metadata, as a reader of the file sees them. Before <code>close()</code>, and after a failed write, a failed <code>close()</code> or <code>abort()</code>, <code>getFileMetaData()</code> fails. The file's length in bytes is the destination's <code>OutputFile.length()</code>, which likewise fails until the file is published.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">);</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">writer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">columnWriter</span><span class="p">().</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">));</span>
@@ -3876,7 +3876,7 @@
 <h2 id="ending-a-row-group">Ending a Row Group<a class="headerlink" href="#ending-a-row-group" title="Permanent link">&para;</a></h2>
 <p><code>ParquetFileWriter.endRowGroup()</code> writes the open row group, so the next record starts a new one. Records staged by <code>rowWriter()</code> are written into the row group being closed. When no record was written since the last row group closed, it writes nothing.</p>
 <p>The row-group targets close row groups as well; a row group ends at a target or at a call, whichever comes first. A row group closed by a call is written exactly as one a target closes after the same records.</p>
-<p><code>endRowGroup()</code> and <code>close()</code> throw <code>IllegalStateException</code> when called from inside a <code>writeBatch</code> or <code>writeRow</code> filler. Any exception from <code>endRowGroup()</code> fails the writer.</p>
+<p><code>endRowGroup()</code> and <code>close()</code> fail when called from inside a <code>writeBatch</code> or <code>writeRow</code> filler. Any exception from <code>endRowGroup()</code> fails the writer.</p>
 <h2 id="writer-threads">Writer Threads<a class="headerlink" href="#writer-threads" title="Permanent link">&para;</a></h2>
 <p>Each batch's values are copied into the row group's column chunks in parallel, and at each row-group flush the column chunks are encoded and compressed in parallel, on the threads of a <code>HardwoodContext</code> and on the thread that called the write. Under a codec other than <code>UNCOMPRESSED</code> and with more than one available processor, the pages of one chunk are also compressed in parallel. The chunks are written in schema order. The file is byte-identical to one written on a single thread.</p>
 <table>
@@ -3986,9 +3986,9 @@
 </table>
 <h3 id="schema-shapes">Schema Shapes<a class="headerlink" href="#schema-shapes" title="Permanent link">&para;</a></h3>
 <p>Repetition is writable wherever a <code>LIST</code> or <code>MAP</code> annotation accounts for it. An annotated group is <code>REQUIRED</code> or <code>OPTIONAL</code> and holds exactly one <code>REPEATED</code> entry, which for a <code>MAP</code> is a group of <code>key</code> and <code>value</code>. That admits the canonical three-level <code>LIST</code> and two-level <code>MAP</code> layouts <code>FileSchema.builder</code> declares, and the legacy two-level lists a schema read from an existing file may carry: <code>LIST { repeated element }</code>, whose entry is the element, and <code>LIST { repeated group element { … } }</code>, whose entry is an element struct.</p>
-<p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected with <code>UnsupportedOperationException</code> when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields, more than two fields, or a key that is not <code>REQUIRED</code>, a <code>FILE</code> group with no children, and a <code>VARIANT</code> group whose children are not <code>metadata</code>, <code>value</code> and an optional <code>typed_value</code> are rejected with <code>IllegalArgumentException</code>. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
+<p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields, more than two fields, or a key that is not <code>REQUIRED</code>, a <code>FILE</code> group with no children, and a <code>VARIANT</code> group whose children are not <code>metadata</code>, <code>value</code> and an optional <code>typed_value</code> are rejected as well. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
 <p>The row API reaches a list's values through an element node below the entry, which the legacy two-level lists do not have, so <code>rowWriter()</code> refuses those two shapes and <code>columnWriter()</code> writes them. <code>rowWriter()</code> also requires sibling field names to be unique, which the <code>ColumnBatch</code> indices and dotted paths do not.</p>
-<p>A column's maximum definition level and maximum repetition level must each be at most 255. A schema nested deeper is rejected with <code>UnsupportedOperationException</code> when the writer is created.</p>
+<p>A column's maximum definition level and maximum repetition level must each be at most 255. A schema nested deeper is rejected when the writer is created.</p>
 
 
 
@@ -4038,8 +4038,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

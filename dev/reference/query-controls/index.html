@@ -2421,11 +2421,11 @@ see <a href="../../how-to/query-controls/">Predicate Pushdown, Projection, Limit
 </tr>
 <tr>
 <td>Combinators</td>
-<td><code>and</code>, <code>or</code>, <code>not</code> (<code>and</code> / <code>or</code> accept varargs for three or more conditions, and throw <code>IllegalArgumentException</code> when given none)</td>
+<td><code>and</code>, <code>or</code>, <code>not</code> (<code>and</code> / <code>or</code> accept varargs for three or more conditions, and require at least one)</td>
 </tr>
 <tr>
 <td>Column form</td>
-<td>By name or dot-separated path (<code>address.city</code>). Comparison predicates take leaf columns only; <code>isNull</code> / <code>isNotNull</code> also take the name of a group — a struct, a <code>LIST</code> or a <code>MAP</code>. Any name below a repeated path is rejected, and so is a name that is the path of more than one field. A filter that tests columns under two sibling fields of one name throws <code>IllegalArgumentException</code> when the reader is built</td>
+<td>By name or dot-separated path (<code>address.city</code>). Comparison predicates take leaf columns only; <code>isNull</code> / <code>isNotNull</code> also take the name of a group — a struct, a <code>LIST</code> or a <code>MAP</code>. Any name below a repeated path is rejected, and so is a name that is the path of more than one field. A filter that tests columns under two sibling fields of one name is rejected when the reader is built</td>
 </tr>
 </tbody>
 </table>
@@ -2439,9 +2439,8 @@ not compose this way: it filters a <code>STRING</code>, an <code>ENUM</code>, a 
 and no other binary column. Where both rows apply, the annotation names the order: a <code>UINT_32</code>
 column matches the <code>INT32</code> row and the <code>INT(32, isSigned = false)</code> row, and compares by unsigned
 magnitude. Set membership follows the same mapping: <code>in</code> takes each literal type below but
-<code>boolean</code>, and each of its values is an equality literal. An empty set throws
-<code>IllegalArgumentException</code> when the predicate is built. A literal a column does not take throws
-<code>IllegalArgumentException</code> at reader creation.</p>
+<code>boolean</code>, and each of its values is an equality literal. An empty set is
+rejected when the predicate is built, a literal a column does not take at reader creation.</p>
 <p>For columns <code>d DATE</code>, <code>ts TIMESTAMP(MICROS, isAdjustedToUTC = true)</code>, <code>dec DECIMAL(9, 2)</code> over
 <code>BYTE_ARRAY</code>, whose row A stores <code>1.25</code> as <code>7D</code> and row B as <code>00 7D</code>, and <code>u INT(32, isSigned = false)</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">eq</span><span class="p">(</span><span class="s">"d"</span><span class="p">,</span><span class="w"> </span><span class="n">LocalDate</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span><span class="w">   </span><span class="c1">// ✓ the value getDate returns</span>
@@ -2457,10 +2456,10 @@ magnitude. Set membership follows the same mapping: <code>in</code> takes each l
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">lt</span><span class="p">(</span><span class="s">"u"</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">                         </span><span class="c1">// ✓ -1 is 0xFFFFFFFF, compared unsigned</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">lt</span><span class="p">(</span><span class="s">"ts"</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">parse</span><span class="p">(</span><span class="s">"2026-01-01T00:00:00.000000500Z"</span><span class="p">))</span><span class="w">   </span><span class="c1">// ✓ rows up to 00:00:00.000000</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">eq</span><span class="p">(</span><span class="s">"ts"</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">parse</span><span class="p">(</span><span class="s">"2026-01-01T00:00:00.000000500Z"</span><span class="p">))</span><span class="w">   </span><span class="c1">// ✗ throws: finer than the column's MICROS</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">eq</span><span class="p">(</span><span class="s">"ts"</span><span class="p">,</span><span class="w"> </span><span class="n">Instant</span><span class="p">.</span><span class="na">parse</span><span class="p">(</span><span class="s">"2026-01-01T00:00:00.000000500Z"</span><span class="p">))</span><span class="w">   </span><span class="c1">// ✗ rejected: finer than the column's MICROS</span>
 </code></pre></div>
-<p>The ordered operators <code>lt</code>, <code>ltEq</code>, <code>gt</code> and <code>gtEq</code> throw <code>IllegalArgumentException</code> at reader
-creation on an <code>INTERVAL</code>, <code>GEOMETRY</code>, <code>GEOGRAPHY</code> or <code>UNKNOWN</code> column, and with a <code>byte[]</code> literal
+<p>The ordered operators <code>lt</code>, <code>ltEq</code>, <code>gt</code> and <code>gtEq</code> are rejected at reader creation
+on an <code>INTERVAL</code>, <code>GEOMETRY</code>, <code>GEOGRAPHY</code> or <code>UNKNOWN</code> column, and with a <code>byte[]</code> literal
 where <a href="#binary-columns">Binary columns</a> says so. <code>BOOLEAN</code> has no set form, since <code>eq</code>, <code>notEq</code> and
 <code>isNotNull</code> express every set of two values.</p>
 <table>
@@ -2616,8 +2615,8 @@ where <a href="#binary-columns">Binary columns</a> says so. <code>BOOLEAN</code>
 <p>A predicate on a <code>VARIANT</code> column reaches the group's presence, not the values inside it. The
 <code>metadata</code> and <code>value</code> leaves below the group, and a shredded variant's <code>typed_value</code> leaves, hold
 the encoded variant, which <a href="../accessors/"><code>getVariant</code></a> reads off the group; they take <code>isNull</code> and
-<code>isNotNull</code> only, which test the leaf itself, and any other predicate on one throws
-<code>IllegalArgumentException</code> at reader creation. So does a null predicate on a group below the
+<code>isNotNull</code> only, which test the leaf itself, and any other predicate on one is
+rejected at reader creation. So is a null predicate on a group below the
 variant, such as a shredded <code>typed_value</code> group. Filtering on a shredded variant's sub-paths is in
 progress, tracked by <a href="https://github.com/hardwood-hq/hardwood/issues/309">#309</a>.</p>
 <p>A <code>FLOAT</code> column compares by the <code>Float.compare</code> total order and a <code>DOUBLE</code> column by
@@ -2654,8 +2653,8 @@ does not change a predicate already built.</p>
 columns the values order as their bytes, unsigned, and a <code>byte[]</code> takes every operator. A
 <code>DECIMAL</code>, a <code>FLOAT16</code>, an <code>INT96</code> and a <code>TIMESTAMP</code> over <code>FIXED_LEN_BYTE_ARRAY(12)</code> order by the
 value their bytes encode, and there a <code>byte[]</code> takes <code>eq</code>, <code>notEq</code> and <code>in</code> only; <code>lt</code>, <code>ltEq</code>, <code>gt</code>
-and <code>gtEq</code> with a <code>byte[]</code> throw <code>IllegalArgumentException</code> at reader creation, naming the
-<code>BigDecimal</code>, <code>float</code>, <code>Instant</code> or <code>LocalDateTime</code> literal that takes them.</p>
+and <code>gtEq</code> with a <code>byte[]</code> are rejected at reader creation. Pass them a <code>BigDecimal</code>, <code>float</code>,
+<code>Instant</code> or <code>LocalDateTime</code> literal instead.</p>
 <table>
 <thead>
 <tr>
@@ -2692,21 +2691,18 @@ and <code>gtEq</code> with a <code>byte[]</code> throw <code>IllegalArgumentExce
 </tr>
 </tbody>
 </table>
-<p>A <code>byte[]</code> literal of another length than the table gives throws <code>IllegalArgumentException</code> at
-reader creation.</p>
+<p>A <code>byte[]</code> literal of another length than the table gives is rejected at reader creation.</p>
 <p>On a text column, the columns <a href="../accessors/#text-columns"><code>getString</code></a> reads, a <code>String</code>
 literal's UTF-8 encoding is exactly the stored bytes. On any other binary column a <code>String</code>
-literal throws <code>IllegalArgumentException</code> at reader creation, naming the literals the column
-does take. A <code>String</code> that is not well-formed UTF-16, such as one holding an unpaired surrogate, has
-no UTF-8 encoding and throws <code>IllegalArgumentException</code> when the predicate is built. A row whose
+literal is rejected at reader creation. A <code>String</code> that is not well-formed UTF-16, such as one holding an unpaired surrogate, has
+no UTF-8 encoding and is rejected when the predicate is built. A row whose
 stored bytes are not well-formed UTF-8 matches no <code>String</code> literal: <code>getString</code> replaces each
 malformed sequence with U+FFFD, so the string it returns for such a row does not match it. Filter
 such a row with its <code>byte[]</code>.</p>
 <p>An <code>INTERVAL</code> column's other literal is the <code>PqInterval</code> that <a href="../accessors/"><code>getInterval</code></a>
 returns, for example <code>PqInterval.of(0, 1, 3_600_000)</code>. Each of its three components is stored
 as an unsigned 32-bit value.</p>
-<p>Every factory rejects a null column name or literal, and <code>and</code>, <code>or</code> and <code>not</code> a null child, with a
-<code>NullPointerException</code> naming the argument.</p>
+<p>Every factory rejects a null column name or literal, and <code>and</code>, <code>or</code> and <code>not</code> a null child.</p>
 <h2 id="literals-the-column-cannot-hold">Literals the column cannot hold<a class="headerlink" href="#literals-the-column-cannot-hold" title="Permanent link">&para;</a></h2>
 <p>A literal can be a value of the column's literal type that the column itself cannot store: finer
 than the time unit of a <code>TIMESTAMP</code> or <code>TIME</code>, carrying more decimal places than a <code>DECIMAL</code>'s
@@ -2716,7 +2712,7 @@ component outside <code>[0, 4294967295]</code>, or an <code>Instant</code> later
 <code>INT96</code> column encodes.</p>
 <p>Equality (<code>eq</code>, <code>notEq</code>, a set form and its negation) asks whether a stored value <em>is</em> the
 literal. Against a value the column cannot store, <code>eq</code> could never match and <code>notEq</code> always
-would, so it throws <code>IllegalArgumentException</code> when the reader is built, naming the column, what
+would, so it is rejected when the reader is built, naming the column, what
 bounds it and the literal:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// Column 'ts' holds a whole number of microseconds within the INT64 range;</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">// the equality literal 2024-05-01T12:00:00.000000500Z is not a value it can hold</span>
@@ -2930,25 +2926,7 @@ and <code>notEq</code> are left to statistics alone. Some equality probes skip o
 </tbody>
 </table>
 <p>A column listed after a group in <code>columns(...)</code> sits at a <code>ColumnReaders</code> index that counts the group's leaf columns, so it moves when the group gains or loses a field. By-name accessors do not depend on the order.</p>
-<p>A <code>RowReader</code>'s accessors reach the projected columns only. A filter column outside the projection is decoded where the filter needs its values and is not readable through the row:</p>
-<table>
-<thead>
-<tr>
-<th>Access</th>
-<th>Raises</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>By name, on the row or on a <code>PqStruct</code></td>
-<td><code>IllegalArgumentException</code></td>
-</tr>
-<tr>
-<td>By index at or past <code>getFieldCount()</code>, on the row or on a <code>PqStruct</code></td>
-<td><code>IndexOutOfBoundsException</code></td>
-</tr>
-</tbody>
-</table>
+<p>A <code>RowReader</code>'s accessors reach the projected columns only. A filter column outside the projection is decoded where the filter needs its values and is not readable through the row: an accessor fails on its name, and on an index at or past <code>getFieldCount()</code>, on the row and on a <code>PqStruct</code>.</p>
 
 
 
@@ -2998,8 +2976,8 @@ and <code>notEq</code> are left to statistics alone. Some equality probes skip o
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>

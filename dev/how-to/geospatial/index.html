@@ -2325,7 +2325,7 @@
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="spatial-filter-pushdown">Spatial Filter Pushdown<a class="headerlink" href="#spatial-filter-pushdown" title="Permanent link">&para;</a></h3>
-<p><code>FilterPredicate.intersects(column, xmin, ymin, xmax, ymax)</code> produces a predicate that drops row groups whose stored bounding box does not overlap the query box. The argument order follows the GeoJSON / WKT convention (bottom-left corner, then top-right corner). Antimeridian wrapping is handled both for a stored box and for a query box with <code>xmin &gt; xmax</code>, which covers <code>x &gt;= xmin</code> or <code>x &lt;= xmax</code> on a <code>GEOMETRY</code> column as on a <code>GEOGRAPHY</code> one. A <code>NaN</code> bound throws <code>IllegalArgumentException</code> when the predicate is built.</p>
+<p><code>FilterPredicate.intersects(column, xmin, ymin, xmax, ymax)</code> produces a predicate that drops row groups whose stored bounding box does not overlap the query box. The argument order follows the GeoJSON / WKT convention (bottom-left corner, then top-right corner). Antimeridian wrapping is handled both for a stored box and for a query box with <code>xmin &gt; xmax</code>, which covers <code>x &gt;= xmin</code> or <code>x &lt;= xmax</code> on a <code>GEOMETRY</code> column as on a <code>GEOGRAPHY</code> one. A <code>NaN</code> bound is rejected when the predicate is built.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.reader.FilterPredicate</span><span class="p">;</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.reader.ParquetFileReader</span><span class="p">;</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.reader.RowReader</span><span class="p">;</span>
@@ -2351,7 +2351,7 @@
 </code></pre></div>
 <h3 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h3>
 <p><code>intersects</code> is <strong>coarse-grained</strong>: Hardwood drops row groups whose bounding box is disjoint from the query box, but every row in a surviving row group is returned. Apply your own per-row check on the WKB payload (e.g. via JTS) when you need exact geometric filtering.</p>
-<p>Negation of <code>intersects</code> is <strong>not supported</strong>: <code>FilterPredicate.not(FilterPredicate.intersects(...))</code>, or <code>not</code> over any predicate holding one, throws <code>IllegalArgumentException</code> at reader creation, naming the column. If you need "geometries outside this box", read without a spatial filter and apply the negation yourself against <code>getBinary("location")</code>.</p>
+<p>Negation of <code>intersects</code> is <strong>not supported</strong>: <code>FilterPredicate.not(FilterPredicate.intersects(...))</code>, or <code>not</code> over any predicate holding one, is rejected at reader creation. If you need "geometries outside this box", read without a spatial filter and apply the negation yourself against <code>getBinary("location")</code>.</p>
 <p>Both limitations are tracked by <a href="https://github.com/hardwood-hq/hardwood/issues/414">hardwood#414</a>.</p>
 
 
@@ -2402,8 +2402,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cc07b1eb0c36240e70a8476773de8c6316106669" target="_blank" rel="noopener">
-      cc07b1eb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/495da97b3ec46b7a19b8db2aadba663712e4fb43" target="_blank" rel="noopener">
+      495da97b
     </a>
   
 </div>
