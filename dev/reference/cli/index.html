@@ -912,6 +912,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read over HTTP(S)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/compat/" class="md-nav__link">
         
   
@@ -1737,6 +1765,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../parquet-java-compat/" class="md-nav__link">
         
   
@@ -2054,7 +2110,18 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Reading Files from S3">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-files-over-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading Files over HTTP(S)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reading Files over HTTP(S)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2532,7 +2599,18 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Reading Files from S3">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-files-over-https" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading Files over HTTP(S)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reading Files over HTTP(S)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2610,7 +2688,7 @@
 
 -->
 <h1 id="cli">CLI<a class="headerlink" href="#cli" title="Permanent link">&para;</a></h1>
-<p>The <code>hardwood</code> CLI inspects and converts Parquet files from the command line. Its commands run non-interactively, for use in scripts and by <a href="../../getting-started/#use-with-ai-coding-agents">AI coding agents</a>, and <a href="#interactive-exploration-dive"><code>hardwood dive</code></a> opens an interactive terminal UI for exploring a file by hand. It reads local files and S3 URIs. <a href="../../getting-started/#command-line-tool">Getting Started</a> covers installation.</p>
+<p>The <code>hardwood</code> CLI inspects and converts Parquet files from the command line. Its commands run non-interactively, for use in scripts and by <a href="../../getting-started/#use-with-ai-coding-agents">AI coding agents</a>, and <a href="#interactive-exploration-dive"><code>hardwood dive</code></a> opens an interactive terminal UI for exploring a file by hand. It reads local files, S3 URIs and HTTP(S) URLs. <a href="../../getting-started/#command-line-tool">Getting Started</a> covers installation.</p>
 <p>A command writes its result to standard output and any warning or error to standard error, so its output can be piped or redirected to a file as is.</p>
 <h2 id="available-commands">Available Commands<a class="headerlink" href="#available-commands" title="Permanent link">&para;</a></h2>
 <table>
@@ -3178,16 +3256,41 @@ filter applied but exits edit mode).</p>
 </tr>
 </tbody>
 </table>
+<h2 id="reading-files-over-https">Reading Files over HTTP(S)<a class="headerlink" href="#reading-files-over-https" title="Permanent link">&para;</a></h2>
+<p>All commands accept <code>http://</code> and <code>https://</code> URLs via the <code>-f</code> flag. The server must answer HTTP range requests; the <a href="../http/#requests">HTTP Reference</a> describes what is sent.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>hardwood<span class="w"> </span>info<span class="w"> </span>-f<span class="w"> </span>https://example.com/data/events.parquet
+</code></pre></div>
+<p>Redirects are followed when the file is opened. A presigned URL carries its credentials in the query string, which needs quoting in the shell:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>hardwood<span class="w"> </span>schema<span class="w"> </span>-f<span class="w"> </span><span class="s1">'https://my-bucket.s3.amazonaws.com/data.parquet?X-Amz-Signature=...'</span>
+</code></pre></div>
+<p>For a server that expects a bearer token, set this environment variable:</p>
+<table>
+<thead>
+<tr>
+<th>Environment Variable</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HARDWOOD_HTTP_BEARER_TOKEN</code></td>
+<td>Token sent as <code>Authorization: Bearer &lt;token&gt;</code> to the scheme, host and port of the <code>-f</code> URL, whichever they are, and not to another host a redirect leads to. A blank value counts as unset.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nv">HARDWOOD_HTTP_BEARER_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="nv">$TOKEN</span><span class="s2">"</span><span class="w"> </span>hardwood<span class="w"> </span>info<span class="w"> </span>-f<span class="w"> </span>https://example.com/private/events.parquet
+</code></pre></div>
+<p><code>hardwood dive</code> keeps the byte ranges it fetches in a temporary file, as it does for <code>s3://</code> URIs.</p>
 <h3 id="tls-certificates">TLS certificates<a class="headerlink" href="#tls-certificates" title="Permanent link">&para;</a></h3>
 <p>The native binary verifies HTTPS connections against the root certificates of the JDK it was built with. It does not read the operating system's certificate store. It rejects any certificate chain that contains a certificate listed in <a href="https://github.com/hardwood-hq/hardwood/blob/main/cli/src/main/trust/blocked.certs"><code>blocked.certs</code></a>, whichever trust store is in use.</p>
 <p>To verify against a different set of root certificates, for example one that contains a company CA, pass a trust store file and its password before the command name:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>hardwood<span class="w"> </span>-Djavax.net.ssl.trustStore<span class="o">=</span>/path/to/cacerts<span class="w"> </span>-Djavax.net.ssl.trustStorePassword<span class="o">=</span>changeit<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span>info<span class="w"> </span>-f<span class="w"> </span>s3://my-bucket/data.parquet
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>hardwood<span class="w"> </span>-Djavax.net.ssl.trustStore<span class="o">=</span>/path/to/cacerts<span class="w"> </span>-Djavax.net.ssl.trustStorePassword<span class="o">=</span>changeit<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span>info<span class="w"> </span>-f<span class="w"> </span>s3://my-bucket/data.parquet
 </code></pre></div>
 <p>The file replaces the built-in root certificates entirely; the certificates in <code>blocked.certs</code> stay rejected. It can be a PKCS12 or JKS keystore, such as a JDK's <code>lib/security/cacerts</code> or, on Fedora and RHEL, <code>/etc/pki/ca-trust/extracted/java/cacerts</code>. A path that does not exist makes every HTTPS connection fail with an error. With the <a href="../../getting-started/#docker">Docker image</a>, mount the file into the container and pass its path inside the container.</p>
 <h2 id="log-file">Log file<a class="headerlink" href="#log-file" title="Permanent link">&para;</a></h2>
-<p>Every command that reads a file accepts <code>--log-file &lt;path&gt;</code>, which writes the command's log records to <code>&lt;path&gt;</code>, replacing the file's contents: Hardwood's from <code>FINE</code>, including one line per byte range fetched from S3, and other libraries' warnings, each with a timestamp and the name of its logger. Warnings still go to standard error as they do without the option, and the extra records go to the file only. The command exits with an error when it cannot create the file.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>hardwood<span class="w"> </span>info<span class="w"> </span>-f<span class="w"> </span>s3://my-bucket/data.parquet<span class="w"> </span>--log-file<span class="w"> </span>hardwood.log
+<p>Every command that reads a file accepts <code>--log-file &lt;path&gt;</code>, which writes the command's log records to <code>&lt;path&gt;</code>, replacing the file's contents: Hardwood's from <code>FINE</code>, including one line per byte range fetched from S3 or over HTTP(S), and other libraries' warnings, each with a timestamp and the name of its logger. Warnings still go to standard error as they do without the option, and the extra records go to the file only. The command exits with an error when it cannot create the file.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>hardwood<span class="w"> </span>info<span class="w"> </span>-f<span class="w"> </span>s3://my-bucket/data.parquet<span class="w"> </span>--log-file<span class="w"> </span>hardwood.log
 </code></pre></div>
 <h2 id="compression-libraries">Compression libraries<a class="headerlink" href="#compression-libraries" title="Permanent link">&para;</a></h2>
 <p>The native binary contains the native libraries for the Snappy, ZSTD, LZ4 and Brotli codecs. On startup it writes them to the first usable one of these directories and loads them from there:</p>
@@ -3261,8 +3364,8 @@ filter applied but exits edit mode).</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/db44d4fd0be1608f14b680cfb86392b3536d2513" target="_blank" rel="noopener">
-      db44d4fd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/36343b25facd1ac25a978336c4d401e8094fe0b5" target="_blank" rel="noopener">
+      36343b25
     </a>
   
 </div>

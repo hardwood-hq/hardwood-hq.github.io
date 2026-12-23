@@ -912,6 +912,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read over HTTP(S)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/compat/" class="md-nav__link">
         
   
@@ -1737,6 +1765,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../parquet-java-compat/" class="md-nav__link">
         
   
@@ -2224,7 +2280,7 @@
 <tbody>
 <tr>
 <td><code>IOException</code></td>
-<td>The bytes did not arrive: a local-disk read error, an S3 transport failure or an <code>S3CredentialsProvider</code> that threw (after retry exhaustion; see <a href="../s3/#s3source-builder-options"><code>maxRetries</code></a>), a file that cannot be opened. Checked, and declared by every method that reaches the file</td>
+<td>The bytes did not arrive: a local-disk read error, an S3 or HTTP transport failure, an <code>S3CredentialsProvider</code> that threw (after retry exhaustion; see <a href="../s3/#s3source-builder-options"><code>maxRetries</code></a>), a file that cannot be opened. Checked, and declared by every method that reaches the file</td>
 </tr>
 <tr>
 <td><code>StaleMetadataException</code></td>
@@ -2232,7 +2288,7 @@
 </tr>
 <tr>
 <td><code>ParquetReadException</code></td>
-<td>They arrived and are not valid Parquet: part of the file is corrupt or breaks the format, such as a footer that does not parse, a page that fails its checksum, or a value outside what its type allows. Raised when the read reaches the invalid part (on open, when building a reader, or when reading the value), so what the read returned before that point was read normally. An S3 object replaced since the file was opened fails the same way (see <a href="../s3/#footer-pre-fetch">Footer pre-fetch</a>; opening the file again reads the new version). When the context's <code>MetadataSource</code> supplied the file's footer, the file may have been rewritten since that footer was read, in a way the checks behind <code>StaleMetadataException</code> do not detect; the message then says so, and evicting that footer and opening a new reader reads the file afresh. A read that would need more memory than the maximum heap usually fails the same way before allocating it, and can run out of memory instead; the message names the bytes needed and the limit. Unchecked</td>
+<td>They arrived and are not valid Parquet: part of the file is corrupt or breaks the format, such as a footer that does not parse, a page that fails its checksum, or a value outside what its type allows. Raised when the read reaches the invalid part (on open, when building a reader, or when reading the value), so what the read returned before that point was read normally. An S3 object, or a file read over HTTP with a strong <code>ETag</code>, replaced since the file was opened fails the same way (see <a href="../s3/#footer-pre-fetch">Footer pre-fetch</a>; opening the file again reads the new version). When the context's <code>MetadataSource</code> supplied the file's footer, the file may have been rewritten since that footer was read, in a way the checks behind <code>StaleMetadataException</code> do not detect; the message then says so, and evicting that footer and opening a new reader reads the file afresh. A read that would need more memory than the maximum heap usually fails the same way before allocating it, and can run out of memory instead; the message names the bytes needed and the limit. Unchecked</td>
 </tr>
 <tr>
 <td><code>SchemaIncompatibleException</code></td>
@@ -2356,8 +2412,8 @@ the schema path of the offending group or column, not the file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/db44d4fd0be1608f14b680cfb86392b3536d2513" target="_blank" rel="noopener">
-      db44d4fd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/36343b25facd1ac25a978336c4d401e8094fe0b5" target="_blank" rel="noopener">
+      36343b25
     </a>
   
 </div>
