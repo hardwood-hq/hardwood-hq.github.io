@@ -368,6 +368,10 @@ first <a href="#nextBatch()"><code>nextBatch()</code></a> — useful for sizing 
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LayerKind.html" title="enum class in dev.hardwood.reader">LayerKind</a></span>&nbsp;<span class="element-name">getLayerKind</span><wbr><span class="parameters">(int&nbsp;layer)</span></div>
 <div class="block">Layer kind at <code>layer</code>. Stable for the lifetime of this reader and
 safe to call before the first <a href="#nextBatch()"><code>nextBatch()</code></a>.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link">IndexOutOfBoundsException</a></code> - if <code>layer</code> is outside <code>[0, getLayerCount())</code></dd>
+</dl>
 </div>
 </section>
 </li>
@@ -379,6 +383,11 @@ safe to call before the first <a href="#nextBatch()"><code>nextBatch()</code></a
 <div class="block">Validity at <code>layer</code>. Returns <a href="../Validity.html#NO_NULLS"><code>Validity.NO_NULLS</code></a> when no item at
 that layer is null in the current batch (the sparse fast path);
 otherwise returns a wrapper over the per-item null bitmap.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link">IndexOutOfBoundsException</a></code> - if <code>layer</code> is outside <code>[0, getLayerCount())</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if no batch is available</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -392,8 +401,9 @@ equal to count(layer + 1) (or to <a href="#getValueCount()"><code>getValueCount(
 <code>offsets[i+1] - offsets[i] == 0</code> denotes an empty list/map.</div>
 <dl class="notes">
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if <code>layer</code> is outside <code>[0, getLayerCount())</code>
-or if the layer is not <a href="LayerKind.html#REPEATED"><code>LayerKind.REPEATED</code></a></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link">IndexOutOfBoundsException</a></code> - if <code>layer</code> is outside <code>[0, getLayerCount())</code></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if no batch is available, or the layer is not
+<a href="LayerKind.html#REPEATED"><code>LayerKind.REPEATED</code></a></dd>
 </dl>
 </div>
 </section>
