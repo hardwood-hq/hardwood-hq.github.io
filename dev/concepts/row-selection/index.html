@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1850,6 +1878,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/s3/" class="md-nav__link">
         
   
@@ -2324,8 +2380,6 @@ the result set, not over the file.</strong></p>
 <li><strong>Where data lives in the file: the physical layout.</strong> <code>RowGroupPredicate.byteRange(...)</code>,
   at row-group granularity. This is the lever for splitting a file across parallel readers.</li>
 </ul>
-<p>Keeping these apart is what makes the controls predictable: physical positioning is <code>byteRange</code>'s
-job, and nothing else's.</p>
 <h2 id="the-result-set">The result set<a class="headerlink" href="#the-result-set" title="Permanent link">&para;</a></h2>
 <p>The <code>FilterPredicate</code> defines a <strong>result set</strong>: the rows that match, in file order. The
 positional controls count over that result set, exactly like SQL clauses count over the rows that
@@ -2370,17 +2424,17 @@ the <em>count</em> of rows that match, so the reader cannot know how many matche
 looking. <code>head</code> and <code>skip</code> then stream over the matched rows, decoding earlier groups to count
 them, though groups whose statistics prove no row can match are skipped wholesale.</p>
 <h2 id="physical-splitting-is-separate">Physical splitting is separate<a class="headerlink" href="#physical-splitting-is-separate" title="Permanent link">&para;</a></h2>
-<p><code>byteRange(start, end)</code> assigns each row group to exactly one of a set of disjoint byte ranges
-(see <a href="../../how-to/query-controls/#split-aware-reading">Split-Aware Reading</a>). It composes with the
-logical controls by intersection: under <code>byteRange(...).filter(p).skip(n).head(k)</code>, the result
-set is the matching rows <em>within this reader's row groups</em>, and <code>skip</code>/<code>head</code> count over that.</p>
+<p><code>byteRange(start, end)</code> assigns each row group to exactly one of a set of disjoint byte ranges, so
+that parallel readers divide a file between them. It composes with the logical controls by
+intersection: under <code>byteRange(...).filter(p).skip(n).head(k)</code>, the result set is the matching rows
+<em>within this reader's row groups</em>, and <code>skip</code>/<code>head</code> count over that.</p>
 <h2 id="supported-combinations">Supported combinations<a class="headerlink" href="#supported-combinations" title="Permanent link">&para;</a></h2>
-<p><code>head</code>, <code>skip</code>, and <code>byteRange</code> each compose with a <code>FilterPredicate</code>. <code>tail</code> + filter is rejected
-at <code>build()</code>: the <em>last</em> <code>n</code> matching rows have no row-group-statistics shortcut, so it would
-require a reverse scan over the whole file.</p>
+<p><code>head</code>, <code>skip</code>, and <code>byteRange</code> each compose with a <code>FilterPredicate</code>. <code>tail</code> does not: statistics
+do not say how many rows match, so finding the <em>last</em> <code>n</code> matching rows would take a reverse scan over the
+whole file. <a href="../../reference/query-controls/#row-selection">Row selection</a> lists every combination.</p>
 <h2 id="further-reading">Further reading<a class="headerlink" href="#further-reading" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../how-to/query-controls/">Predicate Pushdown, Projection, Limits, and Splits</a> — the
+<li><a href="../../how-to/query-controls/">Filter, Project, Limit, and Split</a> — the
   step-by-step guide for each control.</li>
 <li><a href="../parquet-layout/">How a Parquet File Is Laid Out</a> — row groups, pages, and why statistics
   let whole groups be skipped.</li>
@@ -2434,8 +2488,8 @@ require a reverse scan over the whole file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

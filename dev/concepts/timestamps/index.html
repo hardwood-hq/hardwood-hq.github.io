@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1828,6 +1856,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/s3/" class="md-nav__link">
         
   
@@ -2297,14 +2353,10 @@ the other accessor throws (see <a href="../../reference/query-controls/#predicat
 <p>The TIME logical type carries the same flag, but <code>LocalTime</code> has no zone of its own, so there is no
 second Java type to split toward (see <a href="../../reference/accessors/#type-mismatches">Type mismatches</a>).</p>
 <h2 id="two-physical-carriers">Two physical carriers<a class="headerlink" href="#two-physical-carriers" title="Permanent link">&para;</a></h2>
-<p>The TIMESTAMP annotation is stored in two physical types, which differ in the range they span.
-Both count the same three units, milliseconds, microseconds and nanoseconds,
-since the epoch. An <code>INT64</code> spans about 292 million years either side of 1970 in milliseconds and
-292,000 years in microseconds, but only about 585 years in nanoseconds, from 1677 to 2262. A
-<code>FIXED_LEN_BYTE_ARRAY(12)</code> holds the count in 96 bits, which spans every <code>Instant</code> in any unit.</p>
-<p>So the 12-byte carrier matters for a column that needs nanosecond precision beyond 1677 to 2262,
-such as a SQL <code>TIMESTAMP(9)</code> covering the years 0001 to 9999. A millisecond or microsecond column
-reaches those years on an <code>INT64</code> already.</p>
+<p>A TIMESTAMP is stored in an <code>INT64</code> or in a <code>FIXED_LEN_BYTE_ARRAY(12)</code>, which differ in the range they
+span. An <code>INT64</code> of nanoseconds reaches only from 1677 to 2262, so the 12-byte carrier matters for a column
+that needs nanosecond precision beyond those years, such as a SQL <code>TIMESTAMP(9)</code> covering the years 0001
+to 9999. Milliseconds and microseconds reach them on an <code>INT64</code> already.</p>
 <p>The annotation means the same on both, so an application reads and writes either carrier alike
 (see <a href="../../reference/accessors/#timestamps-over-fixed_len_byte_array12">Timestamps over FIXED_LEN_BYTE_ARRAY(12)</a>).</p>
 <h2 id="legacy-int96">Legacy INT96<a class="headerlink" href="#legacy-int96" title="Permanent link">&para;</a></h2>
@@ -2360,8 +2412,8 @@ reads them as <code>Instant</code> (see <a href="../../reference/accessors/#lega
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

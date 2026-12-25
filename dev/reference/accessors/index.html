@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1870,6 +1898,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Type mismatches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#annotations-a-column-cannot-carry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annotations a column cannot carry
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1951,6 +1996,34 @@
     
   
     Query Controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
   
 
     
@@ -2460,6 +2533,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Type mismatches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#annotations-a-column-cannot-carry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annotations a column cannot carry
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2559,7 +2649,7 @@ logical-type Java representation through typed accessor methods. For the task-or
 <a href="../../how-to/row-reader/">Read Row by Row</a>.</p>
 <div class="admonition example">
 <p class="admonition-title">Try it yourself</p>
-<p>Want to run it or explore the capabilities yourself? The <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/typed-accessors"><strong>Typed Accessors</strong></a> example decodes dates, times, UTC and local timestamps, decimals, UUIDs, intervals, FLOAT16, and JSON/BSON to their natural Java types.</p>
+<p>The <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/typed-accessors"><strong>Typed Accessors</strong></a> example decodes dates, times, UTC and local timestamps, decimals, UUIDs, intervals, FLOAT16, and JSON/BSON to their natural Java types.</p>
 </div>
 <h2 id="accessor-type-mapping">Accessor type mapping<a class="headerlink" href="#accessor-type-mapping" title="Permanent link">&para;</a></h2>
 <p>All accessors are available in two forms — name-based (<code>getInt("column_name")</code>) and index-based
@@ -2700,42 +2790,28 @@ logical-type Java representation through typed accessor methods. For the task-or
 each an unsigned 32-bit value in the range <code>[0, 4_294_967_295]</code>. The components are independent and
 not normalized.</p>
 <h2 id="physical-accessors">Physical accessors<a class="headerlink" href="#physical-accessors" title="Permanent link">&para;</a></h2>
-<p><code>getInt</code>, <code>getLong</code> and <code>getBinary</code> read the stored value of any column their physical type
-holds, whatever it is annotated with. <code>getInt</code> reads a <code>DATE</code>, a <code>TIME(MILLIS)</code> and an <code>INT32</code>
-<code>DECIMAL</code> as well as a bare <code>INT32</code>; <code>getLong</code> reads an <code>INT64</code> <code>TIMESTAMP</code>, a <code>TIME(MICROS)</code> or
-<code>TIME(NANOS)</code> and an <code>INT64</code> <code>DECIMAL</code>; <code>getBinary</code> reads every <code>BYTE_ARRAY</code>,
-<code>FIXED_LEN_BYTE_ARRAY</code> and <code>INT96</code> column, including a <code>DECIMAL</code>, a <code>UUID</code>, an <code>INTERVAL</code>, a
-<code>FLOAT16</code>, a <code>TIMESTAMP</code> over <code>FIXED_LEN_BYTE_ARRAY(12)</code>, a <code>BSON</code> and a <code>GEOMETRY</code> or <code>GEOGRAPHY</code>
-payload. Use them to skip the logical-type
-decode — see <a href="../../how-to/row-reader/#reading-the-physical-value">Reading the physical value</a>.</p>
+<p><code>getInt</code>, <code>getLong</code> and <code>getBinary</code> read the stored value of any column of their physical type,
+whatever its annotation: <code>getInt</code> returns the epoch day of a <code>DATE</code>, <code>getLong</code> the unscaled value of an <code>INT64</code>
+<code>DECIMAL</code>, and <code>getBinary</code> the 16 bytes of a <code>UUID</code>. See
+<a href="../../how-to/row-reader/#reading-the-physical-value">Reading the physical value</a>.</p>
 <p><code>getValue</code> on a signed <code>INT(8)</code> or <code>INT(16)</code> column returns a <code>Byte</code> or a <code>Short</code>, and on an
 unsigned one the stored <code>Integer</code>. A file can store a value outside the range its annotation
 states (a stored <code>1000</code> on an <code>INT(8)</code> column): <code>getValue</code> fails on such a value
 with a <code>ParquetReadException</code>, while <code>getInt</code> returns it as stored. Filter predicates compare the value <code>getInt</code> returns.</p>
 <h2 id="generic-accessors">Generic accessors<a class="headerlink" href="#generic-accessors" title="Permanent link">&para;</a></h2>
-<p>When the column type is not known ahead of time, the generic accessors return values decoded to
-their logical-type representation:</p>
+<p>When the column type is not known ahead of time, the generic accessors return a value as the Java type in
+the <a href="#accessor-type-mapping">mapping above</a>:</p>
 <ul>
-<li><code>RowReader.getValue(name)</code> / <code>getValue(index)</code>: <code>Integer</code> / <code>Long</code> / <code>String</code> / <code>LocalDate</code> /
-  <code>LocalTime</code> / <code>Instant</code> / <code>BigDecimal</code> / <code>UUID</code> / <code>PqInterval</code> / <code>PqVariant</code> / <code>PqFile</code> / nested
-  <code>PqStruct</code> / <code>PqList</code> / <code>PqMap</code>, with <code>byte[]</code> for un-annotated <code>BYTE_ARRAY</code> /
-  <code>FIXED_LEN_BYTE_ARRAY</code> columns.</li>
-<li><code>PqStruct.getValue(name)</code>: same decoded mapping for nested struct fields.</li>
-<li><code>PqMap.Entry.getKey()</code> / <code>getValue()</code>: same decoded mapping for map keys and values. A key that
-  is a group (a struct, a <code>LIST</code> or a <code>MAP</code>) is returned as its <code>PqStruct</code> /
-  <code>PqList</code> / <code>PqMap</code>, as a value is.</li>
-<li><code>PqList.get(index)</code> / <code>PqList.values()</code>: same decoded mapping for list elements.</li>
+<li><code>RowReader.getValue(name)</code> / <code>getValue(index)</code>, and the same on <code>PqStruct</code></li>
+<li><code>PqMap.Entry.getKey()</code> / <code>getValue()</code></li>
+<li><code>PqList.get(index)</code> / <code>PqList.values()</code></li>
 </ul>
-<p>The generic accessors, <code>PqList.get</code> and <code>PqList.values()</code> included, return an un-annotated <code>BYTE_ARRAY</code> as
-<code>byte[]</code>, since it may hold arbitrary binary payloads (Protobuf, WKB, custom encodings); call
-<code>getString</code> when the column is known to hold UTF-8 text from an older writer that omitted the
-<code>STRING</code> annotation.</p>
+<p>They return an un-annotated <code>BYTE_ARRAY</code> as <code>byte[]</code>, since it may hold arbitrary bytes. Call <code>getString</code>
+when the column is known to hold UTF-8 text from an older writer that omitted the <code>STRING</code> annotation.</p>
 <p>A parallel <code>getRawValue</code> family (<code>RowReader.getRawValue</code>, <code>PqStruct.getRawValue</code>,
 <code>PqMap.Entry.getRawKey</code> / <code>getRawValue</code>, <code>PqList.getRaw</code> / <code>rawValues</code>) returns the boxed physical
-value. Nested groups (struct / list / map / variant) have no distinct raw form and are returned
-through their typed flyweight (<code>PqStruct</code> / <code>PqList</code> / <code>PqMap</code> / <code>PqVariant</code>) in both modes. The
-raw form of a <code>FILE</code> group is the <code>PqStruct</code> of its children, which <code>getStruct</code> also returns and
-which reads whatever values they hold.</p>
+value. A nested group has no raw form of its own and is returned as by <code>getValue</code>, except a <code>FILE</code> group,
+whose raw form is the <code>PqStruct</code> of its children, whatever values they hold.</p>
 <h2 id="typed-accessors-on-pqlist-and-pqmapentry">Typed accessors on PqList and PqMap.Entry<a class="headerlink" href="#typed-accessors-on-pqlist-and-pqmapentry" title="Permanent link">&para;</a></h2>
 <p><code>PqList</code> has <code>strings()</code> / <code>dates()</code> / <code>times()</code> / <code>timestamps()</code> / <code>decimals()</code> / <code>uuids()</code> /
 <code>intervals()</code> / <code>files()</code>, each returning <code>List&lt;T&gt;</code>, and <code>PqMap.Entry</code>
@@ -2986,12 +3062,9 @@ in memory is listed under <a href="#value-lifetime">Value lifetime</a>.</p>
 </tr>
 </tbody>
 </table>
-<p>Every value of a group with no children is invalid. <code>getFile</code>, <code>files()</code>, <code>getFileValue()</code> and the
-generic accessors throw <code>ParquetReadException</code> for an invalid value. Hardwood drops the <code>FILE</code>
-annotation from a group with a child the table does not list, a child listed twice, or a child of
-another type or repetition, as it drops other annotations a field cannot carry (see
-<a href="#type-mismatches">Type mismatches</a>). The group then reads as a plain group, and the file's other
-columns read as declared.</p>
+<p><code>getFile</code>, <code>files()</code>, <code>getFileValue()</code> and the generic accessors throw <code>ParquetReadException</code> for an
+invalid value. A group whose children do not match the first table reads as a plain group (see
+<a href="#annotations-a-column-cannot-carry">Annotations a column cannot carry</a>).</p>
 <p><code>checksum</code> holds a token <code>&lt;algorithm&gt;:&lt;digest&gt;</code>. For <code>MD5</code>, <code>CRC32</code>, <code>CRC32C</code> and <code>SHA-256</code> the
 digest is lowercase hex of 32, 8, 8 and 64 characters; an <code>ETAG</code> digest, and the digest of any other
 algorithm, is taken as given. The reader returns the stored token whatever it holds; the writer
@@ -3024,96 +3097,78 @@ is <code>n</code>.</p>
 </tr>
 </tbody>
 </table>
-<p>Hardwood drops a <code>FINITE_VECTOR</code> annotation from a group of another structure or element type, as
-it drops other annotations a field cannot carry (see <a href="#type-mismatches">Type mismatches</a>). The
-group then reads as a plain list with no declared length where its only child is repeated, and
-<code>getFileSchema()</code> reports it with the <code>LIST</code> converted type alone; any other group reads as a plain
-group. The file's other columns read as declared. A non-null vector of
+<p>A group of another structure or element type reads as a plain list or group (see
+<a href="#annotations-a-column-cannot-carry">Annotations a column cannot carry</a>). A non-null vector of
 another number of elements, an empty one included, fails the read with a <code>ParquetReadException</code>.
 The format also requires every element to be finite; the reader does not check this, and returns a
 NaN or infinite element as stored.</p>
 <h2 id="text-columns">Text columns<a class="headerlink" href="#text-columns" title="Permanent link">&para;</a></h2>
-<p><code>getString</code> reads a column whose stored bytes are the UTF-8 encoding of a string: a
-<code>BYTE_ARRAY</code> annotated <code>STRING</code>, <code>ENUM</code> or <code>JSON</code>, or one carrying no annotation, which older
-writers used for text before the annotation existed. On any other column — a <code>DECIMAL</code>, a
-<code>UUID</code>, an <code>INTERVAL</code>, a <code>FLOAT16</code>, a <code>BSON</code>, a <code>GEOMETRY</code> or <code>GEOGRAPHY</code>, an <code>INT96</code>, a
-fixed-width <code>FIXED_LEN_BYTE_ARRAY</code>, or a column not held as bytes at all — it fails with a
-message naming the column, its type and the accessor of the same kind that reads it, such as
-<code>getUuid</code>, <code>getUuidValue</code> or <code>uuids()</code> for a <code>UUID</code> (<a href="#type-mismatches">Type mismatches</a>).</p>
-<p>The same columns are the ones a <code>String</code> filter literal applies to; see
-<a href="../query-controls/#binary-columns">Query Controls</a>. The rule holds for every string accessor:
-<code>getString</code> on <code>RowReader</code> and <code>PqStruct</code>, <code>strings()</code> on <code>PqList</code>, <code>getStringKey</code> /
-<code>getStringValue</code> on <code>PqMap.Entry</code>, and <code>ColumnReader.getStrings</code>.</p>
-<p>The refusal does not depend on the values: <code>getString</code>, <code>getStringKey</code> and <code>getStringValue</code>
-refuse such a column on a null value too, and <code>PqList.strings()</code> and <code>ColumnReader.getStrings()</code>
-refuse it once for a whole run of values.</p>
+<p><code>getString</code> reads a <code>BYTE_ARRAY</code> annotated <code>STRING</code>, <code>ENUM</code> or <code>JSON</code>, or one carrying no annotation, which
+older writers used for text. On any other column it fails, on a null value too; on a binary column, <code>getBinary</code> returns
+the bytes. The same holds for <code>PqList.strings()</code>, <code>getStringKey</code> / <code>getStringValue</code> on <code>PqMap.Entry</code> and
+<code>ColumnReader.getStrings</code>, and the same columns take a <code>String</code> filter literal (see
+<a href="../query-controls/#binary-columns">Query Controls</a>).</p>
 <h2 id="fields-that-share-a-name">Fields that share a name<a class="headerlink" href="#fields-that-share-a-name" title="Permanent link">&para;</a></h2>
-<p>Parquet allows sibling fields to share a name. Such a name is ambiguous, and every lookup by it
-fails:</p>
-<ul>
-<li>the by-name accessors of <code>RowReader</code> and <code>PqStruct</code>, for a name that more than one of the row's or
-  the struct's fields has;</li>
-<li><code>FileSchema.getField(name)</code>, for a name that more than one top-level field has;</li>
-<li><code>FileSchema.getColumn(FieldPath)</code> and <code>FileSchema.getColumn(String)</code>, for a path that more than
-  one column has.</li>
-</ul>
-<p>The by-index accessors and <code>FileSchema.getColumn(int)</code> reach each of the fields. A projection by
-such a name selects all of them (<a href="../query-controls/#column-projection-forms">Column projection forms</a>).</p>
+<p>Parquet allows sibling fields to share a name. Every lookup by such a name fails, through the by-name
+accessors as well as <code>FileSchema.getField(name)</code> and <code>FileSchema.getColumn(...)</code>. The by-index accessors
+and <code>FileSchema.getColumn(int)</code> reach each of the fields. A projection by such a name selects all of
+them (<a href="../query-controls/#column-projection-forms">Column projection forms</a>).</p>
 <h2 id="null-handling">Null handling<a class="headerlink" href="#null-handling" title="Permanent link">&para;</a></h2>
 <p>Primitive accessors (<code>getInt</code>, <code>getLong</code>, <code>getFloat</code>, <code>getDouble</code>, <code>getBoolean</code>) throw
-<code>NullPointerException</code> if the field is null — always check <code>isNull()</code> first. Object accessors
-(<code>getString</code>, <code>getBinary</code>, <code>getDate</code>, <code>getTime</code>, <code>getTimestamp</code>, <code>getLocalTimestamp</code>, <code>getDecimal</code>,
-<code>getUuid</code>, <code>getInterval</code>, <code>getVariant</code>, <code>getStruct</code>, <code>getList</code>, <code>getMap</code>, <code>getFile</code>, <code>getValue</code>,
-<code>getRawValue</code>) return <code>null</code> for null fields.</p>
+<code>NullPointerException</code> if the field is null, so check <code>isNull()</code> first. Every other accessor returns
+<code>null</code> for a null field.</p>
 <p>A column annotated with the <code>UNKNOWN</code> logical type (e.g. PyArrow's <code>pa.null()</code>) holds a null value at
 every row: <code>column.logicalType()</code> returns <code>LogicalType.NullType</code>, <code>isNull(name)</code> is always <code>true</code>,
 and the object accessors return <code>null</code>.</p>
 <h2 id="type-mismatches">Type mismatches<a class="headerlink" href="#type-mismatches" title="Permanent link">&para;</a></h2>
-<p>Requesting the wrong type for a column (e.g. <code>getInt</code> on a <code>LONG</code> column, <code>getDate</code> on a <code>STRING</code>
-column) is a programming error, and the call fails with a runtime exception, typically
-<code>IllegalArgumentException</code>, whether or not the value is null. Its message usually names the column,
-what it holds and the accessor that reads it. The exception type and message may change between releases
-and should not be relied upon. A <code>PqVariantObject</code> getter on a Variant value of another type
-throws <code>VariantTypeException</code>.</p>
-<p>If the column type isn't known statically, check it up front via
-<code>reader.getFileSchema().getColumn(name)</code> and inspect the returned <code>ColumnSchema</code>'s <code>type()</code> /
-<code>logicalType()</code> — see <a href="../../how-to/metadata/">Inspect File Metadata</a>.</p>
-<p>A column whose annotation its physical type cannot carry is not an error. <code>FLOAT16</code> is defined as
-a two-byte payload, so a <code>FLOAT16</code> column that declares three bytes is invalid. So are a
-<code>TIME(MILLIS)</code> or an <code>INT(8)</code> on an <code>INT64</code>, and a <code>DECIMAL(12, 2)</code> on an <code>INT32</code>, which holds at
-most nine digits. The format tells readers to ignore such an annotation rather than reject the
-file, so Hardwood drops it, and drops one it does not recognize at all. The column is then
-reported and read as its physical type.</p>
-<p><code>getFileSchema()</code> reports no logical type for it, <code>getValue</code> returns the physical value, and the
-physical accessors work. A logical accessor fails as it would on any unannotated column of that
-type. Its <code>min</code> / <code>max</code> statistics prune nothing (see
-<a href="../query-controls/#when-statistics-are-ignored">When statistics are ignored</a>), and a logical-type
-predicate on the column is rejected at reader creation.</p>
-<p>The <code>getTimestamp</code> / <code>getLocalTimestamp</code> pair is split along the column's <code>isAdjustedToUTC</code> flag:
-<code>getTimestamp</code> requires <code>isAdjustedToUTC = true</code> and returns <code>Instant</code>; <code>getLocalTimestamp</code>
-requires <code>isAdjustedToUTC = false</code> and returns <code>LocalDateTime</code>. Calling the wrong one for a column
-fails with a message naming the column, its annotation and the accessor that reads it. If the kind isn't known
-statically, branch on <code>((LogicalType.TimestampType) column.logicalType()).isAdjustedToUTC()</code> before
-the accessor call, or use the generic <code>getValue</code> accessor, which returns <code>Instant</code> or
-<code>LocalDateTime</code> per the column's flag. For why the pair is split, see
-<a href="../../concepts/timestamps/">Timestamp Semantics</a>.</p>
-<p>The TIME logical type also carries an <code>isAdjustedToUTC</code> flag, but <code>LocalTime</code> has no zone of its
-own, so <code>getTime</code> returns <code>LocalTime</code> either way and the flag is informational — inspect
-<code>((LogicalType.TimeType) column.logicalType()).isAdjustedToUTC()</code> if the distinction matters to
-your application.</p>
+<p>Requesting the wrong type for a column, such as <code>getInt</code> on an <code>INT64</code> column, fails with a runtime
+exception, whether or not the value is null. The exception type and message may change between releases.
+A <code>PqVariantObject</code> getter on a Variant value of another type throws <code>VariantTypeException</code>.</p>
+<p>If the column type isn't known statically, inspect <code>type()</code> and <code>logicalType()</code> of
+<code>reader.getFileSchema().getColumn(name)</code>; see <a href="../../how-to/metadata/">Inspect File Metadata</a>.</p>
+<p><code>getTimestamp</code> requires <code>isAdjustedToUTC = true</code> and returns <code>Instant</code>; <code>getLocalTimestamp</code> requires
+<code>isAdjustedToUTC = false</code> and returns <code>LocalDateTime</code>. <code>getValue</code> returns the one the column's flag calls for.
+<a href="../../concepts/timestamps/">Timestamp Semantics</a> explains the split. <code>getTime</code> returns <code>LocalTime</code>
+whatever the flag of the <code>TIME</code> annotation.</p>
+<h3 id="annotations-a-column-cannot-carry">Annotations a column cannot carry<a class="headerlink" href="#annotations-a-column-cannot-carry" title="Permanent link">&para;</a></h3>
+<p>Hardwood drops an annotation that its column cannot carry, such as a <code>DECIMAL(12, 2)</code> on an <code>INT32</code>, and
+one it does not recognize, as the format asks of readers. The column is then reported and read as its
+physical type: <code>getFileSchema()</code> reports no logical type for it, and accessors and predicates behave as on
+an unannotated column of that type. Its <code>min</code> / <code>max</code> statistics prune nothing (see
+<a href="../query-controls/#when-statistics-are-ignored">When statistics are ignored</a>).</p>
 <h2 id="float16-columns">FLOAT16 columns<a class="headerlink" href="#float16-columns" title="Permanent link">&para;</a></h2>
-<p><code>getFloat</code> accepts FLOAT16 columns (<code>FIXED_LEN_BYTE_ARRAY(2)</code> annotated with the <code>FLOAT16</code> logical
-type) and decodes the 2-byte IEEE 754 half-precision payload to a single-precision <code>float</code>. The
-widening is lossless — half-precision NaN, ±Infinity, and signed zero round-trip cleanly, and the
-original NaN bit pattern is preserved (the Parquet spec does not canonicalize NaNs on write). Use
-<code>Float.isNaN(value)</code> for NaN checks rather than equality. <code>PqList.floats()</code> and
-<code>ColumnReader.getFloats()</code> widen a <code>FLOAT16</code> the same way, while <code>getBinary</code>,
-<code>ColumnReader.getBinaryValues()</code> and <code>ColumnReader.getBinaries()</code> return its two stored bytes.
-<code>ColumnReader.getDictionaryIds()</code> and <code>getBinaryDictionary()</code> return <code>null</code> for a <code>FLOAT16</code> column.</p>
+<p><code>getFloat</code> widens a <code>FLOAT16</code> value to <code>float</code> without loss, NaN bit patterns included. <code>PqList.floats()</code> and
+<code>ColumnReader.getFloats()</code> do the same, while <code>getBinary</code>, <code>ColumnReader.getBinaryValues()</code> and
+<code>ColumnReader.getBinaries()</code> return the two stored bytes.</p>
 <h2 id="timestamps-over-fixed_len_byte_array12">Timestamps over FIXED_LEN_BYTE_ARRAY(12)<a class="headerlink" href="#timestamps-over-fixed_len_byte_array12" title="Permanent link">&para;</a></h2>
-<p>A <code>TIMESTAMP</code> column is stored in an <code>INT64</code> or in a <code>FIXED_LEN_BYTE_ARRAY(12)</code>. The 12 bytes hold a
-signed two's complement little-endian 96-bit count of the annotation's time unit since the Unix
-epoch, which spans the years 0001 to 9999 at every unit, nanoseconds included.</p>
+<p>A <code>TIMESTAMP</code> column counts its unit since the Unix epoch, in an <code>INT64</code> or in a
+<code>FIXED_LEN_BYTE_ARRAY(12)</code> holding a signed little-endian 96-bit integer:</p>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th><code>INT64</code> holds</th>
+<th><code>FIXED_LEN_BYTE_ARRAY(12)</code> holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MILLIS</code></td>
+<td>about 292 million years either side of 1970</td>
+<td>the whole range of <code>Instant</code> and <code>LocalDateTime</code></td>
+</tr>
+<tr>
+<td><code>MICROS</code></td>
+<td>about 292,000 years either side of 1970</td>
+<td>the whole range of <code>Instant</code> and <code>LocalDateTime</code></td>
+</tr>
+<tr>
+<td><code>NANOS</code></td>
+<td>1677-09-21T00:12:43.145224192 to 2262-04-11T23:47:16.854775807</td>
+<td>the whole range of <code>Instant</code> and <code>LocalDateTime</code></td>
+</tr>
+</tbody>
+</table>
 <p><code>getTimestamp</code>, <code>getLocalTimestamp</code>, <code>getValue</code> and the <code>PqList</code> / <code>PqStruct</code> / <code>PqMap</code> flyweights
 read both carriers alike and return the same <code>Instant</code> or <code>LocalDateTime</code>. <code>getBinary</code>,
 <code>getRawValue</code> and <code>ColumnReader</code> return the 12 stored bytes.</p>
@@ -3196,17 +3251,11 @@ caller-side opt-in:</p>
 </tr>
 </tbody>
 </table>
-<p><code>TIME_*</code> columns decode to a UTC-normalized <code>LocalTime</code> time-of-day and <code>TIMESTAMP_*</code> columns to a
-UTC-normalized <code>Instant</code>, matching the parquet-format backward-compatibility rule for these
-annotations. Unsigned columns preserve the stored bit pattern — reinterpret with
-<code>Integer.toUnsignedLong</code> / <code>Long.toUnsignedString</code> for the unsigned magnitude. When a file carries
-both a <code>converted_type</code> and a modern <code>logicalType</code>, the <code>logicalType</code> takes precedence, except where
-the <code>logicalType</code> is <code>UNKNOWN</code>: then the <code>converted_type</code> decides. parquet-java writes <code>INTERVAL</code>
-columns in that form, as <code>converted_type = INTERVAL</code> beside <code>logicalType = UNKNOWN</code>, and they read
-as <code>INTERVAL</code>.</p>
-<p>The legacy MAP encodings, with <code>MAP_KEY_VALUE</code> on the outer group or on the inner repeated group in
-place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> returns a <code>PqMap</code> and <code>GroupNode.isMap()</code> reports
-<code>true</code>, as for the modern annotation.</p>
+<p>Unsigned columns preserve the stored bit pattern; <code>Integer.toUnsignedLong</code> and <code>Long.toUnsignedString</code>
+give the unsigned magnitude. When a file carries both annotations, the <code>logicalType</code> takes precedence,
+except where it is <code>UNKNOWN</code>: then the <code>converted_type</code> decides, as for the <code>INTERVAL</code> columns parquet-java
+writes.</p>
+<p>The legacy <code>MAP_KEY_VALUE</code> annotation reads as <code>MAP</code>.</p>
 <h2 id="legacy-list-encodings">Legacy list encodings<a class="headerlink" href="#legacy-list-encodings" title="Permanent link">&para;</a></h2>
 <p>The legacy list encodings read as lists, so <code>getList</code> returns a <code>PqList</code>:</p>
 <ul>
@@ -3268,8 +3317,8 @@ place of a <code>MAP</code> annotation, read as maps: <code>getMap</code> return
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

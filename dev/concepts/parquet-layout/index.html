@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1878,6 +1906,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/s3/" class="md-nav__link">
         
   
@@ -2392,14 +2448,16 @@ out as bytes on disk, from the first byte to the last:</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>|   +====================================================+   |
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>|                                                            |
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>+------------------------------------------------------------+
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>|  FOOTER (Thrift)   schema | rg meta | stats | page index   |
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>|  PAGE INDEX (optional)   Column Indexes | Offset Indexes   |
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>+------------------------------------------------------------+
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>|  footer length (4B)  |  PAR1                               |
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>|  FOOTER (Thrift)         schema | rg metadata | stats      |
 <a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>+------------------------------------------------------------+
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>|  footer length (4B)  |  PAR1                               |
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>+------------------------------------------------------------+
 </code></pre></div>
 <p>The data comes first and the <strong>footer</strong> comes last: a Thrift metadata block describing every row
 group and column chunk (their byte offsets, sizes, compression codecs, and statistics, plus the
-schema and optional page index), followed by the footer length and a closing <code>PAR1</code>. A reader
+schema and the location of the optional page index), followed by the footer length and a closing <code>PAR1</code>. A reader
 starts at that trailing magic, steps back four bytes to read the footer length, then reads the
 footer to learn where every row group, column chunk, and page lives before touching any values.</p>
 <h3 id="row-group">Row group<a class="headerlink" href="#row-group" title="Permanent link">&para;</a></h3>
@@ -2413,7 +2471,7 @@ Hardwood reads a column chunk as a single in-memory region, which bounds its siz
 happen. Each page is compressed independently, so the page is the smallest unit Hardwood
 decompresses and decodes, and therefore the smallest unit it can decode in parallel or skip.</p>
 <p>A file may carry a <strong>Column Index</strong> and <strong>Offset Index</strong>: per-page min/max statistics and byte
-offsets, stored near the footer. On a remote backend like S3, a page these let Hardwood skip is
+offsets, stored just before the footer. On a remote backend like S3, a page these let Hardwood skip is
 never fetched.</p>
 <h2 id="why-the-layout-matters">Why the layout matters<a class="headerlink" href="#why-the-layout-matters" title="Permanent link">&para;</a></h2>
 <table>
@@ -2540,8 +2598,8 @@ How Hardwood surfaces that nesting differs between the two reader APIs; see
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

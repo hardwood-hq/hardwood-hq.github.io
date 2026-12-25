@@ -81,7 +81,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#variant-columns" class="md-skip">
+        <a href="#read-variant-columns" class="md-skip">
           Skip to content
         </a>
       
@@ -1253,6 +1253,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../verify-a-release/" class="md-nav__link">
         
   
@@ -1795,6 +1823,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/s3/" class="md-nav__link">
         
   
@@ -2201,12 +2257,11 @@
      You may obtain a copy of the License at https://creativecommons.org/licenses/by-sa/4.0/
 
 -->
-<h1 id="variant-columns">Variant Columns<a class="headerlink" href="#variant-columns" title="Permanent link">&para;</a></h1>
+<h1 id="read-variant-columns">Read Variant Columns<a class="headerlink" href="#read-variant-columns" title="Permanent link">&para;</a></h1>
 <p>A Parquet column annotated with the <a href="https://parquet.apache.org/docs/file-format/types/variantencoding/"><code>VARIANT</code></a> logical type carries semi-structured, JSON-like data in a self-describing binary encoding. Physically it is a group of two required <code>BYTE_ARRAY</code> children, <code>metadata</code> and <code>value</code>, whose bytes together define a Variant value with its own type tag (object, array, string, int, etc.). <code>getVariant</code> reads both children and surfaces them through the <code>PqVariant</code> API.</p>
-<p>A file whose Variant group holds other children than <code>metadata</code>, <code>value</code> and an optional <code>typed_value</code>, or names a specification version other than <code>1</code>, opens, and <code>getFileSchema()</code> reports the group as annotated. Building a reader whose projection or filter includes one of the group's columns fails with an error naming the group; reads of the file's other columns succeed.</p>
 <div class="admonition example">
 <p class="admonition-title">Try it yourself</p>
-<p>Want to run it or explore the capabilities yourself? The <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/variant-columns"><strong>Variant Columns</strong></a> example renders every Variant type through one recursive method, including nested objects and arrays.</p>
+<p>The <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/variant-columns"><strong>Variant Columns</strong></a> example renders every Variant type through one recursive method, including nested objects and arrays.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">RowReader</span><span class="w"> </span><span class="n">rowReader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fileReader</span><span class="p">.</span><span class="na">rowReader</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">rowReader</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
@@ -2235,16 +2290,15 @@
 <a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">}</span>
 </code></pre></div>
-<p>The <code>PqVariantObject</code> view exposes the same primitive getters as a Parquet struct (<code>getInt</code>, <code>getString</code>, <code>getTimestamp</code>, …), except <code>getInterval</code>, which is not supported since the Variant encoding has no <code>INTERVAL</code> type. Its complex navigation uses <code>getObject</code> and <code>getArray</code> (Variant-spec terminology) rather than <code>getStruct</code> / <code>getList</code> / <code>getMap</code>. A <code>PqVariantArray</code> is iterable and indexed; elements are heterogeneous <code>PqVariant</code>s, each with its own <code>type()</code>.</p>
-<p><strong>Variant <code>NULL</code>:</strong> a Variant <code>NULL</code> is a value, distinct from a null Variant column. <code>getVariant</code> and <code>getValue</code> on an object field, and <code>get</code> on an array, return it as a <code>PqVariant</code> whose <code>type()</code> is <code>NULL</code>, never as Java <code>null</code>; code walking a Variant switches on <code>type()</code>. The getters that convert a field to a Java type read a <code>NULL</code> field as null, as for a null struct field: <code>isNull</code> returns <code>true</code>, the primitive getters fail, and <code>getString</code>, <code>getObject</code>, <code>getArray</code> and the other object getters return <code>null</code>.</p>
+<p><code>PqVariantObject</code> has the getters of a Parquet struct (<code>getInt</code>, <code>getString</code>, <code>getTimestamp</code>, …), with <code>getObject</code> and <code>getArray</code> for nesting and without <code>getInterval</code>. A <code>PqVariantArray</code> is iterable and indexed; its elements are <code>PqVariant</code>s, each with its own <code>type()</code>.</p>
+<p><strong>Variant <code>NULL</code>:</strong> a Variant <code>NULL</code> is a value, distinct from a null Variant column. Where a <code>PqVariant</code> is returned, it is one whose <code>type()</code> is <code>NULL</code>, so code walking a Variant switches on <code>type()</code>. The typed getters treat it as a null field: <code>isNull</code> returns <code>true</code>, <code>getString</code> and the other object getters return <code>null</code>, and the primitive getters fail.</p>
 <p><strong>Primitive extraction on <code>PqVariant</code>:</strong> When you already hold a <code>PqVariant</code> (e.g. an array element) use the <code>as*()</code> methods — <code>asInt</code>, <code>asString</code>, <code>asTimestamp</code>, and so on. Each fails if the variant's type tag doesn't match.</p>
-<p><strong>Timestamp tags:</strong> The Variant binary format carries four timestamp tags, split along the same <code>isAdjustedToUTC</code> boundary as the Parquet TIMESTAMP logical type. <code>asTimestamp</code> returns <code>Instant</code> and accepts the UTC-adjusted tags <code>TIMESTAMP</code> / <code>TIMESTAMP_NANOS</code>; <code>asLocalTimestamp</code> returns <code>LocalDateTime</code> and accepts the wall-clock tags <code>TIMESTAMP_NTZ</code> / <code>TIMESTAMP_NTZ_NANOS</code>. <code>PqVariantObject.getTimestamp</code> / <code>getLocalTimestamp</code> follow the same split.</p>
-<p><strong>Shredded Variants:</strong> Some writers store part of the payload in a typed sibling column (<code>typed_value</code>) alongside <code>value</code>. <code>metadata()</code> and <code>value()</code> return canonical bytes whether or not the file was shredded. A shredded Variant whose <code>value</code> and <code>typed_value</code> are both null reads as a <code>PqVariant</code> of type <code>NULL</code>; only a null Variant column reads as <code>null</code>. A row that sets both <code>value</code> and <code>typed_value</code> for a value that is not an object, or sets shredded object fields beside a <code>value</code> that is not an object, violates the shredding specification and fails the read with an error. A <code>typed_value</code> column whose Parquet type the <a href="https://github.com/apache/parquet-format/blob/master/VariantShredding.md">Variant shredding specification</a> does not list (for example <code>INT96</code> or <code>TIMESTAMP(MILLIS)</code>) makes building a row reader, or a column reader filtered on the Variant column, fail with an error.</p>
-<p>A missing value inside a present array reads as a Variant <code>NULL</code> element.</p>
+<p><strong>Timestamps:</strong> <code>asTimestamp</code> returns an <code>Instant</code> for the tags <code>TIMESTAMP</code> and <code>TIMESTAMP_NANOS</code>, and <code>asLocalTimestamp</code> a <code>LocalDateTime</code> for <code>TIMESTAMP_NTZ</code> and <code>TIMESTAMP_NTZ_NANOS</code>. <code>getTimestamp</code> and <code>getLocalTimestamp</code> on a <code>PqVariantObject</code> split the same way.</p>
+<p><strong>Shredded Variants:</strong> some writers store part of the payload in a typed sibling column, <code>typed_value</code>. Such a Variant reads like any other, and <code>metadata()</code> and <code>value()</code> return its canonical bytes. A group or value that violates the <a href="https://github.com/apache/parquet-format/blob/master/VariantShredding.md">shredding specification</a> fails with an error; the file's other columns stay readable.</p>
 <h2 id="current-limitations">Current limitations<a class="headerlink" href="#current-limitations" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>No Variant-aware predicate pushdown.</strong> Filter predicates against a Variant sub-path (e.g. <code>WHERE v.age &gt; 30</code>) are not understood by the pushdown pipeline. The leaves below the group — <code>metadata</code>, <code>value</code> and a shredded variant's <code>typed_value</code> leaves — hold the encoded variant rather than values of their own, so a comparison or set predicate on one is rejected at reader creation; they take <code>isNull</code> and <code>isNotNull</code> only. Filter on the Variant column itself for presence, and apply the value test per row against the <code>PqVariant</code> you read. Tracked as <a href="https://github.com/hardwood-hq/hardwood/issues/309">#309</a>.</li>
-<li><strong>No path projection optimization.</strong> Reading only <code>v.age</code> from a Variant column reassembles the whole Variant for each row rather than reading only the shredded <code>typed_value.age</code> column. Tracked as <a href="https://github.com/hardwood-hq/hardwood/issues/700">#700</a>.</li>
+<li><strong>No predicate on a value inside a Variant.</strong> Filter on the Variant column for presence (<code>isNull</code> / <code>isNotNull</code>), and test values per row on the <code>PqVariant</code> you read. Tracked as <a href="https://github.com/hardwood-hq/hardwood/issues/309">#309</a>.</li>
+<li><strong>No projection of a path inside a Variant.</strong> Reading only <code>v.age</code> reassembles the whole Variant for each row. Tracked as <a href="https://github.com/hardwood-hq/hardwood/issues/700">#700</a>.</li>
 </ul>
 
 
@@ -2295,8 +2349,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

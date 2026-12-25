@@ -81,7 +81,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#column-oriented-writing" class="md-skip">
+        <a href="#write-column-by-column" class="md-skip">
           Skip to content
         </a>
       
@@ -1319,6 +1319,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../verify-a-release/" class="md-nav__link">
         
   
@@ -1861,6 +1889,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/s3/" class="md-nav__link">
         
   
@@ -2333,8 +2389,8 @@
      You may obtain a copy of the License at https://creativecommons.org/licenses/by-sa/4.0/
 
 -->
-<h1 id="column-oriented-writing">Column-Oriented Writing<a class="headerlink" href="#column-oriented-writing" title="Permanent link">&para;</a></h1>
-<p><code>ColumnWriter</code> takes an aligned slice of typed arrays — one per leaf column — through a <code>ColumnBatch</code>. It is the write-side mirror of <code>ColumnReader</code>, and the API to use when you already hold columns. Obtain one from <code>ParquetFileWriter.columnWriter()</code>; the file writer keeps ownership, so the view is not closeable.</p>
+<h1 id="write-column-by-column">Write Column by Column<a class="headerlink" href="#write-column-by-column" title="Permanent link">&para;</a></h1>
+<p><code>ColumnWriter</code> takes batches of typed arrays, one array per leaf column. Use it when you already hold columns; for records, see <a href="../write-row-by-row/">Write Row by Row</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Experimental API</p>
 <p><code>ColumnWriter</code>, <code>ColumnBatch</code> and <code>Validity</code> are annotated <code>@Experimental</code>: their shape may change in a future release. See <a href="../../reference/compatibility/#experimental-api">Experimental API</a>.</p>
@@ -2366,23 +2422,22 @@
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">            </span><span class="p">.</span><span class="na">doubles</span><span class="p">(</span><span class="s">"temperature"</span><span class="p">,</span><span class="w"> </span><span class="n">temperatures</span><span class="p">));</span>
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="p">}</span>
 </code></pre></div>
-<p>The writer creates the batch — bound to the schema — hands it to the filler, then submits it, so there is no separate build or submit step. <code>columnWriter()</code> returns the same view on every call, so it can be obtained once and kept; call <code>writeBatch</code> as often as there is data and the writer bands the values into pages and row groups itself. Batch boundaries leave no trace in the file, and what the writer holds follows <code>rowGroupBufferTargetBytes</code> rather than the batch size; see <a href="../../concepts/write-model/#where-the-boundaries-fall">The Write Model</a>. A file is written through one API: calling both <code>columnWriter()</code> and <a href="../write-row-by-row/"><code>rowWriter()</code></a> on the same <code>ParquetFileWriter</code> is rejected, on the call that obtains the second view.</p>
+<p>A batch is submitted when its lambda returns. Call <code>writeBatch</code> as often as there is data: the writer cuts pages and row groups itself, and batch boundaries leave no trace in the file. One file is written through either <code>columnWriter()</code> or <a href="../write-row-by-row/"><code>rowWriter()</code></a>, not both.</p>
 <p>The footer is written last, so <strong>the file is valid only once <code>close()</code> returns</strong>. After a failure, see <a href="../write-failures/">Handle Write Failures</a>.</p>
 <h2 id="batch-rules">Batch Rules<a class="headerlink" href="#batch-rules" title="Permanent link">&para;</a></h2>
-<p>A batch is an atomic, aligned slice, and every rule below is checked as the values arrive:</p>
 <ul>
-<li><strong>Every leaf column of the schema must be set</strong>, exactly once, by either index or name. A batch missing a column, or setting one twice, is rejected.</li>
-<li><strong>Every flat column's array must have the same length</strong>, which is the batch's row count. A ragged batch is rejected. A leaf under a <code>LIST</code> or <code>MAP</code> is exempt: its array holds the concatenated entries of every row, and its length is what the offsets account for (see <a href="#nested-columns">Nested Columns</a>).</li>
-<li><strong>The setter must fit the column's physical type.</strong> <code>ints</code> on a <code>DOUBLE</code> column is rejected, as are an unknown column name and a leaf-column index outside <code>[0, leaf column count)</code>.</li>
-<li><strong>Arrays are referenced, not copied.</strong> Do not mutate an array until the batch has been written.</li>
+<li><strong>Set every leaf column of the schema exactly once</strong>, by index or name.</li>
+<li><strong>Give every flat column's array the same length</strong>, which is the batch's row count. The array of a leaf under a <code>LIST</code> or <code>MAP</code> holds the concatenated entries of every row instead (see <a href="#nested-columns">Nested Columns</a>).</li>
+<li><strong>Use the setter of the column's physical type.</strong> <code>ints</code> on a <code>DOUBLE</code> column is rejected.</li>
+<li><strong>Do not modify an array until the batch has been written.</strong> Arrays are referenced, not copied.</li>
 </ul>
-<p>Columns can be addressed by name or by zero-based leaf-column index, which is the column's position in the schema as declared:</p>
+<p>A leaf-column index is the column's zero-based position in the schema as declared:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">columns</span><span class="p">.</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">        </span><span class="p">.</span><span class="na">bytes</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">stations</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="p">.</span><span class="na">doubles</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">temperatures</span><span class="p">));</span>
 </code></pre></div>
 <h2 id="nulls">Nulls<a class="headerlink" href="#nulls" title="Permanent link">&para;</a></h2>
-<p>The mask-less setter is the all-present form, for both <code>REQUIRED</code> and <code>OPTIONAL</code> columns. To write nulls, pass a <code>Validity</code> or a <code>boolean[]</code> mask:</p>
+<p>To write nulls to an <code>OPTIONAL</code> column, pass a <code>boolean[]</code> mask or a <code>Validity</code>; without one, every value is present:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.Validity</span><span class="p">;</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="n">ids</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span>
@@ -2393,12 +2448,11 @@
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">ids</span><span class="p">)</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"score"</span><span class="p">,</span><span class="w"> </span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">nulls</span><span class="p">));</span>
 </code></pre></div>
-<p><code>Validity</code> is the same type the reader returns from <code>getLeafValidity()</code>, so a mask read from one file can be handed straight to the writer of another. Build one with <code>Validity.ofNulls(boolean[])</code> (<code>nulls[i] == true</code> marks row <code>i</code> null) or <code>Validity.of(long[])</code> for a packed bitmap with set-bit-means-present polarity; <code>Validity.NO_NULLS</code> is the all-present singleton.</p>
+<p><code>Validity</code> is the type the reader returns from <code>getLeafValidity()</code>, so a mask read from one file can be handed to the writer of another. Build one with <code>Validity.ofNulls(boolean[])</code>, or with <code>Validity.of(long[])</code> for a packed bitmap whose set bits mean present:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">columns</span><span class="p">.</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">ids</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"score"</span><span class="p">,</span><span class="w"> </span><span class="n">scores</span><span class="p">,</span><span class="w"> </span><span class="n">Validity</span><span class="p">.</span><span class="na">ofNulls</span><span class="p">(</span><span class="n">nulls</span><span class="p">)));</span>
 </code></pre></div>
-<p>A null mask on a <code>REQUIRED</code> column is rejected. A <code>boolean[]</code> mask is length-checked against the values; a <code>Validity</code> has no intrinsic length, so it is not.</p>
 <h2 id="binary-and-fixed-width-values">Binary and Fixed-Width Values<a class="headerlink" href="#binary-and-fixed-width-values" title="Permanent link">&para;</a></h2>
 <p><code>bytes(...)</code> writes a <code>BYTE_ARRAY</code> column and <code>fixed(...)</code> a <code>FIXED_LEN_BYTE_ARRAY</code> column, both taking <code>byte[][]</code>. A <code>STRING</code> column takes its values as UTF-8 bytes the caller encodes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kt">byte</span><span class="o">[][]</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">byte</span><span class="o">[</span><span class="n">people</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="o">][]</span><span class="p">;</span>
@@ -2408,7 +2462,7 @@
 </code></pre></div>
 <p>Every present value of a <code>FIXED_LEN_BYTE_ARRAY</code> column must be exactly the length the column declares. The writer does not validate binary content; see <a href="../../reference/writer/#value-ranges">Value Ranges</a>.</p>
 <h2 id="nested-columns">Nested Columns<a class="headerlink" href="#nested-columns" title="Permanent link">&para;</a></h2>
-<p>Nesting is described the way <code>ColumnReader</code> reports it: leaf values in one flat array, plus a per-layer description of how they group. Leaf columns are addressed by their dotted path through the schema, including the synthetic <code>list.element</code> and <code>key_value</code> segments Parquet's nested layout introduces.</p>
+<p>Nesting is described the way <code>ColumnReader</code> reports it: leaf values in one flat array, plus validity and offsets per layer (see <a href="../../concepts/nested-columns/">The Layer Model</a>). Leaf columns are addressed by their dotted path, including the synthetic <code>list.element</code> and <code>key_value</code> segments.</p>
 <p><strong>Structs</strong> need a <code>struct(...)</code> call only when the group is <code>OPTIONAL</code>, to say which instances are absent. Leaves beneath an absent instance are ignored:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">// optional group address { required int32 street; optional int32 zip; }</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">columns</span><span class="p">.</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span>
@@ -2429,16 +2483,16 @@
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">        </span><span class="p">.</span><span class="na">list</span><span class="p">(</span><span class="s">"phones"</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="p">,</span><span class="w"> </span><span class="n">listNulls</span><span class="p">)</span>
 <a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"phones.list.element"</span><span class="p">,</span><span class="w"> </span><span class="n">elements</span><span class="p">,</span><span class="w"> </span><span class="n">elementNulls</span><span class="p">));</span>
 </code></pre></div>
-<p>An empty list and an absent list are different values: the empty list carries a zero delta, the absent one is marked in the list's <code>Validity</code> and must carry a zero delta as well. The same holds one level up: where an enclosing struct is marked absent, a list or map beneath it has no entries, so its offsets must carry a zero delta at that row.</p>
+<p>An absent list is marked in the <code>Validity</code> and has a zero delta as well. So does a list or map beneath an absent struct.</p>
 <p><strong>Maps</strong> work the same way — <code>map(...)</code> sets one offsets array shared by the key and the value under <code>key_value</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">columns</span><span class="p">.</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="s">"props"</span><span class="p">,</span><span class="w"> </span><span class="n">offsets</span><span class="p">,</span><span class="w"> </span><span class="n">mapNulls</span><span class="p">)</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"props.key_value.key"</span><span class="p">,</span><span class="w"> </span><span class="n">keys</span><span class="p">)</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"props.key_value.value"</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">valueNulls</span><span class="p">));</span>
 </code></pre></div>
-<p>A key or value that is a group is described beneath its path like any other group: a struct key's fields sit at <code>props.key_value.key.&lt;field&gt;</code>, and a <code>LIST</code> key takes its own <code>list("props.key_value.key", keyOffsets)</code>, whose elements sit at <code>props.key_value.key.list.element</code>.</p>
+<p>A key or value that is a group is described beneath its path like any other group: a struct key's fields sit at <code>props.key_value.key.&lt;field&gt;</code>.</p>
 <p>Layers compose to any depth: <code>list("m.list.element", innerOffsets)</code> describes the inner list of a list of lists, whose values sit at <code>m.list.element.list.element</code>.</p>
-<p>Offsets are validated: they must start at <code>0</code>, be non-decreasing, and end at exactly the number of entries the element column holds.</p>
+<p>Offsets start at <code>0</code>, never decrease, and end at the number of entries the element column holds.</p>
 <p><strong>Vectors</strong> (<code>FINITE_VECTOR(n)</code> groups) take no offsets when set through <code>vector(...)</code>: every vector, a null one included, takes <code>n</code> consecutive values of the element column. In a list of RGBA colours, the list carries offsets and each colour none:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// optional group preferred_colors (LIST) { repeated group list {</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1">//     required group element (FINITE_VECTOR(4)) { repeated group list { required int32 element } } } }</span>
@@ -2448,12 +2502,12 @@
 <a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">        </span><span class="p">.</span><span class="na">vector</span><span class="p">(</span><span class="s">"preferred_colors.list.element"</span><span class="p">)</span>
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">        </span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="s">"preferred_colors.list.element.list.element"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="kt">int</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">128</span><span class="w"> </span><span class="p">}));</span>
 </code></pre></div>
-<p>A vector group also takes <code>list(...)</code> offsets like any list. The rules for both are in <a href="../../reference/writer/#logical-types-and-row-setters">Logical types and row setters</a>; <a href="../embeddings/">Store Embedding Vectors</a> covers declaring a vector column and writing it row by row.</p>
-<p><code>create</code> rejects a repeated field that no <code>LIST</code> or <code>MAP</code> annotation accounts for; see <a href="../../reference/writer/#schema-shapes">Schema Shapes</a>. The legacy two-level lists a schema read from an existing file may carry are writable here, addressed through the annotated group's path exactly as the three-level layout is.</p>
+<p>A vector group also takes <code>list(...)</code> offsets like any list. <a href="../embeddings/">Store Embedding Vectors</a> covers declaring a vector column and writing it row by row.</p>
+<p>The legacy two-level lists a schema read from an existing file may carry are written the same way, addressed through the annotated group's path; see <a href="../../reference/writer/#schema-shapes">Schema Shapes</a>.</p>
 <h2 id="configuring-the-writer">Configuring the Writer<a class="headerlink" href="#configuring-the-writer" title="Permanent link">&para;</a></h2>
-<p>Pass a <code>WriterConfig</code> to <code>ParquetFileWriter.create(out, schema, config)</code> to set the codec, the page and row-group targets and the per-column encoding policy; every option, its default and what it rejects is under <a href="../../reference/writer/#writer-options">Writer Options</a>. The footer's key-value metadata and <code>created_by</code> identifier are set on the <code>ParquetFileWriter</code> until <code>close()</code>; see <a href="../../reference/writer/#file-metadata">File Metadata</a>.</p>
+<p>Pass a <code>WriterConfig</code> to <code>ParquetFileWriter.create(out, schema, config)</code> to set the codec, the page and row-group targets and the per-column encoding; see <a href="../../reference/writer/#writer-options">Writer Options</a>. To set the footer's key-value metadata, see <a href="../../reference/writer/#file-metadata">File Metadata</a>.</p>
 <h2 id="ending-a-row-group">Ending a Row Group<a class="headerlink" href="#ending-a-row-group" title="Permanent link">&para;</a></h2>
-<p>To start a new row group where your data changes (a new partition value, a new sort key, the end of a source batch), call <code>endRowGroup()</code> on the <code>ParquetFileWriter</code> at that point; <a href="../../concepts/write-model/#boundaries-the-caller-places">Boundaries the Caller Places</a> covers what each kind of boundary gains a reader. The records written next start a new row group:</p>
+<p>To start a new row group where your data changes (a new partition value, a new sort key, the end of a source batch), call <code>endRowGroup()</code> on the <code>ParquetFileWriter</code>. <a href="../../concepts/write-model/#boundaries-the-caller-places">Boundaries the caller places</a> covers what each kind of boundary gains a reader.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span><span class="n">ColumnWriter</span><span class="w"> </span><span class="n">columns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">writer</span><span class="p">.</span><span class="na">columnWriter</span><span class="p">();</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Partition</span><span class="w"> </span><span class="n">partition</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">partitions</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -2464,8 +2518,8 @@
 <a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="p">}</span>
 </code></pre></div>
-<p>The row-group targets still close row groups on their own, so a partition larger than a row-group target spans several row groups. A call with nothing written since the last row group closed does nothing, so it can be made at every boundary unconditionally. Call it between writes: from inside a batch or record filler it fails with an error.</p>
-<p>Each row group adds a column chunk per column to the footer, and a reader opens each chunk separately. Ending row groups far below the targets produces a larger footer and a slower read for the same records.</p>
+<p>The row-group targets still close row groups on their own, so a large partition spans several. A call with nothing written since the last row group closed does nothing. Call it between writes, not inside a batch or record lambda.</p>
+<p>Row groups far below the targets produce a larger footer and a slower read.</p>
 
 
 
@@ -2515,8 +2569,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

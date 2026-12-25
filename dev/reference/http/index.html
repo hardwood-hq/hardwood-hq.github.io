@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1717,6 +1745,34 @@
     
   
     Query Controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
   
 
     
@@ -2290,7 +2346,7 @@
 
 -->
 <h1 id="http-reference">HTTP Reference<a class="headerlink" href="#http-reference" title="Permanent link">&para;</a></h1>
-<p>Options and behavior of <code>HttpSource</code>, which reads files from <code>http://</code> and <code>https://</code> URLs; <a href="../../how-to/http/">Reading over HTTP(S)</a> shows how to use it.</p>
+<p>Options and behavior of <code>HttpSource</code>, which reads files from <code>http://</code> and <code>https://</code> URLs; <a href="../../how-to/http/">Read over HTTP(S)</a> shows how to use it.</p>
 <h2 id="httpsource-builder-options"><code>HttpSource</code> builder options<a class="headerlink" href="#httpsource-builder-options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2332,8 +2388,13 @@
 <p><code>inputFile(...)</code> and <code>inputFiles(...)</code> take absolute <code>http</code> or <code>https</code> URLs and reject any other. User information in the URL (<code>https://user:password@host/…</code>) is not supported; send credentials with <code>header(...)</code> instead.</p>
 <p>A file's <code>InputFile.name()</code>, which messages and logs show, is its URL without the query and fragment. The signature in the query string of a presigned URL therefore does not appear in them.</p>
 <h2 id="requests">Requests<a class="headerlink" href="#requests" title="Permanent link">&para;</a></h2>
-<p>A file is read with <code>GET</code> requests carrying a <code>Range</code> header. Opening it fetches the last 256 KiB, or the whole file if it is smaller, and takes the file's length from the response. Some servers refuse that range with HTTP 416 when the file is smaller; opening such a file takes a second request, for the file's whole length. The <a href="../s3/#footer-pre-fetch">S3 footer pre-fetch</a> describes this window, what the response must contain, and how a file replaced since the open is detected, which are the same for HTTP. Every later read must be answered with HTTP 206 and a <code>Content-Range</code> header that names the bytes asked for; a server that leaves the header out, sends other bytes, or ignores the <code>Range</code> header and answers HTTP 200 makes the read fail. The ranges a read fetches are the ones listed under <a href="../s3/#io-behavior">S3 I/O behavior</a>.</p>
-<p>A range read whose connection fails is retried for the bytes not yet received; for a file without a strong <code>ETag</code> the retry reads the whole range again. When the retry budget is exhausted, the read fails; <a href="../error-handling/">Error Handling</a> describes how failures are reported.</p>
+<p>A file is read with <code>GET</code> requests carrying a <code>Range</code> header, by the same rules as an S3 object:</p>
+<ul>
+<li><a href="../s3/#footer-pre-fetch">Footer pre-fetch</a>: the request that opens a file. A server that refuses its range with HTTP 416 for a small file costs a second request.</li>
+<li><a href="../s3/#io-behavior">I/O behavior</a>: the ranges a read fetches.</li>
+<li><a href="../s3/#range-requests-and-retries">Range requests and retries</a>: what a response must contain, and what is retried.</li>
+<li><a href="../s3/#object-identity">Object identity</a>: how a file replaced since the open is detected.</li>
+</ul>
 <p>When a presigned URL passed to <code>inputFile(...)</code> expires during a read, the next range request fails and the read cannot be resumed; open the file again with a newly signed URL.</p>
 <h2 id="identity">Identity<a class="headerlink" href="#identity" title="Permanent link">&para;</a></h2>
 <p>A file's <code>InputFile.identity()</code> is its name, followed by <code>?sha256=</code> and the SHA-256 of its query when the URL has one, then a space and the <code>ETag</code> of the response that opened it, quotes included, such as <code>https://example.com/data.parquet "v1"</code>. It is empty when the server sends no <code>ETag</code>, a weak one (<code>W/"&lt;tag&gt;"</code>), or one that is not a quoted entity tag, such as <code>*</code>. A URL signed again has a new query and therefore a new identity.</p>
@@ -2391,8 +2452,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

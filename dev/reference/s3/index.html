@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://hardwood.dev/dev/reference/s3/">
       
       
-        <link rel="prev" href="../query-controls/">
+        <link rel="prev" href="../column-reader/">
       
       
         <link rel="next" href="../http/">
@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1734,6 +1762,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1808,10 +1864,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#range-requests-and-retries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Range requests and retries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#footer-pre-fetch" class="md-nav__link">
     <span class="md-ellipsis">
       
         Footer pre-fetch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object identity
       
     </span>
   </a>
@@ -2232,10 +2310,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#range-requests-and-retries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Range requests and retries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#footer-pre-fetch" class="md-nav__link">
     <span class="md-ellipsis">
       
         Footer pre-fetch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object identity
       
     </span>
   </a>
@@ -2334,7 +2434,7 @@
 
 -->
 <h1 id="s3-reference">S3 Reference<a class="headerlink" href="#s3-reference" title="Permanent link">&para;</a></h1>
-<p>Options and behavior of the <code>hardwood-s3</code> module; <a href="../../how-to/s3/">Reading from S3</a> and <a href="../../how-to/write-to-s3/">Write to S3</a> show how to use it.</p>
+<p>Options and behavior of the <code>hardwood-s3</code> module; <a href="../../how-to/s3/">Read from S3</a> and <a href="../../how-to/write-to-s3/">Write to S3</a> show how to use it.</p>
 <h2 id="s3source-builder-options"><code>S3Source</code> builder options<a class="headerlink" href="#s3source-builder-options" title="Permanent link">&para;</a></h2>
 <p><code>S3Source</code> is the connection to one S3-compatible service. The same instance creates <code>S3InputFile</code>s for reading and <code>S3OutputFile</code>s for writing; <code>S3Source.builder()</code> takes these options:</p>
 <table>
@@ -2408,57 +2508,39 @@
 </tr>
 </tbody>
 </table>
-<p>When the retry budget is exhausted, the read or write fails; <a href="../error-handling/">Error Handling</a>
-describes how failures are reported. A range read whose connection fails, before or during its
-body, is retried for the bytes not yet received; for an object without a strong <code>ETag</code> the retry
-reads the whole range again. A response body that stops sending bytes fails like a lost connection.
-A credentials provider that returns <code>null</code>, or that throws with the thread's interrupt flag set,
-fails the request without a retry.</p>
-<p>A range read must be answered with HTTP 206 and a <code>Content-Range</code> header that names the bytes
-asked for. The read fails when the header is missing or names other bytes, and when an endpoint
-ignores the <code>Range</code> header and answers HTTP 200 with the whole object.</p>
+<h2 id="range-requests-and-retries">Range requests and retries<a class="headerlink" href="#range-requests-and-retries" title="Permanent link">&para;</a></h2>
+<p>A range read must be answered with HTTP 206 and a <code>Content-Range</code> header that names the bytes asked
+for. The read fails when the header is missing or names other bytes, and when an endpoint ignores the
+<code>Range</code> header and answers HTTP 200 with the whole object.</p>
+<p>A range read whose connection fails or stops sending bytes is retried for the bytes not yet received,
+or for the whole range when the object has no strong <code>ETag</code>. When the retry budget is exhausted, the
+read or write fails; <a href="../error-handling/">Error Handling</a> describes how failures are reported.</p>
 <h2 id="footer-pre-fetch">Footer pre-fetch<a class="headerlink" href="#footer-pre-fetch" title="Permanent link">&para;</a></h2>
-<p><code>open()</code> issues one GET for the last 256 KiB of the object, or the whole object if it is
-smaller. That single round-trip discovers the object size, so there is never a
-separate HEAD request. A read falling entirely inside that trailing window is answered
-without a further request, so reading an object of up to 256 KiB costs that one GET. The
-reader releases the window once it has read past the file. An HTTP 200 answer to this GET
-is accepted when the whole object fits in 256 KiB; the object then forms the window. A longer
-answer, from an endpoint that ignores the <code>Range</code> header, fails the open, as does an HTTP 206
-whose <code>Content-Range</code> is missing, does not end at the end of the object, or does not match the
-length of the body.</p>
-<p>For most files the window also carries the Parquet footer and the page index, which is why
-opening a file usually costs one GET. It is a cost heuristic rather than a guarantee: footer
-size grows with row groups × columns and with the size of the per-column statistics,
-so a wide schema, a heavily split file, or long string min/max values can push the
-footer past 256 KiB. Reading it then costs one extra GET. When the context's <code>MetadataSource</code>
-supplies the footer, the open checks only the 8-byte trailer, which lies in the window, so that
-extra GET is not made.</p>
-<p>The <code>ETag</code> header of this response is the object's <code>InputFile.identity()</code>, quotes included. It is
-empty when the endpoint sends no <code>ETag</code>, or one that is not a quoted entity tag, such as <code>*</code>.
-Every later range request carries a strong <code>ETag</code> as <code>If-Match</code>, and an endpoint whose object has
-been replaced since the open answers HTTP 412. A weak <code>ETag</code> (<code>W/"&lt;tag&gt;"</code>) cannot be sent as a
-condition. A range read fails on HTTP 412, and also when the response carries another <code>ETag</code> than
-the open's, weak or strong, or gives another object length. A weak <code>ETag</code> followed by its strong
-form (<code>"&lt;tag&gt;"</code>) is not a change. Opening the file again reads the new
-version. An object replaced by one of the same length is not detected when the endpoint sends no
-<code>ETag</code>, or the same value for both, such as a weak <code>ETag</code> or <code>*</code>.</p>
-<p>This applies to every <code>S3InputFile</code>, independent of the range backing below.</p>
+<p><code>open()</code> issues one GET for the last 256 KiB of the object, or for the whole object if it is smaller,
+and takes the object's size from the response, so there is no HEAD request. Reads inside that window
+need no further request, so reading an object of up to 256 KiB costs one GET.</p>
+<p>The window usually holds the Parquet footer and the page index as well. A footer grows with the number of
+row groups and columns and with the size of their statistics; one larger than the window costs one extra
+GET, unless the context's <code>MetadataSource</code> supplies it
+(<a href="../../how-to/reuse-footers/">Reuse Parsed Footers</a>).</p>
+<p>The open fails when the endpoint ignores the <code>Range</code> header for an object larger than the window.</p>
+<h2 id="object-identity">Object identity<a class="headerlink" href="#object-identity" title="Permanent link">&para;</a></h2>
+<p>The <code>ETag</code> header of the opening response is the object's <code>InputFile.identity()</code>, quotes included. It is empty
+when the endpoint sends no quoted entity tag.</p>
+<p>A range read fails when the object has been replaced since the open. Later requests carry a strong
+<code>ETag</code> as <code>If-Match</code>, and every response is checked for another <code>ETag</code> or object length. Opening the file again
+reads the new version. A replacement of the same length goes undetected when the endpoint sends no
+<code>ETag</code>, or the same one for both.</p>
 <h2 id="io-behavior">I/O behavior<a class="headerlink" href="#io-behavior" title="Permanent link">&para;</a></h2>
-<p>Hardwood coalesces the column chunk reads within each row group into HTTP requests of at most
-16 MiB, several of which run at once, so a column chunk larger than that is fetched as several requests. The page index of the columns a read uses is fetched for several row groups at a time,
-one request for the offset indexes and, on a filtered read, one for the column indexes and one
-for the bloom filters it checks; a filtered read adds one request per dictionary page it may check, sent with the bloom filters' request.
-Column projection, page-level predicate pushdown,
-and <code>head(n)</code> on an unfiltered read narrow the byte ranges before coalescing.</p>
-<p>Without a row limit, the reader fetches all projected (and filtered) column data for an entire
-row group when any column enters it, even if the consumer stops reading early. <code>head(n)</code>, on the
-row and the column builders, truncates each column's fetch to the pages covering the needed rows.
-With a filter, <code>head(n)</code> counts matching rows, which are not known before the pages are decoded,
-so it does not narrow the fetch.</p>
+<p>Column projection, page-level predicate pushdown, and <code>head(n)</code> on an unfiltered read narrow the byte
+ranges a read fetches. What remains of a row group's column chunks is fetched in requests of at most
+16 MiB, several of which run at once. The page indexes of several row groups are fetched together, and a
+filtered read adds requests for the Bloom filters and dictionaries it checks.</p>
+<p>Without a row limit, a row group the reader enters is fetched in full for the projected and filtered
+columns, even if the consumer stops reading early. With a filter, <code>head(n)</code> counts matching rows, which
+are not known before the pages are decoded, so it does not narrow the fetch.</p>
 <h2 id="range-backing">Range backing<a class="headerlink" href="#range-backing" title="Permanent link">&para;</a></h2>
-<p><code>RangeBacking</code> sets whether an <code>S3InputFile</code> also keeps the bytes it fetches outside
-that window:</p>
+<p><code>RangeBacking</code> sets whether an <code>S3InputFile</code> keeps the other bytes it fetches:</p>
 <table>
 <thead>
 <tr>
@@ -2469,39 +2551,30 @@ that window:</p>
 <tbody>
 <tr>
 <td><code>NONE</code> (default)</td>
-<td>Nothing beyond the footer pre-fetch is kept. Every other non-empty <code>readRange</code> issues an HTTP GET, including a repeat read of a range already fetched.</td>
+<td>Nothing beyond the footer pre-fetch is kept. A repeat read of a range is fetched again.</td>
 </tr>
 <tr>
 <td><code>SPARSE_TEMPFILE</code></td>
-<td>Fetched ranges are written into a sparse temp file mmapped into the process. A read covered by already-fetched bytes is served from the mapping with no HTTP GET; a read spanning a gap fetches only the missing sub-ranges.</td>
+<td>Fetched ranges are written into a sparse temporary file, mapped into memory. A later read fetches only the bytes not yet there.</td>
 </tr>
 </tbody>
 </table>
-<p>The value changes how many HTTP requests go out; both give the reader identical bytes.
-The cache is per <code>S3InputFile</code> and lives until that file is closed.</p>
-<p><code>SPARSE_TEMPFILE</code> applies to a whole <code>S3Source</code>, so it suits workloads that re-read
-the same byte ranges; <code>hardwood dive</code> opts in for every file it opens. Its
-properties:</p>
+<p>The cache is per <code>S3InputFile</code> and lives until that file is closed. <code>SPARSE_TEMPFILE</code> suits workloads that
+re-read the same byte ranges; <code>hardwood dive</code> uses it for every file it opens.</p>
 <ul>
-<li>Disk and memory footprint scale with bytes fetched, not with file size, on
-  filesystems that support sparse files (ext4, xfs, apfs, ntfs).</li>
+<li>Disk use follows the bytes fetched, not the file size, on file systems that support sparse files.</li>
 <li>Files larger than <code>Integer.MAX_VALUE</code> bytes (2 GB) cannot be range-backed, and
   opening one fails. Read those with <code>RangeBacking.NONE</code>.</li>
-<li>The backing file is created in <code>tempDir</code>, which must exist and be writeable with
-  room for the worst-case bytes fetched per file. <code>S3Source.builder().build()</code> rejects
-  a directory that is missing or not writeable.</li>
-<li><code>close()</code> deletes the backing file, but the mapping behind it is released by the
-  garbage collector, so the address space outlives the <code>close()</code> call. On Windows, where a
-  mapped file cannot be deleted, the file itself also outlives it, until JVM exit.</li>
+<li>The backing file is created in <code>tempDir</code>, which must exist and be writeable.</li>
+<li><code>close()</code> deletes the backing file; its disk space is freed once the garbage collector releases the mapping. On Windows, where a mapped file cannot be deleted, it stays until the
+  JVM exits.</li>
 </ul>
 <h2 id="fetch-cost-counters">Fetch-cost counters<a class="headerlink" href="#fetch-cost-counters" title="Permanent link">&para;</a></h2>
 <p>Each <code>S3InputFile</code> tracks the network I/O it has performed since <code>open()</code>:</p>
 <ul>
-<li><code>networkRequestCount()</code> — HTTP GET requests issued: the <a href="#footer-pre-fetch">footer pre-fetch</a>
-  plus every column-chunk range fetch. Reads answered from the pre-fetched footer window
-  are not counted, nor are reads answered from the cache under
-  <code>RangeBacking.SPARSE_TEMPFILE</code>.</li>
-<li><code>networkBytesFetched()</code> — total bytes fetched across those requests, counted the same way.</li>
+<li><code>networkRequestCount()</code>: HTTP GET requests issued, the <a href="#footer-pre-fetch">footer pre-fetch</a> included.
+  Reads answered from the footer window or the range cache are not counted.</li>
+<li><code>networkBytesFetched()</code>: total bytes fetched by those requests.</li>
 </ul>
 <p>Read the counters before the try-with-resources block exits, while the <code>S3InputFile</code> is still open.</p>
 <h2 id="not-supported">Not supported<a class="headerlink" href="#not-supported" title="Permanent link">&para;</a></h2>
@@ -2604,8 +2677,8 @@ properties:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

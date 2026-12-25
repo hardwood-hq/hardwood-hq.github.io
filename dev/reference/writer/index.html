@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1718,17 +1746,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#logical-type-factories" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Logical Type Factories
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -2041,6 +2058,34 @@
     
   
     Query Controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
   
 
     
@@ -2454,17 +2499,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#logical-type-factories" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Logical Type Factories
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -2746,7 +2780,7 @@
 <tbody>
 <tr>
 <td><code>OutputFile.of(Path)</code></td>
-<td>A local file. The bytes are streamed to a temporary sibling of the target path and renamed onto it when the writer closes, so a write that fails or is abandoned leaves nothing at the path. When several writers write to the same path at once, the file is that of the writer closed last</td>
+<td>A local file. The bytes go to a temporary sibling of the target path, which is renamed onto it when the writer closes, so a write that fails or is abandoned leaves nothing at the path. When several writers write to one path at once, the writer closed last determines the file</td>
 </tr>
 <tr>
 <td><code>OutputFile.inMemory()</code></td>
@@ -2758,8 +2792,7 @@
 </tr>
 </tbody>
 </table>
-<p>An <code>OutputFile</code> writes one file. <code>ParquetFileWriter.create</code> rejects an <code>OutputFile</code> another writer has already used.</p>
-<p>An in-memory file can be written and read back without a filesystem: <code>buffer()</code> returns the whole file as a <code>ByteBuffer</code> positioned at its first byte, which is what <code>InputFile.of(ByteBuffer)</code> expects.</p>
+<p>An <code>OutputFile</code> writes one file. An in-memory file is held on the heap in addition to the memory the writer uses. Once the writer is closed, <code>buffer()</code> returns the file in the form <code>InputFile.of(ByteBuffer)</code> takes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">InMemoryOutputFile</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OutputFile</span><span class="p">.</span><span class="na">inMemory</span><span class="p">();</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="n">RowWriter</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">writer</span><span class="p">.</span><span class="na">rowWriter</span><span class="p">();</span>
@@ -2770,91 +2803,10 @@
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="c1">// ...</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
 </code></pre></div>
-<p>The buffer grows with the file, so no size has to be given up front; the length of a Parquet file is only known once it has been written. The whole file is held on the heap, which costs the size of the finished file in addition to the memory the writer uses for the open row group. Each call to <code>buffer()</code> returns a buffer with its own position and limit, so reading the file back leaves it intact. The buffer's contents must not be modified; whether a change shows in the buffers other calls return is unspecified.</p>
-<p>The file is complete only after the writer is closed, and <code>buffer()</code> fails before that, or if the destination was discarded.</p>
-<p>To write anywhere else, extend <code>AbstractOutputFile</code>, which is <code>@Experimental</code> to extend. Its public methods are final: each rejects a call the file's state does not allow, then calls the protected method that does the work. <code>position()</code> counts the bytes <code>doWrite</code> accepted, and <code>length()</code> returns that count once the file is published. A subclass implements <code>doWrite</code> and overrides the other methods it needs; they do nothing by default.</p>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Called by, while the file is open</th>
-<th>Does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>doCreate()</code></td>
-<td><code>create()</code></td>
-<td>Acquires the destination's resources. When it throws, the file is discarded without a call to <code>doDiscard()</code>, so it must leave nothing held</td>
-</tr>
-<tr>
-<td><code>doWrite(ByteBuffer)</code></td>
-<td><code>write</code></td>
-<td>Appends all of the buffer's remaining bytes; <code>write</code> fails if any are left. The buffer may be reused once it returns, so bytes kept past the call are copied. Required</td>
-</tr>
-<tr>
-<td><code>doClose()</code></td>
-<td><code>close()</code></td>
-<td>Publishes the file. When it throws, <code>doDiscard()</code> runs, its failure is attached as suppressed, and the file is discarded</td>
-</tr>
-<tr>
-<td><code>doDiscard()</code></td>
-<td><code>discard()</code>, or <code>close()</code> when <code>doClose()</code> throws</td>
-<td>Releases the resources and throws away what was written. It is not called again after it throws, so it releases what it can first</td>
-</tr>
-</tbody>
-</table>
-<p><code>close()</code> and <code>discard()</code> on a published or discarded file, and <code>close()</code> on an uncreated one, call nothing. A subclass that hands out the finished file checks for it with <code>requireClosed()</code>.</p>
+<p>To write anywhere else, extend <a href="/api/dev/dev/hardwood/AbstractOutputFile.html"><code>AbstractOutputFile</code></a>, which is <code>@Experimental</code> to extend. A subclass implements <code>doWrite</code> and overrides <code>doCreate</code>, <code>doClose</code> and <code>doDiscard</code> to acquire the destination, publish the file and throw it away.</p>
 <h2 id="schema">Schema<a class="headerlink" href="#schema" title="Permanent link">&para;</a></h2>
-<p>A file's schema is declared with <code>FileSchema.builder(String)</code> and built once; the same <code>FileSchema</code> is passed to <code>ParquetFileWriter.create</code>. Every method appends one field in declaration order, which is also the order the leaf-column indices follow.</p>
-<p><code>FileSchema.builder(String, Consumer&lt;FileSchema.StructBuilder&gt;)</code> declares the root's fields on a <code>StructBuilder</code>, the type a nested <code>struct</code> is declared on, so one method can declare the fields of the root and of every struct. The returned builder takes further fields before <code>build()</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Declares</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>primitive(name, physicalType, repetition[, column])</code></td>
-<td>an unannotated primitive column, whose optional attributes <code>column</code> sets on a <code>FileSchema.PrimitiveBuilder</code></td>
-</tr>
-<tr>
-<td><code>primitive(name, logicalType, repetition[, column])</code></td>
-<td>a primitive column annotated <code>logicalType</code>, of the physical type the annotation implies, whose optional attributes <code>column</code> sets on a <code>FileSchema.AnnotatedPrimitiveBuilder</code></td>
-</tr>
-<tr>
-<td><code>struct(name, repetition, filler)</code></td>
-<td>a <code>struct</code> group whose fields <code>filler</code> declares</td>
-</tr>
-<tr>
-<td><code>file(name, repetition)</code></td>
-<td>a <code>FILE</code> group with all six children, each <code>OPTIONAL</code>, in the order <code>uri</code>, <code>offset</code>, <code>size</code>, <code>content_type</code>, <code>checksum</code>, <code>inline</code> (see <a href="../accessors/#file-groups">FILE groups</a>)</td>
-</tr>
-<tr>
-<td><code>file(name, repetition, group)</code></td>
-<td>the same <code>FILE</code> group, whose own attributes <code>group</code> sets on a <code>FileSchema.GroupBuilder</code></td>
-</tr>
-<tr>
-<td><code>list(name, repetition[, group], element)</code></td>
-<td>a <code>LIST</code> group whose own attributes <code>group</code> sets, and whose element <code>element</code> declares</td>
-</tr>
-<tr>
-<td><code>finiteVector(name, repetition, numElements[, group], element)</code></td>
-<td>a <code>FINITE_VECTOR(numElements)</code> group: a <code>LIST</code> whose <code>REQUIRED</code> primitive element, named <code>element</code>, <code>element</code> declares on a <code>FileSchema.VectorElementBuilder</code> (see <a href="../accessors/#finite_vector-groups">FINITE_VECTOR groups</a>)</td>
-</tr>
-<tr>
-<td><code>map(name, repetition[, group], key, value)</code></td>
-<td>a <code>MAP</code> group whose own attributes <code>group</code> sets, whose key <code>key</code> declares and whose value <code>value</code> declares</td>
-</tr>
-<tr>
-<td><code>build()</code></td>
-<td>the <code>FileSchema</code></td>
-</tr>
-</tbody>
-</table>
-<p>An annotated column is declared by its annotation alone, and takes the physical type the annotation implies:</p>
+<p>A file's schema is declared with <a href="/api/dev/dev/hardwood/schema/FileSchema.Builder.html"><code>FileSchema.builder(String)</code></a>. Its methods <code>primitive</code>, <code>struct</code>, <code>list</code>, <code>map</code>, <code>finiteVector</code> and <code>file</code> each append one field, in the order the leaf-column indices follow. Struct fields, list elements, map keys and map values are declared through the same methods on the builder their lambda receives.</p>
+<p>An unannotated column is declared by its physical type. An annotated one is declared by its annotation, built with the <a href="/api/dev/dev/hardwood/metadata/LogicalType.html"><code>LogicalType</code></a> factory of the same name, and takes the physical type the annotation implies:</p>
 <table>
 <thead>
 <tr>
@@ -2876,81 +2828,20 @@
 <td><code>INT64</code></td>
 </tr>
 <tr>
-<td><code>UUID</code>, <code>FLOAT16</code>, <code>INTERVAL</code></td>
-<td><code>FIXED_LEN_BYTE_ARRAY</code></td>
+<td><code>UUID</code>, <code>INTERVAL</code>, <code>FLOAT16</code></td>
+<td><code>FIXED_LEN_BYTE_ARRAY</code> of 16, 12 and 2 bytes</td>
 </tr>
 <tr>
 <td><code>DECIMAL(precision, scale)</code></td>
-<td><code>INT32</code> for a precision up to 9, <code>INT64</code> up to 18, <code>FIXED_LEN_BYTE_ARRAY</code> beyond</td>
+<td><code>INT32</code> for a precision up to 9, <code>INT64</code> up to 18, beyond that the shortest <code>FIXED_LEN_BYTE_ARRAY</code> that holds the precision</td>
 </tr>
 <tr>
 <td><code>UNKNOWN</code></td>
-<td>none: the column's lambda sets one with <code>physicalType</code></td>
+<td>none: set one with <code>physicalType</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>LIST</code>, <code>MAP</code>, <code>FINITE_VECTOR</code>, <code>VARIANT</code> and <code>FILE</code> annotate a group and are rejected in a primitive's type position; <code>list</code>, <code>map</code>, <code>finiteVector</code> and <code>file</code> declare their groups, and the writer does not build a <code>VARIANT</code> group.</p>
-<p>A <code>FileSchema.PrimitiveBuilder</code> sets the optional attributes of one unannotated primitive leaf, and a <code>FileSchema.AnnotatedPrimitiveBuilder</code> those of one annotated leaf. Each attribute can be set one time; a second call is rejected.</p>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Sets</th>
-<th>On</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>physicalType(physicalType)</code></td>
-<td>the physical type, in place of the implied one; it must be one the annotation is legal on, and may restate the implied one</td>
-<td><code>AnnotatedPrimitiveBuilder</code></td>
-</tr>
-<tr>
-<td><code>typeLength(typeLength)</code></td>
-<td>the byte length of a <code>FIXED_LEN_BYTE_ARRAY</code> leaf</td>
-<td>both</td>
-</tr>
-<tr>
-<td><code>fieldId(fieldId)</code></td>
-<td>the field id (<code>field_id</code> in the footer)</td>
-<td>both</td>
-</tr>
-</tbody>
-</table>
-<p>A <code>FileSchema.GroupBuilder</code> sets the optional attributes of a <code>LIST</code>, <code>FINITE_VECTOR</code>, <code>MAP</code> or <code>FILE</code> group itself, with the same one-time rule. Its only method is <code>fieldId(fieldId)</code>.</p>
-<p>The writer requires at least one column: <code>build()</code> rejects a schema with no fields, and <code>ParquetFileWriter.create</code> rejects one built another way, such as the childless root a file that declares no columns is read as.</p>
-<p>Arguments must not be <code>null</code>, and a field name must not be empty or already declared among the same group's fields. <code>repetition</code> is <code>REQUIRED</code> or <code>OPTIONAL</code>; <code>REPEATED</code> is rejected, repetition being what <code>list</code> and <code>map</code> express. A message names a nested field by its dotted path, a list element as <code>&lt;list&gt;.list.element</code> and a map key or value as <code>&lt;map&gt;.key_value.key</code> or <code>&lt;map&gt;.key_value.value</code>. <code>typeLength</code> is rejected for every type but <code>FIXED_LEN_BYTE_ARRAY</code>, and a <code>FIXED_LEN_BYTE_ARRAY</code> column has a positive one. An annotated column declared without one takes the length its annotation implies:</p>
-<table>
-<thead>
-<tr>
-<th>Annotation</th>
-<th>Implied <code>typeLength</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>UUID</code></td>
-<td>16</td>
-</tr>
-<tr>
-<td><code>INTERVAL</code></td>
-<td>12</td>
-</tr>
-<tr>
-<td><code>TIMESTAMP</code></td>
-<td>12</td>
-</tr>
-<tr>
-<td><code>FLOAT16</code></td>
-<td>2</td>
-</tr>
-<tr>
-<td><code>DECIMAL(precision, scale)</code></td>
-<td>the fewest bytes whose two's complement holds <code>precision</code> digits: 1 for precision 1–2, 4 for 9, 8 for 18, 16 for 38</td>
-</tr>
-</tbody>
-</table>
-<p>Any other annotation, or none, implies no length, and a <code>FIXED_LEN_BYTE_ARRAY</code> column needs <code>typeLength</code>. A <code>typeLength</code> given explicitly is kept as given; a <code>DECIMAL</code> may take more bytes than its precision needs, while a <code>UUID</code>, <code>INTERVAL</code>, <code>TIMESTAMP</code> or <code>FLOAT16</code> of any other length is rejected.</p>
+<p>A column's lambda sets its optional attributes: <code>physicalType</code> for another physical type the annotation is legal on, <code>typeLength</code> for the length of a <code>FIXED_LEN_BYTE_ARRAY</code>, needed where the annotation implies none and allowed on a <code>DECIMAL</code> to make it wider, and <code>fieldId</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">FileSchema</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FileSchema</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">"event"</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">LogicalType</span><span class="p">.</span><span class="na">uuid</span><span class="p">(),</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">)</span><span class="w">                         </span><span class="c1">// FIXED_LEN_BYTE_ARRAY(16)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"user"</span><span class="p">,</span><span class="w"> </span><span class="n">LogicalType</span><span class="p">.</span><span class="na">string</span><span class="p">(),</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">)</span><span class="w">                     </span><span class="c1">// BYTE_ARRAY</span>
@@ -2964,167 +2855,38 @@
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">                </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">physicalType</span><span class="p">(</span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT32</span><span class="p">))</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<p>Inside a <code>struct</code> filler the same methods appear on <code>FileSchema.StructBuilder</code>; a list element and a map value are declared on <code>FileSchema.ElementBuilder</code>, whose <code>primitive(type, repetition[, column])</code>, <code>struct</code>, <code>file</code>, <code>list</code>, <code>finiteVector</code> and <code>map</code> carry no name, the surrounding layout supplying it. <code>type</code> is a physical type or an annotation, as for a column. A map key is declared on <code>FileSchema.KeyBuilder</code>, whose <code>primitive(type[, column])</code>, <code>struct(filler)</code>, <code>file([group])</code>, <code>list([group, ]element)</code>, <code>finiteVector(numElements[, group], element)</code> and <code>map([group, ]key, value)</code> take no repetition and declare the key <code>REQUIRED</code>, as the format requires. A key can be a primitive or a group, such as a <code>struct</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">FileSchema</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FileSchema</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">"shape"</span><span class="p">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="s">"attributes"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">                </span><span class="n">key</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">key</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">.</span><span class="na">string</span><span class="p">()),</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">                </span><span class="n">value</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">.</span><span class="na">string</span><span class="p">(),</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">))</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="s">"by_point"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">                </span><span class="n">key</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">key</span><span class="p">.</span><span class="na">struct</span><span class="p">(</span><span class="n">point</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">point</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">                        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"x"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT32</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">                        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"y"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT32</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">)),</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">                </span><span class="n">value</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">DOUBLE</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">))</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
-</code></pre></div>
-<p>The element of a <code>FINITE_VECTOR</code> is declared on a <code>FileSchema.VectorElementBuilder</code>, whose <code>primitive(type[, column])</code> takes a physical type or an annotation and declares the element <code>REQUIRED</code>; the lambda declares it exactly once.</p>
-<p><code>finiteVector</code> rejects a <code>numElements</code> that is not positive, an <code>element</code> lambda that declares no element or declares it twice, and an element type the annotation does not admit, such as a <code>BYTE_ARRAY</code> or a <code>DATE</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">FileSchema</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FileSchema</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">"item"</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT64</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="na">finiteVector</span><span class="p">(</span><span class="s">"embedding"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="mi">768</span><span class="p">,</span><span class="w"> </span><span class="n">element</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">element</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">FLOAT</span><span class="p">))</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">        </span><span class="p">.</span><span class="na">finiteVector</span><span class="p">(</span><span class="s">"compact"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="mi">768</span><span class="p">,</span><span class="w"> </span><span class="n">element</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">element</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">.</span><span class="na">float16</span><span class="p">()))</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
-</code></pre></div>
+<ul>
+<li>A schema has at least one column.</li>
+<li>A field is <code>REQUIRED</code> or <code>OPTIONAL</code>; <code>list</code> and <code>map</code> express repetition. A map key is always <code>REQUIRED</code>.</li>
+<li>An annotation on a physical type the format does not define it for is rejected when the schema is built.</li>
+<li>The builder has no method for a <code>VARIANT</code> group.</li>
+</ul>
 <h3 id="field-ids">Field ids<a class="headerlink" href="#field-ids" title="Permanent link">&para;</a></h3>
-<p>A field id identifies a field independently of its name. Table formats such as Iceberg, Delta Lake (column mapping mode <code>id</code>) and DuckLake map columns by it. Each declaration scope sets the field id of the field it declares:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Set with</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>a primitive column, list element, vector element, map key or map value</td>
-<td><code>PrimitiveBuilder.fieldId(int)</code> or <code>AnnotatedPrimitiveBuilder.fieldId(int)</code></td>
-</tr>
-<tr>
-<td>a <code>struct</code> group, also as a list element, map key or map value</td>
-<td><code>StructBuilder.fieldId(int)</code> in its filler</td>
-</tr>
-<tr>
-<td>a <code>LIST</code>, <code>FINITE_VECTOR</code>, <code>MAP</code> or <code>FILE</code> group</td>
-<td><code>GroupBuilder.fieldId(int)</code> in its <code>group</code> lambda</td>
-</tr>
-</tbody>
-</table>
-<p>The synthetic <code>list</code> and <code>key_value</code> groups, the root and the children of a <code>FILE</code> group carry no field id; <code>fieldId</code> on the <code>StructBuilder</code> that declares the root's fields is rejected. The builder does not check that field ids are unique.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">FileSchema</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FileSchema</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">"event"</span><span class="p">)</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT64</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">        </span><span class="p">.</span><span class="na">struct</span><span class="p">(</span><span class="s">"location"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">location</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">                </span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">                </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"lat"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">DOUBLE</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">                </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"lon"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">DOUBLE</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">4</span><span class="p">)))</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="p">.</span><span class="na">list</span><span class="p">(</span><span class="s">"tags"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">group</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">                </span><span class="n">element</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">element</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">.</span><span class="na">string</span><span class="p">(),</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">                        </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">6</span><span class="p">)))</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="s">"props"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">group</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">                </span><span class="n">key</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">key</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">.</span><span class="na">string</span><span class="p">(),</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">8</span><span class="p">)),</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">                </span><span class="n">value</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT64</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">9</span><span class="p">)))</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">        </span><span class="p">.</span><span class="na">file</span><span class="p">(</span><span class="s">"photo"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">group</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+<p>A field id identifies a field independently of its name. Table formats such as Iceberg, Delta Lake (column mapping mode <code>id</code>) and DuckLake map columns by it. <code>fieldId(int)</code> sets it in the lambda that declares the field; a <code>LIST</code>, <code>FINITE_VECTOR</code>, <code>MAP</code> or <code>FILE</code> group takes a lambda of its own for it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">FileSchema</span><span class="w"> </span><span class="n">schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FileSchema</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="s">"event"</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">        </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT64</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">        </span><span class="p">.</span><span class="na">struct</span><span class="p">(</span><span class="s">"location"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">location</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">                </span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">                </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"lat"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">DOUBLE</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">                </span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="s">"lon"</span><span class="p">,</span><span class="w"> </span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">DOUBLE</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">4</span><span class="p">)))</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="p">.</span><span class="na">list</span><span class="p">(</span><span class="s">"tags"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">group</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">                </span><span class="n">element</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">element</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">.</span><span class="na">string</span><span class="p">(),</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">REQUIRED</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">                        </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">6</span><span class="p">)))</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="s">"props"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">group</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">                </span><span class="n">key</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">key</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">LogicalType</span><span class="p">.</span><span class="na">string</span><span class="p">(),</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">8</span><span class="p">)),</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">                </span><span class="n">value</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">primitive</span><span class="p">(</span><span class="n">PhysicalType</span><span class="p">.</span><span class="na">INT64</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">col</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">9</span><span class="p">)))</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="p">.</span><span class="na">file</span><span class="p">(</span><span class="s">"photo"</span><span class="p">,</span><span class="w"> </span><span class="n">RepetitionType</span><span class="p">.</span><span class="na">OPTIONAL</span><span class="p">,</span><span class="w"> </span><span class="n">group</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">group</span><span class="p">.</span><span class="na">fieldId</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<p>A schema read from a file keeps the field ids of its elements: <code>SchemaNode.fieldId()</code> and <code>ColumnSchema.fieldId()</code> return them, or <code>null</code> for an element without one. A file written with that schema carries the same field ids.</p>
-<h3 id="logical-type-factories">Logical Type Factories<a class="headerlink" href="#logical-type-factories" title="Permanent link">&para;</a></h3>
-<p>An annotation is built with the <code>LogicalType</code> static factory of the same name. The parameterless factories return a shared instance.</p>
-<table>
-<thead>
-<tr>
-<th>Factory</th>
-<th>Annotation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>LogicalType.string()</code></td>
-<td><code>STRING</code> — UTF-8 encoded string</td>
-</tr>
-<tr>
-<td><code>LogicalType.enumType()</code></td>
-<td><code>ENUM</code> — enum stored as a UTF-8 string</td>
-</tr>
-<tr>
-<td><code>LogicalType.uuid()</code></td>
-<td><code>UUID</code> — 16-byte fixed-length byte array</td>
-</tr>
-<tr>
-<td><code>LogicalType.date()</code></td>
-<td><code>DATE</code> — days since the Unix epoch</td>
-</tr>
-<tr>
-<td><code>LogicalType.json()</code></td>
-<td><code>JSON</code> — JSON document stored as a UTF-8 string</td>
-</tr>
-<tr>
-<td><code>LogicalType.bson()</code></td>
-<td><code>BSON</code> — BSON document stored as a byte array</td>
-</tr>
-<tr>
-<td><code>LogicalType.interval()</code></td>
-<td><code>INTERVAL</code> — 12-byte fixed-length byte array (months, days, millis)</td>
-</tr>
-<tr>
-<td><code>LogicalType.float16()</code></td>
-<td><code>FLOAT16</code> — IEEE 754 half-precision, 2-byte fixed-length byte array</td>
-</tr>
-<tr>
-<td><code>LogicalType.unknown()</code></td>
-<td><code>UNKNOWN</code> — every value in the column is null</td>
-</tr>
-<tr>
-<td><code>LogicalType.list()</code></td>
-<td><code>LIST</code></td>
-</tr>
-<tr>
-<td><code>LogicalType.map()</code></td>
-<td><code>MAP</code></td>
-</tr>
-<tr>
-<td><code>LogicalType.intType(bitWidth, isSigned)</code></td>
-<td><code>INT_8</code> … <code>UINT_64</code> — <code>bitWidth</code> is 8, 16, 32 or 64</td>
-</tr>
-<tr>
-<td><code>LogicalType.decimal(precision, scale)</code></td>
-<td><code>DECIMAL(precision, scale)</code> — <code>precision</code> is positive and <code>scale</code> lies in <code>[0, precision]</code></td>
-</tr>
-<tr>
-<td><code>LogicalType.time(isAdjustedToUTC, unit)</code></td>
-<td><code>TIME</code> — <code>unit</code> is <code>TimeUnit.MILLIS</code>, <code>MICROS</code> or <code>NANOS</code></td>
-</tr>
-<tr>
-<td><code>LogicalType.timestamp(isAdjustedToUTC, unit)</code></td>
-<td><code>TIMESTAMP</code> — same units, over an <code>INT64</code> or a <code>FIXED_LEN_BYTE_ARRAY(12)</code></td>
-</tr>
-<tr>
-<td><code>LogicalType.variant(specVersion)</code></td>
-<td><code>VARIANT</code> — <code>specVersion</code> is <code>1</code>; the writer rejects a column carrying it</td>
-</tr>
-<tr>
-<td><code>LogicalType.geometry(crs)</code></td>
-<td><code>GEOMETRY</code> — <code>crs</code> defaults to <code>OGC:CRS84</code> when <code>null</code></td>
-</tr>
-<tr>
-<td><code>LogicalType.geography(crs, edgeInterpolation)</code></td>
-<td><code>GEOGRAPHY</code> — <code>edgeInterpolation</code> is an <code>EdgeInterpolationAlgorithm</code></td>
-</tr>
-<tr>
-<td><code>LogicalType.file()</code></td>
-<td><code>FILE</code> — annotates a group; declared with <code>file(name, repetition)</code>, and rejected on a column</td>
-</tr>
-<tr>
-<td><code>LogicalType.finiteVector(numElements)</code></td>
-<td><code>FINITE_VECTOR(numElements)</code> — annotates a group; declared with <code>finiteVector(...)</code>, and rejected on a column; <code>numElements</code> is positive</td>
-</tr>
-</tbody>
-</table>
-<p>Which Java value each annotation accepts is listed under <a href="#logical-types-and-row-setters">Logical Types and Row Setters</a>; a pairing of annotation and physical type the format does not define is rejected when the schema is built.</p>
+<p>The synthetic <code>list</code> and <code>key_value</code> groups, the root and the children of a <code>FILE</code> group carry no field id. The builder does not check that field ids are unique.</p>
+<p>A schema read from a file keeps its field ids, which <code>SchemaNode.fieldId()</code> and <code>ColumnSchema.fieldId()</code> return (<code>null</code> for a field without one). A file written with that schema carries the same ids.</p>
 <h2 id="writer-options">Writer Options<a class="headerlink" href="#writer-options" title="Permanent link">&para;</a></h2>
 <p>Write-time behaviour is configured with an immutable <code>WriterConfig</code>, passed to <code>ParquetFileWriter.create(out, schema, config)</code>. <code>WriterConfig.defaults()</code> returns the defaults, which the two-argument <code>create(out, schema)</code> uses.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">        </span><span class="p">.</span><span class="na">compression</span><span class="p">(</span><span class="n">Compression</span><span class="p">.</span><span class="na">zstd</span><span class="p">())</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">        </span><span class="p">.</span><span class="na">rowGroupBufferTargetBytes</span><span class="p">(</span><span class="mi">64L</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">        </span><span class="p">.</span><span class="na">columnEncoding</span><span class="p">(</span><span class="s">"temperature"</span><span class="p">,</span><span class="w"> </span><span class="n">ColumnEncoding</span><span class="p">.</span><span class="na">BYTE_STREAM_SPLIT</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">        </span><span class="p">.</span><span class="na">compression</span><span class="p">(</span><span class="n">Compression</span><span class="p">.</span><span class="na">zstd</span><span class="p">())</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="na">rowGroupBufferTargetBytes</span><span class="p">(</span><span class="mi">64L</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">        </span><span class="p">.</span><span class="na">columnEncoding</span><span class="p">(</span><span class="s">"temperature"</span><span class="p">,</span><span class="w"> </span><span class="n">ColumnEncoding</span><span class="p">.</span><span class="na">BYTE_STREAM_SPLIT</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
 <table>
 <thead>
@@ -3138,52 +2900,47 @@
 <tr>
 <td><code>pageTargetBytes(int)</code></td>
 <td><code>1 MiB</code></td>
-<td>Encoded bytes before a data page is cut, counting the values as the chunk's chosen encoding writes them, so a dictionary column is measured in indices. A ceiling: the page is cut before the record that would cross it, and only a single record larger than the whole target can breach it, a page holding whole records. Must be at least 4 bytes; a target above 1,073,741,819 bytes cuts at 1,073,741,819 bytes.</td>
+<td>Encoded bytes a data page holds at most. Only a single record larger than the target exceeds it, since a page holds whole records. Pages of a delta encoding or <code>ALP</code> come out smaller, their values being counted at the most they can take. At least 4.</td>
 </tr>
 <tr>
 <td><code>pageTargetRows(int)</code></td>
 <td><code>20,000</code></td>
-<td>Records before a data page is cut. A page holds whole records, so on a repeated column it counts records, not values. Sets how finely the page index lets a reader skip within a column chunk; it binds on columns whose values encode small, such as dictionary-encoded ones. Must be positive.</td>
+<td>Records a data page holds at most, which sets how finely the page index lets a reader skip within a column chunk. Must be positive.</td>
 </tr>
 <tr>
 <td><code>rowGroupTargetRows(long)</code></td>
 <td><code>1,048,576</code></td>
-<td>Records per row group: row groups hold exactly this many records apart from the last. Must be positive; a target above the structural ceiling of <code>Integer.MAX_VALUE - 9</code> records is that ceiling, so <code>Long.MAX_VALUE</code> means "cut on bytes alone".</td>
+<td>Records per row group. Must be positive. <code>Long.MAX_VALUE</code> cuts on bytes alone.</td>
 </tr>
 <tr>
 <td><code>rowGroupBufferTargetBytes(long)</code></td>
 <td><code>128 MiB</code></td>
-<td>Bytes the writer holds for the open row group before cutting it: level streams, dictionary indices, value stores and dictionaries. A row group passes it by at most one record. A row group is also cut before a repeated column's chunk would reach <code>Integer.MAX_VALUE - 8</code> values and nulls, or before any column chunk would pass <code>Integer.MAX_VALUE - 8</code> bytes of <code>BYTE_ARRAY</code> / <code>FIXED_LEN_BYTE_ARRAY</code> values, so a target above 2 GiB can yield smaller row groups. <code>Long.MAX_VALUE</code> means "cut on records alone", within those ceilings: what the writer holds then follows <code>rowGroupTargetRows</code>. See <a href="../../concepts/write-model/#memory-bounds">The Write Model</a>. Must be positive.</td>
+<td>Bytes the writer holds for the open row group before cutting it. This bounds the writer's memory, not the size of the row group in the file; see <a href="../../concepts/write-model/#memory-bounds">Memory bounds</a>. Must be positive. <code>Long.MAX_VALUE</code> cuts on records alone.</td>
 </tr>
 <tr>
 <td><code>compression(Compression)</code></td>
 <td><code>Compression.zstd()</code>, or <code>Compression.uncompressed()</code> when the ZSTD library is absent</td>
-<td>Codec each page body is compressed with, and its level. See <a href="#compression-codecs">Compression Codecs</a>.</td>
+<td>Codec of the page bodies, and its level. See <a href="#compression-codecs">Compression Codecs</a>.</td>
 </tr>
 <tr>
 <td><code>dataPageVersion(DataPageVersion)</code></td>
 <td><code>V1</code></td>
-<td>Header and layout of every data page. <code>V1</code> writes <code>DATA_PAGE</code>s, each body compressed whole. <code>V2</code> writes <code>DATA_PAGE_V2</code>s, which store the repetition and definition levels uncompressed ahead of the values, compress the values only where that makes them smaller, and state each page's row and null counts in its header. Dictionary pages are the same under either.</td>
+<td><code>V1</code> compresses each data page whole. <code>V2</code> stores the repetition and definition levels uncompressed and compresses the values only where that makes them smaller.</td>
 </tr>
 <tr>
 <td><code>defaultEncoding(ColumnEncoding)</code></td>
 <td><code>AUTO</code></td>
-<td>Encoding policy for every column without an override of its own.</td>
+<td>Encoding of every column without an override. See <a href="#encodings">Encodings</a>.</td>
 </tr>
 <tr>
 <td><code>columnEncoding(String, ColumnEncoding)</code></td>
 <td>—</td>
-<td>Encoding policy for one leaf column, overriding the file-wide default.</td>
+<td>Encoding of one leaf column.</td>
 </tr>
 <tr>
-<td><code>bloomFilter(String)</code></td>
-<td>—</td>
-<td>Writes a Bloom filter for one leaf column at a false-positive probability of <code>0.01</code>. A path naming no leaf column, or a <code>BOOLEAN</code> column, fails when the writer is created. See <a href="#bloom-filters">Bloom filters</a>.</td>
-</tr>
-<tr>
-<td><code>bloomFilter(String, double)</code></td>
-<td>—</td>
-<td>Writes a Bloom filter for one leaf column at the given false-positive probability. Must be strictly between 0 and 1.</td>
+<td><code>bloomFilter(String)</code>, <code>bloomFilter(String, double)</code></td>
+<td>none, <code>0.01</code></td>
+<td>Writes a Bloom filter for one leaf column other than a <code>BOOLEAN</code>, at the given false-positive probability. See <a href="#bloom-filters">Bloom filters</a>.</td>
 </tr>
 <tr>
 <td><code>statisticsTruncationLength(int)</code></td>
@@ -3193,165 +2950,82 @@
 <tr>
 <td><code>precisionLossPolicy(PrecisionLossPolicy)</code></td>
 <td><code>REJECT</code></td>
-<td>What the row-oriented layer does with a value carrying more precision than its column can hold.</td>
+<td>What <code>RowWriter</code> does with a value carrying more precision than its column holds. See <a href="#value-ranges">Value Ranges</a>.</td>
 </tr>
 <tr>
-<td><code>sortingColumns(SortingColumn...)</code>, <code>sortingColumns(List&lt;SortingColumn&gt;)</code></td>
+<td><code>sortingColumns(SortingColumn...)</code></td>
 <td>none</td>
-<td>The order every row group's rows are sorted in, recorded in each row group's metadata and checked as rows are written. See <a href="#sorted-rows">Sorted Rows</a>.</td>
+<td>The order the rows of every row group are in. See <a href="#sorted-rows">Sorted Rows</a>.</td>
 </tr>
 </tbody>
 </table>
-<p>A page is cut at whichever of the two page targets is reached first, and in any case at 2,147,483,638 values and nulls, the most a reader takes in one page; a single record holding more is a page of its own. A row group is cut at whichever of the two row-group targets is reached first.</p>
-<p>Each option has a getter that reads the configured value back: <code>pageTargetBytes()</code>, <code>pageTargetRows()</code>, <code>rowGroupTargetRows()</code>, <code>rowGroupBufferTargetBytes()</code>, <code>compression()</code>, <code>dataPageVersion()</code>, <code>statisticsTruncationLength()</code>, <code>precisionLossPolicy()</code>, <code>sortingColumns()</code>, for the two encoding setters, <code>defaultEncoding()</code> and <code>columnEncodings()</code>, and for the Bloom filter setters, <code>bloomFilters()</code>, a map from column path to probability. Every setter rejects <code>null</code>, and the numeric bounds above are checked when the option is set.</p>
+<p>A page, and a row group, is cut at whichever of its two targets is reached first. A row group passes a target by no more than one record; targets far above the defaults are capped by the most a page or column chunk can hold.</p>
+<p>Options that take a column name it by its <strong>dotted leaf path</strong> as the schema spells it, synthetic segments included: <code>readings.list.element</code>, not <code>readings</code>. A path matching no leaf column fails when the writer is created.</p>
 <h2 id="sorted-rows">Sorted Rows<a class="headerlink" href="#sorted-rows" title="Permanent link">&para;</a></h2>
-<p><code>sortingColumns</code> declares the order the rows of every row group are in: by the first column, rows equal there by the second, and so on. Each row group's metadata records the declaration as <code>sorting_columns</code>. A second call replaces the first.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import static</span><span class="w"> </span><span class="nn">dev.hardwood.metadata.SortingColumn.NullOrder.NULLS_LAST</span><span class="p">;</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">        </span><span class="p">.</span><span class="na">sortingColumns</span><span class="p">(</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">                </span><span class="n">SortingColumn</span><span class="p">.</span><span class="na">ascending</span><span class="p">(</span><span class="s">"vendor"</span><span class="p">,</span><span class="w"> </span><span class="n">NULLS_LAST</span><span class="p">),</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">                </span><span class="n">SortingColumn</span><span class="p">.</span><span class="na">descending</span><span class="p">(</span><span class="s">"pickup_ts"</span><span class="p">,</span><span class="w"> </span><span class="n">NULLS_LAST</span><span class="p">))</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+<p><code>sortingColumns</code> declares the order the rows of every row group are in: by the first column, rows equal there by the second, and so on. Each row group's metadata records the declaration as <code>sorting_columns</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import static</span><span class="w"> </span><span class="nn">dev.hardwood.metadata.SortingColumn.NullOrder.NULLS_LAST</span><span class="p">;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">        </span><span class="p">.</span><span class="na">sortingColumns</span><span class="p">(</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">                </span><span class="n">SortingColumn</span><span class="p">.</span><span class="na">ascending</span><span class="p">(</span><span class="s">"vendor"</span><span class="p">,</span><span class="w"> </span><span class="n">NULLS_LAST</span><span class="p">),</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">                </span><span class="n">SortingColumn</span><span class="p">.</span><span class="na">descending</span><span class="p">(</span><span class="s">"pickup_ts"</span><span class="p">,</span><span class="w"> </span><span class="n">NULLS_LAST</span><span class="p">))</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Factory</th>
-<th>Order</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>SortingColumn.ascending(String columnPath, NullOrder nullOrder)</code></td>
-<td>Least to greatest</td>
-</tr>
-<tr>
-<td><code>SortingColumn.descending(String columnPath, NullOrder nullOrder)</code></td>
-<td>Greatest to least</td>
-</tr>
-</tbody>
-</table>
-<p><code>NullOrder</code> is <code>NULLS_FIRST</code> or <code>NULLS_LAST</code>. A column is named by its dotted leaf path, as for <code>columnEncoding(String, ColumnEncoding)</code>.</p>
-<p>Values compare in their column's order, the order its statistics use:</p>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Order</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>INT32</code>, <code>INT64</code></td>
-<td>Signed; unsigned under an unsigned <code>INT</code> annotation</td>
-</tr>
-<tr>
-<td><code>FLOAT</code>, <code>DOUBLE</code>, <code>FLOAT16</code></td>
-<td>Numeric; <code>NaN</code> after every number, <code>-0.0</code> equal to <code>0.0</code></td>
-</tr>
-<tr>
-<td><code>BOOLEAN</code></td>
-<td><code>false</code> before <code>true</code></td>
-</tr>
-<tr>
-<td><code>DECIMAL</code> on <code>BYTE_ARRAY</code> or <code>FIXED_LEN_BYTE_ARRAY</code></td>
-<td>By the number it holds</td>
-</tr>
-<tr>
-<td>Other <code>BYTE_ARRAY</code>, <code>FIXED_LEN_BYTE_ARRAY</code></td>
-<td>Unsigned, byte by byte; a prefix before the values it starts</td>
-</tr>
-</tbody>
-</table>
-<p>The writer checks the order within each row group as rows are written. The first row that sorts before the row ahead of it fails the write, and the writer accepts no more rows. Under <code>RowWriter</code>, rows are checked when their staged batch is written, which can be a later <code>writeRow</code>, <code>endRowGroup()</code> or <code>close()</code>. A new row group starts the order again.</p>
-<p>When the writer is created, it rejects a sorting column that:</p>
-<ul>
-<li>names no leaf column of the schema;</li>
-<li>is repeated, or sits inside a list or map;</li>
-<li>has a type with no defined order: <code>INTERVAL</code>, <code>UNKNOWN</code>, <code>GEOMETRY</code> or <code>GEOGRAPHY</code>.</li>
-</ul>
-<p>The builder rejects a <code>null</code> entry and a column declared twice.</p>
+<p><code>NullOrder</code> is <code>NULLS_FIRST</code> or <code>NULLS_LAST</code>. Values compare in the order their column's statistics use: signed or unsigned by the annotation, a <code>DECIMAL</code> by its number, other binary values unsigned byte by byte, and <code>false</code> before <code>true</code>. <code>NaN</code> sorts after every number, and <code>-0.0</code> equals <code>0.0</code>.</p>
+<p>The writer checks the order as rows are written, and the first row out of order fails the write. Under <code>RowWriter</code> the failure can surface from a later <code>writeRow</code>, <code>endRowGroup()</code> or <code>close()</code>, since rows are written in batches.</p>
+<p>A sorting column must be a leaf column outside any list or map, of a type with a defined order: not <code>INTERVAL</code>, <code>UNKNOWN</code>, <code>GEOMETRY</code> or <code>GEOGRAPHY</code>.</p>
 <h2 id="encodings">Encodings<a class="headerlink" href="#encodings" title="Permanent link">&para;</a></h2>
-<p><code>ColumnEncoding</code> sets how a column's values are encoded, file-wide or per leaf column. <code>AUTO</code> leaves the choice to the writer; every other member names an encoding outright, and a column that names one builds no dictionary.</p>
+<p><code>ColumnEncoding</code> sets how a column's values are encoded, file-wide or per leaf column:</p>
 <table>
 <thead>
 <tr>
 <th>Policy</th>
+<th>Physical types</th>
 <th>What it writes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>AUTO</code></td>
-<td>Per column chunk, whichever of a dictionary or <code>PLAIN</code> is smaller, measured once the row group is buffered.</td>
+<td>all</td>
+<td>Per column chunk, whichever of a dictionary or <code>PLAIN</code> is smaller.</td>
 </tr>
 <tr>
 <td><code>PLAIN</code></td>
+<td>all</td>
 <td>Values as they are: fixed-width types little-endian, <code>BYTE_ARRAY</code> behind a 4-byte length prefix.</td>
 </tr>
 <tr>
 <td><code>DELTA_BINARY_PACKED</code></td>
-<td>Differences between neighbouring values, bit-packed per block. Suits sorted or slow-moving integers.</td>
-</tr>
-<tr>
-<td><code>DELTA_LENGTH_BYTE_ARRAY</code></td>
-<td>Lengths delta-encoded ahead of the values, cheaper than <code>PLAIN</code>'s per-value length prefix where the lengths are similar.</td>
-</tr>
-<tr>
-<td><code>DELTA_BYTE_ARRAY</code></td>
-<td>Each value carrying only what it does not share with the value before it. Suits sorted values with common prefixes.</td>
-</tr>
-<tr>
-<td><code>BYTE_STREAM_SPLIT</code></td>
-<td>A value's bytes scattered across one stream per byte position. Changes no page's size on its own; it changes how well the codec afterwards compresses floating-point data.</td>
-</tr>
-<tr>
-<td><code>ALP</code></td>
-<td>Floating-point values scaled to integers by a power of ten and bit-packed per block of 1024 values. Suits values with few decimal digits, such as prices and measurements; a value with more significant digits than its block keeps is stored as it is, at its width plus 2 bytes.</td>
-</tr>
-</tbody>
-</table>
-<p>An encoding is legal only for some physical types:</p>
-<table>
-<thead>
-<tr>
-<th>Policy</th>
-<th>Physical types</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>AUTO</code>, <code>PLAIN</code></td>
-<td>every writable type</td>
-</tr>
-<tr>
-<td><code>DELTA_BINARY_PACKED</code></td>
 <td><code>INT32</code>, <code>INT64</code></td>
+<td>Differences between neighbouring values, bit-packed. Suits sorted or slow-moving integers.</td>
 </tr>
 <tr>
 <td><code>DELTA_LENGTH_BYTE_ARRAY</code></td>
 <td><code>BYTE_ARRAY</code></td>
+<td>Lengths delta-encoded ahead of the values. Suits values of similar length.</td>
 </tr>
 <tr>
 <td><code>DELTA_BYTE_ARRAY</code></td>
 <td><code>BYTE_ARRAY</code>, <code>FIXED_LEN_BYTE_ARRAY</code></td>
+<td>Each value without the prefix it shares with the value before it. Suits sorted values with common prefixes.</td>
 </tr>
 <tr>
 <td><code>BYTE_STREAM_SPLIT</code></td>
 <td><code>INT32</code>, <code>INT64</code>, <code>FLOAT</code>, <code>DOUBLE</code>, <code>FIXED_LEN_BYTE_ARRAY</code></td>
+<td>A value's bytes spread over one stream per byte position. The size stays the same, but floating-point data then compresses better.</td>
 </tr>
 <tr>
 <td><code>ALP</code></td>
 <td><code>FLOAT</code>, <code>DOUBLE</code></td>
+<td>Values scaled to integers by a power of ten and bit-packed. Suits values with few decimal digits, such as prices and measurements.</td>
 </tr>
 </tbody>
 </table>
-<p>A policy naming a column whose type cannot carry it fails when the writer is created, including a file-wide <code>BYTE_STREAM_SPLIT</code> over a schema holding a <code>BYTE_ARRAY</code> column. A per-column override names the column by its <strong>dotted leaf path</strong> as the schema spells it, synthetic segments included: <code>readings.list.element</code>, not <code>readings</code>. A path matching no leaf column is rejected the same way.</p>
-<p><code>AUTO</code> never chooses <code>ALP</code>. The format specification marks <code>ALP</code> as Preview, and a column written with it can be read only by readers that implement it. The page cut charges each <code>ALP</code> value its width plus 2 bytes, the most a value can take, so an <code>ALP</code> page holds fewer values than a <code>PLAIN</code> page and stays within <code>pageTargetBytes</code>.</p>
-<p>No policy demands a dictionary; it is an outcome <code>AUTO</code> may arrive at. A <code>BOOLEAN</code> column is never dictionary-encoded, so <code>AUTO</code> resolves it to <code>PLAIN</code> whatever its values are.</p>
+<p>A policy naming a column of another type fails when the writer is created, a file-wide default included. A column that names an encoding builds no dictionary, and a <code>BOOLEAN</code> column never has one.</p>
+<p>The format specification marks <code>ALP</code> as Preview: only readers that implement it can read such a column, and <code>AUTO</code> never chooses it.</p>
 <h2 id="compression-codecs">Compression Codecs<a class="headerlink" href="#compression-codecs" title="Permanent link">&para;</a></h2>
-<p>A <code>Compression</code> names the codec and, for the codecs that have them, a level. Each written codec has a factory:</p>
+<p>A <code>Compression</code> names the codec and, for the codecs that have them, a level:</p>
 <table>
 <thead>
 <tr>
@@ -3407,14 +3081,14 @@
 </tr>
 </tbody>
 </table>
-<p><code>level(int)</code> on the factories of codecs with levels returns the codec at that level; a level outside the codec's range is rejected. A higher level writes a smaller file and takes longer to write; reading the file takes about as long at any level. The level is not recorded in the file.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">        </span><span class="p">.</span><span class="na">compression</span><span class="p">(</span><span class="n">Compression</span><span class="p">.</span><span class="na">zstd</span><span class="p">().</span><span class="na">level</span><span class="p">(</span><span class="mi">9</span><span class="p">))</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+<p>A higher level writes a smaller file and takes longer to write; reading the file takes about as long at any level.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">WriterConfig</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WriterConfig</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">        </span><span class="p">.</span><span class="na">compression</span><span class="p">(</span><span class="n">Compression</span><span class="p">.</span><span class="na">zstd</span><span class="p">().</span><span class="na">level</span><span class="p">(</span><span class="mi">9</span><span class="p">))</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<p><code>Compression.of(CompressionCodec)</code> returns a codec chosen at runtime at its default level. It rejects <code>LZ4</code> and <code>LZO</code>: <code>LZ4</code> files are read but not written, and <code>LZO</code> files are neither read nor written. A missing library fails when the writer is created rather than mid-file.</p>
+<p><code>Compression.of(CompressionCodec)</code> returns a codec chosen at runtime at its default level. <code>LZ4</code> and <code>LZO</code> are not written. A missing library fails when the writer is created.</p>
 <h2 id="physical-types-and-columnar-setters">Physical Types and Columnar Setters<a class="headerlink" href="#physical-types-and-columnar-setters" title="Permanent link">&para;</a></h2>
-<p>Every physical type Parquet defines is written except <code>INT96</code>, which is deprecated and rejected when the writer is created. Each <code>ColumnBatch</code> setter comes in four shapes: by index or name, all-present or nullable (a <code>Validity</code> or a <code>boolean[]</code> mask).</p>
+<p>Every physical type is written except <code>INT96</code>, which is deprecated. Each <code>ColumnBatch</code> setter addresses the column by index or name, and takes nulls as an optional <code>Validity</code> or <code>boolean[]</code> mask.</p>
 <table>
 <thead>
 <tr>
@@ -3461,9 +3135,9 @@
 </tr>
 </tbody>
 </table>
-<p>The columnar API takes physical values and converts nothing: a <code>STRING</code> column is written through <code>bytes(...)</code> as UTF-8, a <code>DATE</code> column through <code>ints(...)</code> as days since the Unix epoch. Nesting is described through <code>struct(path, Validity)</code>, <code>list(path, offsets[, Validity])</code> and <code>map(path, offsets[, Validity])</code>.</p>
+<p>The columnar API takes physical values and converts nothing: a <code>STRING</code> column is written as UTF-8 bytes, a <code>DATE</code> column as days since the Unix epoch. <code>struct</code>, <code>list</code>, <code>map</code> and <code>vector</code> describe nesting; see <a href="../../how-to/write-column-by-column/#nested-columns">Nested Columns</a>.</p>
 <h2 id="logical-types-and-row-setters">Logical Types and Row Setters<a class="headerlink" href="#logical-types-and-row-setters" title="Permanent link">&para;</a></h2>
-<p>The row-oriented layer takes physical values through the setter named for the type, and converts logical-type values to the column's physical representation, taking the same Java types the reader returns. The physical setters apply whatever the column's annotation is: an <code>INT32</code> column annotated <code>DATE</code> accepts <code>setDate</code> and <code>setInt</code> alike, the one taking a <code>LocalDate</code> and the other the epoch day it converts to.</p>
+<p>The row-oriented layer converts logical-type values to the column's physical representation, taking the same Java types the reader returns. The physical setters apply whatever the annotation: an <code>INT32</code> column annotated <code>DATE</code> takes <code>setDate</code> with a <code>LocalDate</code> and <code>setInt</code> with the epoch day.</p>
 <table>
 <thead>
 <tr>
@@ -3586,160 +3260,21 @@
 <td>any</td>
 <td>any</td>
 <td><code>setValue</code></td>
-<td>the form <code>getValue</code> returns, below</td>
+<td>the form <code>getValue</code> returns for the field's type</td>
 </tr>
 </tbody>
 </table>
-<p><code>ListBuilder</code> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, <code>addFile</code>, <code>addNull</code>, …, <code>addValue</code>.</p>
-<p>A <code>byte[]</code> handed to the row writer (<code>setBinary</code>, <code>addBinary</code>, <code>addBinaryKey</code>, <code>setBinaryValue</code>, or one of the <code>setValue</code> forms) is referenced, not copied. The record stays staged after <code>writeRow</code> returns, so do not modify the array until <code>endRowGroup()</code> or <code>close()</code> returns. The bulk list appends (<code>addInts</code>, <code>addFloats</code>, …) copy their arrays, which may be reused once the call returns.</p>
-<p><code>MapBuilder</code> writes an entry in two calls. An <code>addXKey</code> call (<code>addIntKey</code>, <code>addStringKey</code>, <code>addStructKey</code>, <code>addFileKey</code>, …, <code>addKey</code>) takes the key and returns a <code>MapBuilder.ValueStage</code>; one <code>setXValue</code> call on it (<code>setIntValue</code>, <code>setStringValue</code>, <code>setStructValue</code>, <code>setFileValue</code>, <code>setNullValue</code>, …, <code>setValue</code>) takes the value and returns the <code>MapBuilder</code>. <code>X</code> is the same set of types the <code>StructBuilder</code> setters take, and <code>addKey</code> / <code>setValue</code> take the forms <code>setValue</code> takes. The key is the first field of the map's <code>key_value</code> group and the value the second, whatever their names. A <code>null</code> key fails the record.</p>
-<table>
-<thead>
-<tr>
-<th>Call</th>
-<th>Fails when</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>addXKey</code></td>
-<td>the previous key's value is pending</td>
-</tr>
-<tr>
-<td><code>setXValue</code></td>
-<td>no key awaits a value, such as a second value for one key</td>
-</tr>
-<tr>
-<td>the filler returning</td>
-<td>the last key's value is pending</td>
-</tr>
-<tr>
-<td>any <code>MapBuilder</code> or <code>ValueStage</code> call from within one of the map's key or value fillers</td>
-<td>in every case</td>
-</tr>
-</tbody>
-</table>
-<p>A map whose <code>key_value</code> group holds only a key completes an entry with its key, and its <code>setXValue</code> calls fail.</p>
-<p><code>ListBuilder</code> also appends a whole array of primitives in one call. Each element of the array is appended in order, with the checks of the single-element form; an empty array appends nothing, and a <code>null</code> array is rejected. An array holds no null entry; <code>addNull()</code> appends one.</p>
-<table>
-<thead>
-<tr>
-<th>Element</th>
-<th><code>ListBuilder</code> bulk append</th>
-<th>Java type</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>BOOLEAN</code></td>
-<td><code>addBooleans</code></td>
-<td><code>boolean...</code></td>
-</tr>
-<tr>
-<td><code>INT32</code>, any annotation</td>
-<td><code>addInts</code></td>
-<td><code>int...</code></td>
-</tr>
-<tr>
-<td><code>INT64</code>, any annotation</td>
-<td><code>addLongs</code></td>
-<td><code>long...</code></td>
-</tr>
-<tr>
-<td><code>FLOAT</code>, <code>FLOAT16</code></td>
-<td><code>addFloats</code></td>
-<td><code>float...</code></td>
-</tr>
-<tr>
-<td><code>DOUBLE</code></td>
-<td><code>addDoubles</code></td>
-<td><code>double...</code></td>
-</tr>
-</tbody>
-</table>
-<p>A <code>FILE</code> group is set only through <code>setFile</code> / <code>addFile</code>; <code>setStruct</code> / <code>addStruct</code> on one throws. A group read from an existing file may declare fewer children, and a value setting a field the group has no child for is rejected. The columnar API writes a <code>FILE</code> group's children as ordinary columns, addressed as <code>photo.uri</code>, <code>photo.offset</code> and so on, and rejects a batch holding a present value that is not valid under the rules in <a href="../accessors/#file-groups">FILE groups</a>.</p>
-<p>A <code>FINITE_VECTOR</code> is set like any <code>LIST</code>. A non-null vector holding another number of elements than its length, an empty one included, is rejected, and so is an element of type <code>FLOAT</code>, <code>DOUBLE</code> or <code>FLOAT16</code> that is NaN or infinite. The row-oriented layer rejects the record; the columnar API rejects the batch.</p>
-<p>The columnar API also takes a <code>FINITE_VECTOR</code> without offsets, through <code>vector(path)</code> or <code>vector(path, nulls)</code>. Every vector then takes <code>n</code> consecutive values of the element column, a null one included, so vector <code>i</code> is the values <code>[i * n, (i + 1) * n)</code>. The values of a null vector are not written, but are checked like the others, so they hold values the column accepts, such as zeros. An element column whose value count is not a multiple of <code>n</code> is rejected.</p>
-<p>Timestamp columns split by <code>isAdjustedToUTC</code>, mirroring the reader's split between <code>getTimestamp</code> and <code>getLocalTimestamp</code>: using the wrong setter throws. Both APIs also accept every setter by field index; see <a href="../../how-to/write-row-by-row/#addressing-fields-by-index">Addressing fields by index</a>.</p>
-<p><code>setValue(String, Object)</code> and <code>setValue(int, Object)</code> take the value in the form <code>getValue</code> returns for the field's type and write it through that type's setter, with its checks. A <code>null</code> sets the field null; a value of any other Java type is rejected, and nothing is converted.</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th><code>setValue</code> takes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>BOOLEAN</code>, <code>INT32</code>, <code>INT64</code>, <code>FLOAT</code>, <code>DOUBLE</code></td>
-<td><code>Boolean</code>, <code>Integer</code>, <code>Long</code>, <code>Float</code>, <code>Double</code></td>
-</tr>
-<tr>
-<td><code>INT32</code> annotated <code>INT(8, true)</code> / <code>INT(16, true)</code></td>
-<td><code>Byte</code> / <code>Short</code></td>
-</tr>
-<tr>
-<td><code>STRING</code>, <code>ENUM</code>, <code>JSON</code></td>
-<td><code>String</code></td>
-</tr>
-<tr>
-<td><code>DATE</code>, <code>TIME</code>, <code>DECIMAL</code>, <code>UUID</code>, <code>INTERVAL</code></td>
-<td><code>LocalDate</code>, <code>LocalTime</code>, <code>BigDecimal</code>, <code>UUID</code>, <code>PqInterval</code></td>
-</tr>
-<tr>
-<td><code>TIMESTAMP(isAdjustedToUTC = true / false)</code></td>
-<td><code>Instant</code> / <code>LocalDateTime</code></td>
-</tr>
-<tr>
-<td><code>FLOAT16</code></td>
-<td><code>Float</code>, written as <code>setFloat</code> writes it</td>
-</tr>
-<tr>
-<td>other <code>BYTE_ARRAY</code>, <code>FIXED_LEN_BYTE_ARRAY</code></td>
-<td><code>byte[]</code></td>
-</tr>
-<tr>
-<td><code>FILE</code> group</td>
-<td><code>PqFile</code></td>
-</tr>
-<tr>
-<td>struct group, <code>LIST</code> or <code>FINITE_VECTOR</code>, <code>MAP</code></td>
-<td><code>PqStruct</code>, <code>PqList</code>, <code>PqMap</code></td>
-</tr>
-</tbody>
-</table>
-<p>A <code>PqStruct</code> is copied by name: each field the target struct declares takes the source's field of that name, a field the source lacks stays unset, and a source field the target does not declare is not written. A <code>PqList</code>'s elements and a <code>PqMap</code>'s entries are copied in order the same way. A <code>PqVariant</code> is rejected.</p>
-<p><code>ListBuilder.addValue(Object)</code> appends one element in the form <code>PqList.get</code> returns for the element type, which is the form <code>setValue</code> takes for a field of that type, and writes it through that type's <code>addX</code>, with its checks. A <code>null</code> appends a null element, as <code>addNull()</code> does; a value of any other Java type is rejected.</p>
-<p>A timestamp column's physical type sets the range of values it holds; its unit sets the precision on either:</p>
-<table>
-<thead>
-<tr>
-<th>Unit</th>
-<th><code>INT64</code> holds</th>
-<th><code>FIXED_LEN_BYTE_ARRAY(12)</code> holds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>MILLIS</code></td>
-<td>about 292 million years either side of 1970</td>
-<td>every <code>Instant</code> and <code>LocalDateTime</code></td>
-</tr>
-<tr>
-<td><code>MICROS</code></td>
-<td>about 292,000 years either side of 1970</td>
-<td>every <code>Instant</code> and <code>LocalDateTime</code></td>
-</tr>
-<tr>
-<td><code>NANOS</code></td>
-<td>1677-09-21T00:12:43.145224192 to 2262-04-11T23:47:16.854775807</td>
-<td>every <code>Instant</code> and <code>LocalDateTime</code></td>
-</tr>
-</tbody>
-</table>
-<p>A value outside the range of an <code>INT64</code> column is rejected under either <code>PrecisionLossPolicy</code>.</p>
+<p>Every setter also takes a field index in place of the name. The setter must fit the column: for a <code>TIMESTAMP</code>, <code>isAdjustedToUTC</code> decides between <code>setTimestamp</code> and <code>setLocalTimestamp</code>, as it does on the reader.</p>
+<ul>
+<li><a href="/api/dev/dev/hardwood/writer/ListBuilder.html"><code>ListBuilder</code></a> has the same set as <code>addInt</code>, <code>addString</code>, <code>addStruct</code>, …, <code>addValue</code>. <code>addInts</code>, <code>addLongs</code>, <code>addFloats</code>, <code>addDoubles</code> and <code>addBooleans</code> append a whole primitive array, which holds no nulls.</li>
+<li><a href="/api/dev/dev/hardwood/writer/MapBuilder.html"><code>MapBuilder</code></a> writes an entry as an <code>addXKey</code> call followed by one <code>setXValue</code> call, for the same types. A <code>null</code> key fails the record.</li>
+<li><a href="/api/dev/dev/hardwood/writer/StructBuilder.html"><code>setValue</code></a> converts nothing: a value in another form than <code>getValue</code> returns for the type is rejected. It copies a <code>PqStruct</code> by field name, and a <code>PqList</code> or <code>PqMap</code> in order. A <code>PqVariant</code> is rejected.</li>
+</ul>
+<p>A <code>byte[]</code> handed to the row writer is referenced, not copied: do not modify it until <code>endRowGroup()</code> or <code>close()</code> returns. The bulk list appends copy their arrays.</p>
+<p>A <code>FILE</code> group is set only through <code>setFile</code> / <code>addFile</code>. The columnar API writes its children as ordinary columns, addressed as <code>photo.uri</code>, <code>photo.offset</code> and so on. Both reject a value that is not valid under the rules in <a href="../accessors/#file-groups">FILE groups</a>.</p>
+<p>A <code>FINITE_VECTOR(n)</code> is set like any <code>LIST</code>. A non-null vector must hold exactly <code>n</code> elements. The columnar API also takes it through <code>vector(...)</code> without offsets: every vector, a null one included, then takes <code>n</code> consecutive values of the element column, and the values of a null vector must be ones the column accepts, such as zeros.</p>
 <h2 id="value-ranges">Value Ranges<a class="headerlink" href="#value-ranges" title="Permanent link">&para;</a></h2>
-<p>Some annotations narrow what their physical type may hold. Where one does, both write APIs reject a stored value outside that range, naming the offending row or field:</p>
+<p>Both write APIs reject a value outside the range its column's annotation declares:</p>
 <table>
 <thead>
 <tr>
@@ -3758,7 +3293,7 @@
 </tr>
 <tr>
 <td><code>TIME(unit, _)</code></td>
-<td><code>[0, one day in unit)</code> — the annotation defines the value as elapsed time after midnight</td>
+<td><code>[0, one day in unit)</code></td>
 </tr>
 <tr>
 <td><code>DECIMAL(p, s)</code></td>
@@ -3766,7 +3301,7 @@
 </tr>
 <tr>
 <td><code>UNKNOWN</code></td>
-<td>no value at all; every row must be null, so a column given values is set through a setter taking a null mask</td>
+<td>no value: every row must be null</td>
 </tr>
 <tr>
 <td><code>FLOAT</code>, <code>DOUBLE</code> or <code>FLOAT16</code> element of a <code>FINITE_VECTOR</code></td>
@@ -3774,10 +3309,9 @@
 </tr>
 </tbody>
 </table>
-<p>Every other annotation, <code>DATE</code>, <code>TIMESTAMP</code>, <code>INT(32)</code> and <code>INT(64)</code> included, admits every value of its physical type, and its column is not scanned per value. A large unsigned value is spelled as a negative, which is also how the reader returns it.</p>
-<p>Two checks are not annotations and always apply: a <code>FIXED_LEN_BYTE_ARRAY</code> value must be exactly the length the column declares, and a present value of a binary column must not be <code>null</code>. The value at a row a <code>Validity</code> marks null is never encoded, so it is never checked.</p>
-<p>An annotation over binary <em>content</em> is not a range, and the writer does not inspect it. A value passed to <code>bytes(...)</code> or <code>fixed(...)</code> is written as given, whether the column is annotated <code>STRING</code>, <code>ENUM</code>, <code>JSON</code>, <code>BSON</code>, <code>VARIANT</code>, <code>GEOMETRY</code> or <code>GEOGRAPHY</code>. Encoding a <code>STRING</code> column's values as UTF-8, and producing well-formed payloads under the others, is the caller's to do. Bytes that are not valid UTF-8 are written and read back as replacement characters rather than rejected. <code>StructBuilder.setString</code> takes a <code>String</code> and encodes it, so the row-oriented layer cannot produce that.</p>
-<p><code>PrecisionLossPolicy</code> governs <strong>precision</strong> only, and only on the row-oriented layer:</p>
+<p>Every other annotation admits every value of its physical type. An unsigned value above the signed maximum is given as the negative number with the same bits, which is also how the reader returns it. A <code>TIMESTAMP</code> in an <code>INT64</code> holds the range listed under <a href="../accessors/#timestamps-over-fixed_len_byte_array12">Timestamps over FIXED_LEN_BYTE_ARRAY(12)</a>. A <code>FIXED_LEN_BYTE_ARRAY</code> value must have exactly the declared length.</p>
+<p>The writer does not inspect binary content. The caller of <code>bytes(...)</code>, <code>fixed(...)</code> or <code>setBinary</code> provides valid UTF-8 for a <code>STRING</code> column and a well-formed payload for <code>JSON</code>, <code>BSON</code> or <code>GEOMETRY</code>; invalid UTF-8 is read back as replacement characters.</p>
+<p><code>PrecisionLossPolicy</code> governs <strong>precision</strong>, on the row-oriented layer:</p>
 <table>
 <thead>
 <tr>
@@ -3788,42 +3322,33 @@
 <tbody>
 <tr>
 <td><code>REJECT</code> (default)</td>
-<td>Reject a value carrying digits the column's unit or scale cannot hold, naming the field. A value that is exact at the column's unit or scale is written normally.</td>
+<td>Rejects a value carrying digits the column's unit or scale cannot hold.</td>
 </tr>
 <tr>
 <td><code>TRUNCATE</code></td>
-<td>Drop the digits that do not fit: a <code>TIME</code> / <code>TIMESTAMP</code> value is floored to the column's unit, a <code>DECIMAL</code> rescaled with <code>RoundingMode.DOWN</code>, a <code>FLOAT16</code> value written as the nearest half-precision value toward zero.</td>
+<td>Drops those digits: a <code>TIME</code> / <code>TIMESTAMP</code> is floored to the unit, a <code>DECIMAL</code> or <code>FLOAT16</code> moves toward zero.</td>
 </tr>
 <tr>
 <td><code>ROUND</code></td>
-<td>Write the nearest value the column holds, a value halfway between two going to the even one: a <code>TIME</code> / <code>TIMESTAMP</code> value rounded to the column's unit, a <code>DECIMAL</code> rescaled with <code>RoundingMode.HALF_EVEN</code>, a <code>FLOAT16</code> value written as the nearest half-precision value, as <code>Float.floatToFloat16</code> converts it.</td>
+<td>Writes the nearest value the column holds, a tie going to the even one.</td>
 </tr>
 </tbody>
 </table>
-<p>A value the column cannot represent at all, such as a <code>LocalDate</code> beyond the <code>INT32</code> day range, an unscaled decimal wider than the declared precision or a <code>FLOAT16</code> value of magnitude 65536 or more, is rejected under every policy. So is a value <code>ROUND</code> carries past the column's range: <code>99.995</code> into a <code>DECIMAL(4, 2)</code>, a time of day that rounds to 24:00, a <code>FLOAT16</code> value of magnitude 65520 or more. A <code>FLOAT16</code> value below the smallest half-precision value is a precision loss: <code>TRUNCATE</code> writes it as a zero of its sign, and <code>ROUND</code> does so up to half the smallest value, that half included.</p>
+<p>A value the column cannot represent at all, such as a decimal wider than the declared precision or a <code>FLOAT16</code> value of magnitude 65536 or more, is rejected under every policy. So is a value <code>ROUND</code> carries past the range, such as <code>99.995</code> into a <code>DECIMAL(4, 2)</code> or a <code>FLOAT16</code> value of magnitude 65520 or more.</p>
 <h2 id="statistics-written">Statistics Written<a class="headerlink" href="#statistics-written" title="Permanent link">&para;</a></h2>
-<p>Every column chunk carries <code>null_count</code>. <code>min</code> / <code>max</code> are computed under the column's <code>ColumnOrder</code> during encoding and written to the preferred <code>min_value</code> / <code>max_value</code> fields; the deprecated <code>min</code> / <code>max</code> fields are not written.</p>
+<p>Every column chunk carries:</p>
 <ul>
-<li><strong>Bounds are omitted where their order is undefined.</strong> A column annotated <code>INTERVAL</code>, <code>UNKNOWN</code>, <code>VARIANT</code>, <code>GEOMETRY</code>, <code>GEOGRAPHY</code>, <code>LIST</code> or <code>MAP</code> writes its null count alone. An all-null chunk has no bounds to write either.</li>
-<li><strong>Truncation.</strong> <code>BYTE_ARRAY</code> bounds longer than <code>statisticsTruncationLength</code> are truncated and flagged inexact (<code>is_min_value_exact</code> / <code>is_max_value_exact</code> = <code>false</code>). A column annotated <code>STRING</code>, <code>ENUM</code> or <code>JSON</code> is truncated at a character boundary, so its bounds are valid UTF-8. Fixed-width types write those flags as <code>true</code>.</li>
-<li><strong><code>nan_count</code></strong> is written for every <code>FLOAT</code>, <code>DOUBLE</code> and <code>FLOAT16</code> chunk, including when it is zero. No other type writes the field.</li>
-<li><strong><code>distinct_count</code></strong> is written where the chunk still knows its cardinality exactly: any chunk under <code>AUTO</code> that interned its values to the end, whichever encoding the flush-time comparison then chose, and any <code>BOOLEAN</code> chunk, which knows its cardinality without a dictionary. It is absent for any other chunk written under a named encoding, and for one that stopped interning part-way (see <a href="../../concepts/write-model/#how-the-writer-picks-an-encoding">How the Writer Picks an Encoding</a>).</li>
+<li><strong><code>null_count</code></strong>, and <strong><code>min_value</code> / <code>max_value</code></strong> under the column's <code>ColumnOrder</code>. The bounds are omitted for an all-null chunk and for a type without a defined order: <code>INTERVAL</code>, <code>UNKNOWN</code>, <code>VARIANT</code>, <code>GEOMETRY</code>, <code>GEOGRAPHY</code>, <code>LIST</code> and <code>MAP</code>. A <code>BYTE_ARRAY</code> bound longer than <code>statisticsTruncationLength</code> is truncated, for text at a character boundary, and flagged inexact.</li>
+<li><strong><code>nan_count</code></strong>, on <code>FLOAT</code>, <code>DOUBLE</code> and <code>FLOAT16</code> columns.</li>
+<li><strong><code>distinct_count</code></strong>, where the writer knows it exactly: for most chunks under <code>AUTO</code> and every <code>BOOLEAN</code> chunk.</li>
+<li><strong><code>encoding_stats</code></strong>, the page count per page type and encoding. With it a reader can prune a row group on a chunk's dictionary.</li>
+<li><strong><code>SizeStatistics</code></strong>, where there is something to count: level histograms for nested and repeated columns, and the size of a <code>BYTE_ARRAY</code> column's values.</li>
 </ul>
-<p>Every column chunk also carries <code>encoding_stats</code>: its page count per page type and encoding. A dictionary-encoded chunk lists one <code>PLAIN</code> dictionary page and all of its data pages as <code>RLE_DICTIONARY</code>, so a reader can prune its row group on the dictionary for an <code>eq</code> or <code>in</code> predicate (see <a href="../../how-to/query-controls/">Query Controls</a>). Any other chunk lists its data pages under the one value encoding it was written in.</p>
-<p>A column chunk carries <code>SizeStatistics</code> where it has something to count: its repetition level histogram where the column is repeated, its definition level histogram where the column's maximum definition level is 2 or more, and for a <code>BYTE_ARRAY</code> column the bytes of its values without their length prefixes.</p>
-<p>Every file carries a page index, written between the last row group and the footer:</p>
-<ul>
-<li><strong><code>OffsetIndex</code></strong>, for every column chunk: the location of each data page and the first record it holds, and for a <code>BYTE_ARRAY</code> column the bytes of the page's values without their length prefixes. Every page starts at a record boundary.</li>
-<li><strong><code>ColumnIndex</code></strong>, for every column chunk whose bounds can be stated: each page's <code>min</code> / <code>max</code> under the same rules as the chunk statistics, its null count, whether it holds only nulls, its <code>NaN</code> count for <code>FLOAT</code>, <code>DOUBLE</code> and <code>FLOAT16</code>, its level histograms where the chunk's <code>SizeStatistics</code> carries them, and whether the pages' bounds ascend or descend. A column without an order writes none, nor does a floating-point column chunk with a page whose values are all <code>NaN</code>. Where no truncated <code>max</code> exists, a page's <code>max</code> is written whole.</li>
-</ul>
-<p>The <code>GeospatialStatistics</code> of a <code>GEOMETRY</code> or <code>GEOGRAPHY</code> column are not written. <a href="../../how-to/geospatial/">Bounding-box pushdown</a> prunes row groups from that last field, so it prunes nothing in a file Hardwood produced.</p>
+<p>Every file carries a page index: an <code>OffsetIndex</code> for every column chunk, and a <code>ColumnIndex</code> with each page's bounds and null count for every chunk whose bounds can be stated.</p>
+<p><code>GeospatialStatistics</code> are not written, so <a href="../../how-to/geospatial/">bounding-box pushdown</a> prunes nothing in a file Hardwood produced.</p>
 <h3 id="bloom-filters">Bloom filters<a class="headerlink" href="#bloom-filters" title="Permanent link">&para;</a></h3>
-<p>To let <code>eq</code> and <code>in</code> predicates on a high-cardinality column skip row groups, add a Bloom filter for the column with <code>bloomFilter(...)</code> (see <a href="#writer-options">Writer Options</a>). The column then carries a split-block Bloom filter in every row group. <a href="../../concepts/parquet-layout/#bloom-filters-skipping-on-equality">Bloom filters: skipping on equality</a> describes which columns benefit and what a filter costs.</p>
-<ul>
-<li><strong>Contents.</strong> Every non-null value of the column chunk, hashed with XXH64 over its bytes as stored: <code>INT32</code> and <code>FLOAT</code> as 4 little-endian bytes, <code>INT64</code> and <code>DOUBLE</code> as 8, <code>BYTE_ARRAY</code> without its length prefix, <code>FIXED_LEN_BYTE_ARRAY</code> as is. <code>FLOAT</code> and <code>DOUBLE</code> values are hashed over their raw bits, so <code>-0.0</code> and <code>0.0</code> are distinct values, as are <code>NaN</code>s with different bits.</li>
-<li><strong>Size.</strong> About 1.2 bytes per distinct value of the chunk at the default probability of <code>0.01</code>, rounded up to a power of two between 32 bytes and 128 MiB. Every chunk gets a filter whatever its encoding, an all-null chunk included.</li>
-<li><strong>Placement.</strong> All filters of the file are written together after the last row group, before the page index, with <code>bloom_filter_offset</code> and <code>bloom_filter_length</code> set on each column chunk.</li>
-</ul>
+<p><code>bloomFilter(...)</code> writes a split-block Bloom filter for the column in every row group, whatever the chunk's encoding. <code>eq</code> and <code>in</code> predicates on the column can then skip row groups. A filter takes about 1.2 bytes per distinct value of the chunk at the default probability, rounded up to a power of two and at most 128 MiB. <a href="../../concepts/parquet-layout/#bloom-filters-skipping-on-equality">Bloom filters: skipping on equality</a> describes which columns benefit.</p>
+<p><code>FLOAT</code> and <code>DOUBLE</code> values are hashed over their raw bits, so <code>-0.0</code> and <code>0.0</code> are distinct values, as are <code>NaN</code>s with different bits.</p>
 <h2 id="file-metadata">File Metadata<a class="headerlink" href="#file-metadata" title="Permanent link">&para;</a></h2>
 <p>Two footer fields are set on the <code>ParquetFileWriter</code> itself, at any point until <code>close()</code> writes the footer: the file's key-value metadata and its <code>created_by</code> identifier.</p>
 <table>
@@ -3848,37 +3373,32 @@
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">keyValueMetadata</span><span class="p">(</span><span class="s">"ARROW:schema"</span><span class="p">,</span><span class="w"> </span><span class="n">encodedArrowSchema</span><span class="p">);</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">columnWriter</span><span class="p">().</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">));</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">keyValueMetadata</span><span class="p">(</span><span class="s">"row.count"</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="p">.</span><span class="na">valueOf</span><span class="p">(</span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">));</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">keyValueMetadata</span><span class="p">(</span><span class="s">"ARROW:schema"</span><span class="p">,</span><span class="w"> </span><span class="n">encodedArrowSchema</span><span class="p">);</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">columnWriter</span><span class="p">().</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">));</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">keyValueMetadata</span><span class="p">(</span><span class="s">"row.count"</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="p">.</span><span class="na">valueOf</span><span class="p">(</span><span class="n">values</span><span class="p">.</span><span class="na">length</span><span class="p">));</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="key-value-metadata">Key-value metadata<a class="headerlink" href="#key-value-metadata" title="Permanent link">&para;</a></h3>
-<p><code>key_value_metadata</code> is application-defined: Parquet does not interpret it, and the writer validates nothing beyond requiring a key. It is where <code>ARROW:schema</code>, the pandas descriptor, <code>org.apache.spark.sql.parquet.row.metadata</code> and the table-format stamps live.</p>
-<p>Entries reach the file in the order they were added. A <code>null</code> value writes a key carrying no value, which the format allows and which is what a reader reports as a <code>null</code>, so the map <code>FileMetaData.keyValueMetadata()</code> returns can be passed straight to <code>keyValueMetadata(Map)</code> to reproduce another file's metadata exactly. A file given no entries carries no <code>key_value_metadata</code> field at all.</p>
-<p>Reading the field back is covered in <a href="../../how-to/metadata/">Read File Metadata</a>.</p>
+<p><code>key_value_metadata</code> is application-defined, and the writer requires only that a key is not <code>null</code>. It holds entries such as <code>ARROW:schema</code>, the pandas descriptor and <code>org.apache.spark.sql.parquet.row.metadata</code>.</p>
+<p>Entries reach the file in the order they were added. A <code>null</code> value writes a key without a value. The map a reader returns from <code>FileMetaData.keyValueMetadata()</code> can be passed to <code>keyValueMetadata(Map)</code> to reproduce another file's metadata.</p>
 <h3 id="the-written-footer">The written footer<a class="headerlink" href="#the-written-footer" title="Permanent link">&para;</a></h3>
-<p>After <code>close()</code> has published the file, <code>getFileMetaData()</code> returns the <code>FileMetaData</code> it wrote: the row count, the row groups with their column chunks' offsets, sizes and statistics, the schema and the key-value metadata, as a reader of the file sees them. Before <code>close()</code>, and after a failed write, a failed <code>close()</code> or <code>abort()</code>, <code>getFileMetaData()</code> fails. The file's length in bytes is the destination's <code>OutputFile.length()</code>, which likewise fails until the file is published.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">);</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">writer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">columnWriter</span><span class="p">().</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">));</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="p">}</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">FileMetaData</span><span class="w"> </span><span class="n">written</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">writer</span><span class="p">.</span><span class="na">getFileMetaData</span><span class="p">();</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="kt">long</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">written</span><span class="p">.</span><span class="na">numRows</span><span class="p">();</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="kt">long</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
+<p>After <code>close()</code> has published the file, <code>getFileMetaData()</code> returns the <code>FileMetaData</code> it wrote, as a reader of the file sees it, and <code>OutputFile.length()</code> the file's length in bytes. Both fail when no file was published.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">ParquetFileWriter</span><span class="w"> </span><span class="n">writer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileWriter</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">schema</span><span class="p">);</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">writer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="n">writer</span><span class="p">.</span><span class="na">columnWriter</span><span class="p">().</span><span class="na">writeBatch</span><span class="p">(</span><span class="n">batch</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">batch</span><span class="p">.</span><span class="na">ints</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">));</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">}</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">FileMetaData</span><span class="w"> </span><span class="n">written</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">writer</span><span class="p">.</span><span class="na">getFileMetaData</span><span class="p">();</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="kt">long</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">written</span><span class="p">.</span><span class="na">numRows</span><span class="p">();</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="kt">long</span><span class="w"> </span><span class="n">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">out</span><span class="p">.</span><span class="na">length</span><span class="p">();</span>
 </code></pre></div>
 <h3 id="created_by"><code>created_by</code><a class="headerlink" href="#created_by" title="Permanent link">&para;</a></h3>
-<p>The default identifier follows the convention Parquet readers parse, naming the library, its version and the build it came from:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>hardwood version &lt;version&gt; (build &lt;commit&gt;)
-</code></pre></div>
-<p><code>ParquetFileWriter.DEFAULT_CREATED_BY</code> holds it. <code>createdBy(String)</code> replaces it; readers that key compatibility workarounds off this field expect the <code>&lt;app&gt; version &lt;version&gt; (build &lt;hash&gt;)</code> shape, and a bare application name is rejected by some of them.</p>
+<p>The default identifier, <code>ParquetFileWriter.DEFAULT_CREATED_BY</code>, is <code>hardwood version &lt;version&gt; (build &lt;commit&gt;)</code>. Keep that shape in a replacement: readers use this field to work around bugs of specific writers, and some reject a bare application name.</p>
 <h2 id="ending-a-row-group">Ending a Row Group<a class="headerlink" href="#ending-a-row-group" title="Permanent link">&para;</a></h2>
-<p><code>ParquetFileWriter.endRowGroup()</code> writes the open row group, so the next record starts a new one. Records staged by <code>rowWriter()</code> are written into the row group being closed. When no record was written since the last row group closed, it writes nothing.</p>
-<p>The row-group targets close row groups as well; a row group ends at a target or at a call, whichever comes first. A row group closed by a call is written exactly as one a target closes after the same records.</p>
-<p><code>endRowGroup()</code> and <code>close()</code> fail when called from inside a <code>writeBatch</code> or <code>writeRow</code> filler. Any exception from <code>endRowGroup()</code> fails the writer.</p>
+<p><code>ParquetFileWriter.endRowGroup()</code> writes the open row group, records staged by <code>rowWriter()</code> included, so the next record starts a new one. It writes nothing when no record was written since the last row group closed. The row-group targets close row groups as well.</p>
+<p><code>endRowGroup()</code> and <code>close()</code> fail when called from inside a <code>writeBatch</code> or <code>writeRow</code> filler.</p>
 <h2 id="writer-threads">Writer Threads<a class="headerlink" href="#writer-threads" title="Permanent link">&para;</a></h2>
-<p>Each batch's values are copied into the row group's column chunks in parallel, and at each row-group flush the column chunks are encoded and compressed in parallel, on the threads of a <code>HardwoodContext</code> and on the thread that called the write. Under a codec other than <code>UNCOMPRESSED</code> and with more than one available processor, the pages of one chunk are also compressed in parallel. The chunks are written in schema order. The file is byte-identical to one written on a single thread.</p>
+<p>The writer copies values, encodes and compresses column chunks in parallel, on the threads of a <code>HardwoodContext</code> and on the calling thread. The file is byte-identical to one written on a single thread. A <code>ParquetFileWriter</code> is driven from one thread at a time.</p>
 <table>
 <thead>
 <tr>
@@ -3889,15 +3409,14 @@
 <tbody>
 <tr>
 <td><code>create(out, schema)</code>, <code>create(out, schema, config)</code></td>
-<td>The writer creates a context with one thread per available processor when it first needs one: on its first write of more than one column with more than one available processor, otherwise on its first flush of more than one column, or of one column under a codec other than <code>UNCOMPRESSED</code> with more than one available processor. It closes the context on <code>close()</code> or <code>abort()</code></td>
+<td>A context of the writer's own, with one thread per available processor, created when first needed and closed with the writer</td>
 </tr>
 <tr>
 <td><code>create(out, schema, context)</code>, <code>create(out, schema, context, config)</code></td>
-<td>The threads of <code>context</code>, and on a context of zero threads (<code>HardwoodContext.create(0)</code>) the calling thread alone. The caller closes <code>context</code> after the writer; one context can serve several writers and readers</td>
+<td>The threads of <code>context</code>; on a context of zero threads (<code>HardwoodContext.create(0)</code>), the calling thread alone. The caller closes <code>context</code> after the writer; one context can serve several writers and readers</td>
 </tr>
 </tbody>
 </table>
-<p>A schema of one column is copied on the calling thread alone, and encoded on it alone under <code>UNCOMPRESSED</code> or with one available processor. With one available processor, values are copied on the calling thread alone. A <code>ParquetFileWriter</code> is still driven from one thread at a time.</p>
 <h2 id="finishing-and-abandoning-a-file">Finishing and Abandoning a File<a class="headerlink" href="#finishing-and-abandoning-a-file" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3925,8 +3444,8 @@
 </tr>
 </tbody>
 </table>
-<p>The writer fails when <code>ColumnWriter.writeBatch</code>, <code>RowWriter.writeRow</code> or <code>endRowGroup</code> throws, whatever the exception: a batch or record rejected by the checks under <a href="#rejected-input">Rejected Input</a>, an exception thrown by the filler, a destination <code>IOException</code> or a codec failure. <code>RowWriter.tryWriteRow</code> fails the writer only on the exceptions described under <a href="#rowwriteresult"><code>RowWriteResult</code></a>. A failed writer rejects further writes; <code>keyValueMetadata</code> and <code>createdBy</code> stay callable until <code>close()</code>.</p>
-<p>A failure while <code>close()</code> finishes or publishes the file discards the output as well, and <code>close()</code> throws it. When the output cannot be discarded, <code>abort()</code> and <code>close()</code> on a failed writer throw the <code>IOException</code>; a failure while finishing or publishing carries it as a suppressed exception.</p>
+<p>The writer fails when <code>ColumnWriter.writeBatch</code>, <code>RowWriter.writeRow</code> or <code>endRowGroup</code> throws, whatever the exception, one thrown by the filler included. <code>RowWriter.tryWriteRow</code> returns some rejections instead; see <a href="#rowwriteresult"><code>RowWriteResult</code></a>. A failed writer rejects further writes.</p>
+<p>A failure while <code>close()</code> finishes or publishes the file discards the output as well, and <code>close()</code> throws it. When the output cannot be discarded, <code>abort()</code> and <code>close()</code> throw an <code>IOException</code>, or attach it as suppressed to the failure already being thrown.</p>
 <h2 id="rowwriteresult"><code>RowWriteResult</code><a class="headerlink" href="#rowwriteresult" title="Permanent link">&para;</a></h2>
 <p><code>RowWriter.tryWriteRow</code> returns one of two members:</p>
 <table>
@@ -3943,13 +3462,12 @@
 </tr>
 <tr>
 <td><code>Rejected(fieldPath, message)</code></td>
-<td>The record was not staged, and the staged batch is unchanged. <code>fieldPath</code> is the schema path the message names; <code>message</code> is the full text <code>writeRow</code> throws for the same rejection.</td>
+<td>The record was not staged, and the writer accepts more. <code>message</code> is the text <code>writeRow</code> throws for the same rejection.</td>
 </tr>
 </tbody>
 </table>
-<p>A rejection that depends on the value handed over becomes <code>Rejected</code>, such as a value outside the range its annotation declares, a value the column cannot hold under the configured <code>PrecisionLossPolicy</code>, or a <code>REQUIRED</code> field left unset or set null.</p>
-<p>A filler may also catch the exception of a builder call itself, under <code>writeRow</code> as well. The field or entry the call was for is then not set, even if a nested call such as <code>setStruct</code> or <code>addStruct</code> failed part-way: the field can be set to another value, and the entry is not in the list. A map's key whose value was rejected still needs a value. What the failing filler set on an outer builder stays set. A field left unset is written as null, or fails the record if it is <code>REQUIRED</code>.</p>
-<p>Every other failure throws and fails the writer, as it does under <code>writeRow</code>: a defect in the calling code, such as an unknown field name or a setter that does not fit the field, an exception thrown by the filler, or a failure while a completed batch is written.</p>
+<p>A rejection that depends on the value becomes <code>Rejected</code>: a value the column cannot hold, or a <code>REQUIRED</code> field left unset or set null. Every other failure throws and fails the writer, such as an unknown field name, a setter that does not fit the field, or an exception thrown by the filler.</p>
+<p>A filler may also catch the exception of a builder call itself, under <code>writeRow</code> as well. The field or list entry the call was for is then not set, and can be set to another value.</p>
 <h2 id="rejected-input">Rejected Input<a class="headerlink" href="#rejected-input" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3961,35 +3479,40 @@
 <tbody>
 <tr>
 <td><code>UnsupportedOperationException</code></td>
-<td>Something the format allows and the writer does not produce, such as a schema with no columns, an <code>INT96</code> column, the <code>LZ4</code> or <code>LZO</code> codec, or a <a href="#schema-shapes">schema shape</a> outside what it writes. For a codec whose library is missing, the message names the dependency to add</td>
+<td>Something the format allows and the writer does not produce, such as an <code>INT96</code> column, the <code>LZ4</code> codec or some <a href="#schema-shapes">schema shapes</a>, or a codec whose library is missing; the message then names the dependency to add</td>
 </tr>
 <tr>
 <td><code>IllegalArgumentException</code></td>
-<td>The input does not fit the schema, the schema is one the format does not allow, or a configuration value lies outside what it accepts, such as a <code>MAP</code> key that is not <code>REQUIRED</code>, a <code>MAP</code> entry of more than two fields, a setter that does not fit the column's type, a column left unset or set twice, a value outside the range its annotation declares, a <code>REQUIRED</code> field a record leaves unset, a row out of the declared sort order, or a compression level outside the codec's range</td>
+<td>The input does not fit the schema, the format does not allow the schema, or a configuration value is out of range</td>
 </tr>
 <tr>
 <td><code>IndexOutOfBoundsException</code></td>
-<td>A leaf-column index outside <code>[0, leaf column count)</code> on a <code>ColumnBatch</code> setter, or a field index outside <code>[0, getFieldCount())</code> on a <code>StructBuilder</code> setter</td>
+<td>A column or field index that does not exist</td>
 </tr>
 <tr>
 <td><code>IllegalStateException</code></td>
-<td>A call the writer's state does not allow at that point, such as a write after <code>close()</code> or after the writer has failed, using both write APIs on one file, using a <code>ColumnBatch</code> after it has been submitted, or a <code>MapBuilder</code> call out of order (<a href="#logical-types-and-row-setters">Logical Types and Row Setters</a>)</td>
+<td>A call the writer's state does not allow, such as a write after <code>close()</code> or after the writer has failed, or using both write APIs on one file</td>
 </tr>
 <tr>
 <td><code>IOException</code></td>
-<td>The destination cannot be created, written, or finalized; an in-memory file would pass <code>Integer.MAX_VALUE - 8</code> bytes</td>
+<td>The destination cannot be created, written or finalized</td>
 </tr>
 <tr>
 <td><code>ParquetWriteException</code></td>
-<td>The file could not be produced for a reason that is neither the caller's input nor the destination: a compression codec that rejects a page body. Unchecked</td>
+<td>The file could not be produced for a reason that is neither the input nor the destination, such as a codec that fails on a page. Unchecked</td>
 </tr>
 </tbody>
 </table>
 <h3 id="schema-shapes">Schema Shapes<a class="headerlink" href="#schema-shapes" title="Permanent link">&para;</a></h3>
-<p>Repetition is writable wherever a <code>LIST</code> or <code>MAP</code> annotation accounts for it. An annotated group is <code>REQUIRED</code> or <code>OPTIONAL</code> and holds exactly one <code>REPEATED</code> entry, which for a <code>MAP</code> is a group of <code>key</code> and <code>value</code>. That admits the canonical three-level <code>LIST</code> and two-level <code>MAP</code> layouts <code>FileSchema.builder</code> declares, and the legacy two-level lists a schema read from an existing file may carry: <code>LIST { repeated element }</code>, whose entry is the element, and <code>LIST { repeated group element { … } }</code>, whose entry is an element struct.</p>
-<p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields, more than two fields, or a key that is not <code>REQUIRED</code>, a <code>FILE</code> group with no children, and a <code>VARIANT</code> group whose children are not <code>metadata</code>, <code>value</code> and an optional <code>typed_value</code> are rejected as well. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
-<p>The row API reaches a list's values through an element node below the entry, which the legacy two-level lists do not have, so <code>rowWriter()</code> refuses those two shapes and <code>columnWriter()</code> writes them. <code>rowWriter()</code> also requires sibling field names to be unique, which the <code>ColumnBatch</code> indices and dotted paths do not, and refuses a list, a map or an <code>OPTIONAL</code> struct whose dotted path is also the path of another field, such as a list <code>b</code> in a struct <code>a</code> beside a column named <code>a.b</code>.</p>
-<p>A column's maximum definition level and maximum repetition level must each be at most 255. A schema nested deeper is rejected when the writer is created.</p>
+<p>A schema read from an existing file can hold shapes <code>FileSchema.builder</code> does not declare. The writer checks every schema when it is created:</p>
+<ul>
+<li>A <code>REPEATED</code> field is written only as the entry of a <code>LIST</code> or <code>MAP</code> group.</li>
+<li>Legacy two-level lists, whose repeated entry is the element itself, are written by <code>columnWriter()</code> and refused by <code>rowWriter()</code>.</li>
+<li>A map's key must be <code>REQUIRED</code>. A map may have a key and no value.</li>
+<li>A <code>VARIANT</code> group is written by <code>columnWriter()</code> through its child columns: <code>metadata</code>, <code>value</code> and, where shredded, <code>typed_value</code>.</li>
+<li><code>rowWriter()</code> requires sibling fields to have distinct names, and a list, a map or an <code>OPTIONAL</code> struct to have a dotted path no other field has.</li>
+<li>The maximum definition and repetition level of a column are each at most 255.</li>
+</ul>
 
 
 
@@ -4039,8 +3562,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

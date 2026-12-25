@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1839,6 +1867,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/s3/" class="md-nav__link">
         
   
@@ -2294,11 +2350,10 @@
 field, a list, a map, or any combination), those flat arrays need extra structure to say which
 leaf values belong to which record, and where the nulls and empty containers sit. The <strong>layer
 model</strong> is how <code>ColumnReader</code> expresses that structure without boxing or per-row objects. For
-worked code against it, see <a href="../../how-to/column-reader/">Column-Oriented Reading</a>.</p>
+worked code against it, see <a href="../../how-to/column-reader/">Read Column by Column</a>.</p>
 <div class="admonition example">
 <p class="admonition-title">Try it yourself</p>
-<p>Want to run it or explore the capabilities yourself?
-<a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/layer-model"><strong>Layer Model</strong></a> counts list
+<p><a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/layer-model"><strong>Layer Model</strong></a> counts list
 and map items from offsets without materializing rows, and
 <a href="https://github.com/hardwood-hq/hardwood-examples/tree/main/nested-data"><strong>Nested Data</strong></a> reads the
 same shapes through the Row API.</p>
@@ -2454,8 +2509,7 @@ which the same rules give one step past the innermost layer.</p>
 </tr>
 </tbody>
 </table>
-<p>Maps report as <code>REPEATED</code>, since the layer enum does not distinguish map-shape from list-shape; consult
-<code>getColumnSchema()</code> if you need that distinction.</p>
+<p>Maps report as <code>REPEATED</code>, like lists; <code>isMap()</code> and <code>isList()</code> on the group's <code>SchemaNode.GroupNode</code> tell them apart.</p>
 <h2 id="how-schema-nodes-map-to-layers">How schema nodes map to layers<a class="headerlink" href="#how-schema-nodes-map-to-layers" title="Permanent link">&para;</a></h2>
 <p>Because layers follow logical structure, the physical group nodes of a schema do not map one-to-one
 onto layers: a <code>LIST</code> or <code>MAP</code> is encoded as an annotated outer group wrapping a synthetic <code>repeated
@@ -2477,10 +2531,8 @@ above resolve any schema unambiguously. Take a <code>contacts</code> column whos
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>      required byte_array name  ────►  leaf
 </code></pre></div>
 <p><code>getLayerCount()</code> is <code>2</code>, with kinds <code>[REPEATED, STRUCT]</code>. The list's own nullability is not a
-separate layer: a null <code>contacts</code> is recorded in <code>getLayerValidity(0)</code> of the <code>REPEATED</code> layer, giving the
-same layer shape a <code>required</code> list would have, differing only in that validity. Layer 1 is the
-<code>element</code> struct, which carries validity but no offsets, so <code>getLayerOffsets(1)</code> throws <code>Layer 1 is
-STRUCT, not REPEATED</code>.</p>
+separate layer: a null <code>contacts</code> is recorded in <code>getLayerValidity(0)</code> of the <code>REPEATED</code> layer. Layer 1 is
+the <code>element</code> struct, which carries validity but no offsets.</p>
 <h2 id="logical-element-versus-physical-encoding">Logical element versus physical encoding<a class="headerlink" href="#logical-element-versus-physical-encoding" title="Permanent link">&para;</a></h2>
 <p>Schema <em>navigation</em> follows the same logical-over-physical split as layers.
 <code>SchemaNode.GroupNode.getListElement()</code> returns a list's <strong>logical</strong> element (<em>what</em> the element
@@ -2543,8 +2595,8 @@ physical tree instead, walk <code>children()</code>.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

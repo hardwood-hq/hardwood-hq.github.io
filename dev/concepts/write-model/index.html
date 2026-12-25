@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1856,6 +1884,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/s3/" class="md-nav__link">
         
   
@@ -2324,38 +2380,37 @@
 
 -->
 <h1 id="the-write-model">The Write Model<a class="headerlink" href="#the-write-model" title="Permanent link">&para;</a></h1>
-<p>Reading a Parquet file is random access over bytes that already exist: the footer says where everything is, and the reader jumps to the parts it wants. Writing inverts that. The output size is unknown until the file is finished, the container is laid out for forward-only production, and every offset a reader will need is only known once the bytes it describes have been written.</p>
+<p>A Parquet file is produced front to back: its size is unknown until it is finished, and every offset a reader needs is known only once the bytes it describes have been written.</p>
 <h2 id="forward-only-footer-last">Forward-only, footer-last<a class="headerlink" href="#forward-only-footer-last" title="Permanent link">&para;</a></h2>
-<p>A Parquet file is written front to back and never seeked backward:</p>
+<p>The parts of the file are written in this order:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>PAR1 | &lt;row group 0 pages&gt; | &lt;row group 1 pages&gt; | … | &lt;Bloom filters&gt; | &lt;page index&gt; | FileMetaData | &lt;footer length&gt; | PAR1
 </code></pre></div>
-<p>The <code>FileMetaData</code> footer carries the schema and every page and column-chunk offset, and it can only be serialized once those offsets are known, so it goes last. The writer maintains a running byte position, records offsets as it streams pages out, and emits the accumulated metadata at the end. Each page's bounds and location go into the page index, which is written for the whole file just before the footer, after the Bloom filters of the columns configured to carry one.</p>
+<p>The <code>FileMetaData</code> footer carries the schema and every page and column-chunk offset, so it goes last. The page index and the Bloom filters are written for the whole file just before it.</p>
 <ul>
-<li><strong>A file is valid only after <code>close()</code> returns.</strong> Before that, the destination holds pages without a footer, and no reader can open it. A writer abandoned mid-way leaves nothing readable.</li>
-<li><strong>A failure leaves nothing behind.</strong> When the writer cannot finish, it discards what it has written; see <a href="../../how-to/write-failures/">Handle Write Failures</a>. <code>RowWriter.tryWriteRow</code> rejects a record without failing the writer. The local backend writes to a temporary sibling path and renames atomically on close, so a reader never observes a half-written file at the target path.</li>
-<li><strong>The destination is a sequential sink.</strong> <code>OutputFile</code> is <code>create</code> / <code>write</code> / <code>position</code> / <code>close</code> / <code>discard</code>, with no seeking and no size known ahead of time. <code>close()</code> publishes the file and <code>discard()</code> throws it away; the writer calls exactly one of them. Once the file is published, <code>length()</code> returns its size.</li>
+<li><strong>A file is valid only after <code>close()</code> returns.</strong> Before that, the destination holds pages without a footer, and no reader can open it.</li>
+<li><strong>A failure leaves nothing behind.</strong> When the writer cannot finish, it discards what it has written; see <a href="../../how-to/write-failures/">Handle Write Failures</a>. A local file is written to a temporary sibling path and renamed on close, so a reader never observes a half-written file at the target path.</li>
+<li><strong>The destination is a sequential sink.</strong> An <code>OutputFile</code> takes bytes in order, with no seeking and no size known ahead of time, and either publishes the file or throws it away.</li>
 </ul>
 <h2 id="memory-bounds">Memory bounds<a class="headerlink" href="#memory-bounds" title="Permanent link">&para;</a></h2>
-<p>The writer encodes a whole row group in memory before writing it, since a column chunk's metadata is known only once its bytes are encoded, and then lets it go. What it needs therefore follows the row-group targets, not the size of the file:</p>
+<p>A column chunk's metadata is known only once its bytes are encoded, so the writer holds a whole row group in memory, writes it, and lets it go. What it needs follows the row-group targets, not the size of the file:</p>
 <ul>
-<li><strong>Where <code>rowGroupBufferTargetBytes</code> cuts</strong>, as it does at the default targets for records holding more than about 128 bytes, a writer needs two to two and a half times the target in heap on top of what the application holds: about 320 MiB at the default 128 MiB, measured on a 1,000-column table and on nested records. Writes of wide records with the default settings, in a JVM holding nothing else, failed with an <code>OutOfMemoryError</code> at a 384 MiB maximum heap and succeeded at 512 MiB. Lower the target to write in a smaller heap.</li>
-<li><strong>Where <code>rowGroupTargetRows</code> cuts</strong>, a writer holds the row target times what a record holds, and needs about twice that in heap. Per column, a record holds a byte for each level stream and, for its value, 4 bytes of index while the column is building its dictionary, plus a dictionary entry of two to three times the value's width for a value not seen before; once the column has given its dictionary up, the value's width.</li>
-<li><strong>Each writer</strong> holds its own row group, so writers in one JVM need the sum of what each needs.</li>
-<li><strong>The page index and Bloom filters</strong> are held until <code>close()</code> and grow with the file: per data page a location and two bounds, and per row group, for each column with a Bloom filter, about 1.2 bytes per distinct value at the default false-positive probability, rounded up to a power of two. While a flush builds the filter of a column that wrote no dictionary, it holds up to about 2.4 bytes per non-null value, at most 128 MiB.</li>
-<li><strong>A schema with many columns for its target</strong> starts above the target, each column's buffers having a minimum size: for <code>INT64</code> columns, past about 12,000 columns at the default target, about 1,500 at 16 MiB and about 100 at 1 MiB. Measured, 50,000 columns hold about 560 MiB before the first record.</li>
+<li><strong>Where <code>rowGroupBufferTargetBytes</code> cuts</strong>, a writer needs two to two and a half times the target in heap, on top of what the application holds: about 320 MiB at the default 128 MiB. A JVM writing wide records with the defaults runs out of memory at a maximum heap of 384 MiB, and needs about 512 MiB. Records holding more than about 128 bytes reach this target first at the defaults. Lower it to write in a smaller heap.</li>
+<li><strong>Where <code>rowGroupTargetRows</code> cuts</strong>, a writer holds that many records, and needs about twice their size in heap.</li>
+<li><strong>Several writers in one JVM</strong> need the sum of what each needs.</li>
+<li><strong>The page index and Bloom filters</strong> are held until <code>close()</code> and grow with the file.</li>
+<li><strong>A schema with many columns for its target</strong> starts above the target, each column's buffers having a minimum size: from about 100 <code>INT64</code> columns at 1 MiB, 1,500 at 16 MiB and 12,000 at the default.</li>
 </ul>
-<p>A row group passes <code>rowGroupBufferTargetBytes</code> by at most one record, since a record cannot be split across row groups.</p>
 <h2 id="where-the-boundaries-fall">Where the boundaries fall<a class="headerlink" href="#where-the-boundaries-fall" title="Permanent link">&para;</a></h2>
-<p>Batches and records are <em>arrival</em> units. Pages, column chunks and row groups are <em>layout</em> units. The writer maps one to the other, and the caller does not see the seam: a batch's values are distributed into per-column buffers, the row group is flushed once what those hold reaches the row-group target, and its pages are cut as it is written out. A batch larger than the row group is split at the boundary.</p>
-<p>Submitting one large batch and streaming a thousand small ones therefore produce the same file. Layout is set by the targets, and each governs something different:</p>
+<p>Batches and records are <em>arrival</em> units. Pages, column chunks and row groups are <em>layout</em> units. Submitting one large batch and streaming a thousand small ones produce the same file: a batch's values go into per-column buffers, and the row group is written once those reach a target.</p>
+<p>Each target governs something different:</p>
 <ul>
-<li><strong>Page size</strong> governs read granularity: a page is the unit a reader decompresses to reach any value in it, so smaller pages prune finer and cost more metadata. A page also holds at most <code>pageTargetRows</code> records, so a column whose values encode small still has pages for the page index to prune by. Under a delta encoding, whose width depends on the values, the cut charges the width the type would have taken <code>PLAIN</code>, so those pages land below the target.</li>
-<li><strong>Row-group rows</strong> governs split sizing and row-group-level pruning, and defaults to 1,048,576. A row group is self-contained, so it is the boundary a file partitions on across separate readers, and it is the granularity at which a reader skips on column-chunk statistics. It does not govern how much of the read runs in parallel: Hardwood decodes <em>pages</em> concurrently within a row group, so parallelism is bounded by pages and columns rather than by banding. Unlike a byte target it needs no estimate and does not vary with the data.</li>
+<li><strong>Page size</strong> governs read granularity: a page is the unit a reader decompresses to reach any value in it, so smaller pages prune finer and cost more metadata. The cap of <code>pageTargetRows</code> records gives a column whose values encode small enough pages for the page index to prune by.</li>
+<li><strong>Row-group rows</strong> governs split sizing and row-group-level pruning. A row group is self-contained, so it is the boundary a file partitions on across separate readers, and the granularity at which a reader skips on column-chunk statistics. It does not limit how much of a read runs in parallel, since Hardwood decodes <em>pages</em> concurrently within a row group.</li>
 <li><strong>Row-group buffer bytes</strong> is the memory bound above: the bytes the writer holds for the open row group.</li>
 </ul>
-<p>A row group holds at most <code>Integer.MAX_VALUE - 9</code> records whatever the targets say. It is cut earlier where a repeated column's chunk would reach its structural ceiling of <code>Integer.MAX_VALUE - 8</code> values and nulls, or where any column chunk would pass <code>Integer.MAX_VALUE - 8</code> bytes of <code>BYTE_ARRAY</code> / <code>FIXED_LEN_BYTE_ARRAY</code> values. These ceilings only cut under a <code>rowGroupBufferTargetBytes</code> above 2 GiB, where they yield more row groups rather than a failed write; a single record that passes one on its own is rejected. Neither is the size the row group takes on disk: that is smaller by whatever the encoding and the codec win, which is a property of the data. A dictionary-encoded column reaches the file as indices, and the codec then compresses those. Measure one file and scale the setting if a particular on-disk size is what you need.</p>
+<p>None of these is the size a row group takes on disk, which the encoding and the codec decide. To reach a particular size, measure one file and scale the setting.</p>
 <h3 id="boundaries-the-caller-places">Boundaries the caller places<a class="headerlink" href="#boundaries-the-caller-places" title="Permanent link">&para;</a></h3>
-<p>The targets cut on counts, so a row group's edges fall wherever the counts run out, regardless of what the records hold. <code>endRowGroup()</code> lets the caller cut where the data itself changes, which is what row-group pruning and splitting key on:</p>
+<p>The targets cut wherever the counts run out, whatever the records hold. <code>endRowGroup()</code> lets the caller cut where the data itself changes, which is what row-group pruning and splitting key on:</p>
 <ul>
 <li><strong>At a key change in sorted data.</strong> A target cut mid-key leaves that key in two row groups. Cutting where the key changes gives each row group its own key values, so an equality on the key reads exactly the row groups holding that key.</li>
 <li><strong>At a partition value change.</strong> Each row group then holds one value of the partition column: a filter on it skips every other row group by its statistics, and a reader that splits the file by row group processes one partition per split.</li>
@@ -2363,9 +2418,9 @@
 </ul>
 <p>The targets keep cutting as well, and a row group ends at whichever comes first.</p>
 <h2 id="how-the-writer-picks-an-encoding">How the writer picks an encoding<a class="headerlink" href="#how-the-writer-picks-an-encoding" title="Permanent link">&para;</a></h2>
-<p>Under the default <code>AUTO</code> policy, the writer buffers the row group and then, knowing what the chunk holds, compares the size of a dictionary page plus an index stream against the same values written <code>PLAIN</code>, and takes the smaller. The choice is per column chunk, so the same column may be dictionary-encoded in one row group and <code>PLAIN</code> in the next as its cardinality changes.</p>
-<p>A chunk is encoded one way throughout: no chunk mixes a dictionary with <code>PLAIN</code> overflow pages, and no dictionary page is written for a chunk that ends up <code>PLAIN</code>. And naming an encoding explicitly opts out of the comparison entirely: that column builds no dictionary in any row group of the file.</p>
-<p>The deciding gives up early where it can. A chunk stops interning once two checks in a row predict, from how fast its distinct values are growing, that a dictionary would lose to <code>PLAIN</code> by the time the row group is cut, which keeps a high-cardinality column from hashing a whole row group's values into a table that is then thrown away. The first check comes at a quarter of the values the chunk is expected to hold, between 1,024 and 8,192 values, so the chunks of a wide schema are checked too, and the next ones each time the values the chunk holds double. A chunk given up whose values turn out to repeat enough for a dictionary to win is interned again when the row group is written, and keeps its dictionary where it wins. A chunk also gives its dictionary up once it reaches 805,306,368 entries, the most its hash table can index. A chunk given up either way and not interned again is written <code>PLAIN</code>, and these are the only ones under <code>AUTO</code> that cannot state their <code>distinct_count</code>. A dictionary is otherwise limited only by what the chunk holds, which is counted against <code>rowGroupBufferTargetBytes</code> like everything else the writer retains; a dictionary whose page body would pass <code>Integer.MAX_VALUE - 8</code> bytes is not chosen.</p>
+<p>Under the default <code>AUTO</code> policy, the writer buffers the row group, compares the size of a dictionary page plus its indices against the same values written <code>PLAIN</code>, and takes the smaller. The choice is per column chunk, so the same column may be dictionary-encoded in one row group and <code>PLAIN</code> in the next as its cardinality changes.</p>
+<p>A chunk is encoded one way throughout: it never mixes a dictionary with <code>PLAIN</code> overflow pages. Naming an encoding explicitly opts the column out of the comparison, and it builds no dictionary in any row group.</p>
+<p>The writer stops building a dictionary early once the values seen so far predict that it would lose to <code>PLAIN</code>. This keeps a high-cardinality column from building a large dictionary that is then thrown away. A dictionary has no size limit of its own: its memory counts against <code>rowGroupBufferTargetBytes</code> like everything else the writer holds.</p>
 <h2 id="further-reading">Further reading<a class="headerlink" href="#further-reading" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../how-to/write-row-by-row/">Write Row by Row</a> and <a href="../../how-to/write-column-by-column/">Write Column by Column</a> — the two write APIs.</li>
@@ -2422,8 +2477,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>

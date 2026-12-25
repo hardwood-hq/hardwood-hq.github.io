@@ -1192,6 +1192,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../how-to/reuse-footers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reuse Parsed Footers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../how-to/verify-a-release/" class="md-nav__link">
         
   
@@ -1717,6 +1745,34 @@
     
   
     Query Controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../column-reader/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Column Readers
   
 
     
@@ -2284,15 +2340,15 @@
 </tr>
 <tr>
 <td><code>StaleMetadataException</code></td>
-<td>An <code>IOException</code>: the footer the context's <code>MetadataSource</code> supplied does not describe the file being read. Raised before any data of that file is read, by <code>open</code>/<code>openAll</code> for the first file and by the call that reaches a later file. The file is intact; evicting the footer the source served for it and opening a new reader reads it afresh. <code>fileName()</code> names the file, <code>check()</code> the check that failed (<code>IDENTITY</code> or <code>TRAILER</code>), and <code>sourceIdentity()</code> and <code>fileIdentity()</code> the identity of the file the footer was read from and of the file being read, each empty where that file has none (see <a href="../../how-to/metadata/#reuse-a-parsed-footer-across-readers">Reuse a parsed footer across readers</a>)</td>
+<td>An <code>IOException</code>: the footer the context's <code>MetadataSource</code> supplied does not describe the file being read. Raised before any data of that file is read, by <code>open</code>/<code>openAll</code> for the first file and by the call that reaches a later file. The file is intact; evicting the footer the source served for it and opening a new reader reads it afresh. <code>fileName()</code> names the file, <code>check()</code> the check that failed (<code>IDENTITY</code> or <code>TRAILER</code>), and <code>sourceIdentity()</code> and <code>fileIdentity()</code> the identity of the file the footer was read from and of the file being read, each empty where that file has none (see <a href="../../how-to/reuse-footers/">Reuse Parsed Footers</a>)</td>
 </tr>
 <tr>
 <td><code>ParquetReadException</code></td>
-<td>They arrived and are not valid Parquet: part of the file is corrupt or breaks the format, such as a footer that does not parse, a page that fails its checksum, or a value outside what its type allows. Raised when the read reaches the invalid part (on open, when building a reader, or when reading the value), so what the read returned before that point was read normally. An S3 object or a file read over HTTP that was replaced since it was opened fails the same way where the server's responses show it (see <a href="../s3/#footer-pre-fetch">Footer pre-fetch</a>; opening the file again reads the new version). When the context's <code>MetadataSource</code> supplied the file's footer, the file may have been rewritten since that footer was read, in a way the checks behind <code>StaleMetadataException</code> do not detect; the message then says so, and evicting that footer and opening a new reader reads the file afresh. A read that would need more memory than the maximum heap usually fails the same way before allocating it, and can run out of memory instead; the message names the bytes needed and the limit. Unchecked</td>
+<td>They arrived and are not valid Parquet: part of the file is corrupt or breaks the format, such as a footer that does not parse, a page that fails its checksum, or a value outside what its type allows. Raised when the read reaches the invalid part (on open, when building a reader, or when reading the value), so what the read returned before that point was read normally. An S3 object or a file read over HTTP that was replaced since it was opened fails the same way where the server's responses show it (see <a href="../s3/#object-identity">Object identity</a>; opening the file again reads the new version). When the context's <code>MetadataSource</code> supplied the file's footer, the file may have been rewritten since that footer was read, in a way the checks behind <code>StaleMetadataException</code> do not detect; the message then says so, and evicting that footer and opening a new reader reads the file afresh. A read that would need more memory than the maximum heap usually fails the same way before allocating it, and can run out of memory instead; the message names the bytes needed and the limit. Unchecked</td>
 </tr>
 <tr>
 <td><code>SchemaIncompatibleException</code></td>
-<td>A <code>ParquetReadException</code> for a multi-file read: a file whose schema differs from the first file's in a column the read uses (see <a href="../../how-to/multi-file/">Read multiple files</a>)</td>
+<td>A <code>ParquetReadException</code> for a multi-file read: a file whose schema differs from the first file's in a column the read uses (see <a href="../../how-to/multi-file/">Read Multiple Files as One Dataset</a>)</td>
 </tr>
 <tr>
 <td><code>UnsupportedOperationException</code></td>
@@ -2412,8 +2468,8 @@ the schema path of the offending group or column, not the file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2bc599d92c16370833dea194f5b1bc257d1ed9cd" target="_blank" rel="noopener">
-      2bc599d9
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f0e2e6dbc3e2e0a3e25f71cb6c1d1e86144912a4" target="_blank" rel="noopener">
+      f0e2e6db
     </a>
   
 </div>
