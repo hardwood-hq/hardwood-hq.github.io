@@ -2323,7 +2323,7 @@
 </tr>
 <tr>
 <td><code>IndexOutOfBoundsException</code></td>
-<td>A field index outside <code>[0, getFieldCount())</code> on <code>getFieldName(int)</code>, on a <code>RowReader</code> or on a <code>PqStruct</code>, a column index outside <code>[0, getColumnCount())</code> on <code>ColumnReaders.getColumnReader(int)</code>, or a layer index outside <code>[0, getLayerCount())</code> on a <code>ColumnReader</code></td>
+<td>A field index outside <code>[0, getFieldCount())</code> on <code>getFieldName(int)</code>, on a <code>RowReader</code> or on a <code>PqStruct</code>, a column index outside <code>[0, getColumnCount())</code> on <code>ColumnReaders.getColumnReader(int)</code>, or a layer index outside <code>[0, getLayerCount())</code> on a <code>ColumnReader</code>; or a <code>RowReader</code> accessor other than a primitive, list, map, Variant or <code>FILE</code> accessor called before the first <code>next()</code> or after <code>hasNext()</code> returned <code>false</code></td>
 </tr>
 <tr>
 <td><code>NoSuchElementException</code></td>
@@ -2331,7 +2331,7 @@
 </tr>
 <tr>
 <td><code>IllegalStateException</code></td>
-<td>The call came at a point the object's state does not allow, such as a <code>ColumnReader</code> accessor before <code>nextBatch()</code>, building a reader from a closed <code>ParquetFileReader</code>, or building a reader on a thread of the <code>HardwoodContext</code> it reads with; or a <code>MetadataSource</code> or <code>S3CredentialsProvider</code> broke its contract by returning <code>null</code></td>
+<td>The call came at a point the object's state does not allow, such as a <code>RowReader</code> primitive, list, map, Variant or <code>FILE</code> accessor before the first <code>next()</code> or after <code>hasNext()</code> returned <code>false</code>, a <code>ColumnReader</code> accessor before <code>nextBatch()</code>, building a reader from a closed <code>ParquetFileReader</code>, or building a reader on a thread of the <code>HardwoodContext</code> it reads with; or a <code>MetadataSource</code> or <code>S3CredentialsProvider</code> broke its contract by returning <code>null</code></td>
 </tr>
 <tr>
 <td><code>VariantTypeException</code></td>
@@ -2412,8 +2412,8 @@ the schema path of the offending group or column, not the file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/5f7ead135de6f562dbde92aceb0a00e5e6a58caa" target="_blank" rel="noopener">
-      5f7ead13
+    <a href="https://github.com/hardwood-hq/hardwood/tree/fcdee81aaea92c4a0ad9ad5b43515216fe227568" target="_blank" rel="noopener">
+      fcdee81a
     </a>
   
 </div>

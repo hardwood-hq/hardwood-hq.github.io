@@ -190,9 +190,15 @@ call failed and left the read unable to go on</dd>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">next</span>()
    throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
-<div class="block">Advance to the next row. Must be called before accessing row data.
+<div class="block"><p>Advance to the next row. Must be called before accessing row data.
 Call <a href="#hasNext()"><code>hasNext()</code></a> before every <code>next()</code>: <code>next()</code> does not load rows
-itself.</div>
+itself.</p>
+<p>Read a row's values after <code>next()</code> and before the <code>hasNext()</code> that follows it. Before the
+first <code>next()</code>, and once <code>hasNext()</code> has loaded another batch or returned <code>false</code>, the
+reader has no current row, and an accessor of the field's own type throws: the primitive
+accessors and <code>getList</code>, <code>getMap</code>, <code>getVariant</code> and <code>getFile</code> throw
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>, the others <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IndexOutOfBoundsException.html" title="class or interface in java.lang" class="external-link"><code>IndexOutOfBoundsException</code></a>.</p>
+</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/NoSuchElementException.html" title="class or interface in java.util" class="external-link">NoSuchElementException</a></code> - if no row is available to <code>next()</code>
