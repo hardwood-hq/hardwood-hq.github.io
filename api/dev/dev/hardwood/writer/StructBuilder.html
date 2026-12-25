@@ -142,7 +142,8 @@ each index costs one string comparison per field and turns that into a failure.<
 it is <code>REQUIRED</code>; <a href="#setNull(java.lang.String)"><code>setNull(String)</code></a> states the same thing explicitly, and a <code>null</code> value handed
 to any of the object-typed setters does too. Setting the same field twice within one
 scope, naming a field the schema does not have, or using a setter that does not fit the
-field's declared type all throw at the call.</p>
+field's declared type all throw at the call. A call that throws leaves its field unset, a
+nested one included, so a filler that catches the exception can set another value.</p>
 <p>The builder is valid only inside the lambda it was passed to. A retained one used while no
 scope of its field is open throws <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>.</p>
 <p>This interface is not meant to be implemented outside Hardwood.</p>

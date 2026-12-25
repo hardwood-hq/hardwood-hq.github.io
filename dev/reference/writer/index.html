@@ -3948,6 +3948,7 @@
 </tbody>
 </table>
 <p>A rejection that depends on the value handed over becomes <code>Rejected</code>, such as a value outside the range its annotation declares, a value the column cannot hold under the configured <code>PrecisionLossPolicy</code>, or a <code>REQUIRED</code> field left unset or set null.</p>
+<p>A filler may also catch the exception of a builder call itself, under <code>writeRow</code> as well. The field or entry the call was for is then not set, even if a nested call such as <code>setStruct</code> or <code>addStruct</code> failed part-way: the field can be set to another value, and the entry is not in the list. A map's key whose value was rejected still needs a value. What the failing filler set on an outer builder stays set. A field left unset is written as null, or fails the record if it is <code>REQUIRED</code>.</p>
 <p>Every other failure throws and fails the writer, as it does under <code>writeRow</code>: a defect in the calling code, such as an unknown field name or a setter that does not fit the field, an exception thrown by the filler, or a failure while a completed batch is written.</p>
 <h2 id="rejected-input">Rejected Input<a class="headerlink" href="#rejected-input" title="Permanent link">&para;</a></h2>
 <table>
@@ -3987,7 +3988,7 @@
 <h3 id="schema-shapes">Schema Shapes<a class="headerlink" href="#schema-shapes" title="Permanent link">&para;</a></h3>
 <p>Repetition is writable wherever a <code>LIST</code> or <code>MAP</code> annotation accounts for it. An annotated group is <code>REQUIRED</code> or <code>OPTIONAL</code> and holds exactly one <code>REPEATED</code> entry, which for a <code>MAP</code> is a group of <code>key</code> and <code>value</code>. That admits the canonical three-level <code>LIST</code> and two-level <code>MAP</code> layouts <code>FileSchema.builder</code> declares, and the legacy two-level lists a schema read from an existing file may carry: <code>LIST { repeated element }</code>, whose entry is the element, and <code>LIST { repeated group element { … } }</code>, whose entry is an element struct.</p>
 <p>A <code>repeated</code> field outside a <code>LIST</code> or <code>MAP</code> group is rejected when the writer is created. An annotated group that is itself <code>REPEATED</code>, holds other than one field, or holds an entry that is not <code>REPEATED</code> (or for a <code>MAP</code>, is not a group), a <code>MAP</code> whose entry group has no fields, more than two fields, or a key that is not <code>REQUIRED</code>, a <code>FILE</code> group with no children, and a <code>VARIANT</code> group whose children are not <code>metadata</code>, <code>value</code> and an optional <code>typed_value</code> are rejected as well. A key-only map needs a <code>REQUIRED</code> key too, and an <code>OPTIONAL</code> key is rejected even if every key value would be present. These rules apply to schemas read from existing files as well as built ones.</p>
-<p>The row API reaches a list's values through an element node below the entry, which the legacy two-level lists do not have, so <code>rowWriter()</code> refuses those two shapes and <code>columnWriter()</code> writes them. <code>rowWriter()</code> also requires sibling field names to be unique, which the <code>ColumnBatch</code> indices and dotted paths do not.</p>
+<p>The row API reaches a list's values through an element node below the entry, which the legacy two-level lists do not have, so <code>rowWriter()</code> refuses those two shapes and <code>columnWriter()</code> writes them. <code>rowWriter()</code> also requires sibling field names to be unique, which the <code>ColumnBatch</code> indices and dotted paths do not, and refuses a list, a map or an <code>OPTIONAL</code> struct whose dotted path is also the path of another field, such as a list <code>b</code> in a struct <code>a</code> beside a column named <code>a.b</code>.</p>
 <p>A column's maximum definition level and maximum repetition level must each be at most 255. A schema nested deeper is rejected when the writer is created.</p>
 
 
@@ -4038,8 +4039,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/04fd6a9e9fd931b787d4f6adde4e0999c63f8636" target="_blank" rel="noopener">
-      04fd6a9e
+    <a href="https://github.com/hardwood-hq/hardwood/tree/880ce671a2b93b7375fe97bb123a2e7b3e5536c8" target="_blank" rel="noopener">
+      880ce671
     </a>
   
 </div>

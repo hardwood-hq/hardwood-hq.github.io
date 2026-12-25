@@ -116,6 +116,8 @@ A key whose value is still pending when the next key is added or the filler retu
 call without a pending key, and a call to this builder from within a key's or value's filler
 all throw <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a>. A map whose <code>key_value</code> group declares no value field
 completes an entry with its key; its value setters throw <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link"><code>IllegalArgumentException</code></a>.</p>
+<p>A key call that throws adds no entry. After a value call that throws, the key still awaits
+its value, so a filler that catches the exception sets another one.</p>
 <p>A filler that appends no entry writes an empty map, which is distinct from the absent map
 that leaving the field unset writes.</p>
 <p>The builder is valid only inside the lambda it was passed to. A retained one used while no
