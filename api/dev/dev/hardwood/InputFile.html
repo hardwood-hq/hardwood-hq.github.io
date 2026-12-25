@@ -102,7 +102,8 @@ The framework (<a href="Hardwood.html" title="class in dev.hardwood"><code>Hardw
 calls <code>open()</code> automatically and takes ownership of the files passed to it:
 the reader closes them when it is closed or when opening it fails. Callers
 create instances via <a href="#of(java.nio.file.Path)"><code>of(Path)</code></a> and close only files they have not handed
-to a reader. <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Closeable.html#close()" title="class or interface in java.io" class="external-link"><code>Closeable.close()</code></a> may be called on a file that was never opened.</p>
+to a reader. <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Closeable.html#close()" title="class or interface in java.io" class="external-link"><code>Closeable.close()</code></a> may be called on a file that was never opened. A closed file must be
+opened again before it is read.</p>
 <p>Implementations must be safe for concurrent use from multiple threads once opened.
 The returned <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link"><code>ByteBuffer</code></a> instances are owned by the caller and may
 be slices of a larger mapping or freshly allocated buffers, depending on
@@ -285,7 +286,7 @@ bytes remaining; the reader fails a read whose buffer holds them otherwise with 
                            throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block"><p>An identifier of the file's content, which differs for different content, if the
 backend can supply one without a request of its own; empty when it cannot.</p>
-<p>Resolved by <a href="#open()"><code>open()</code></a> and fixed for the file's lifetime: it names the content the file was
+<p>Resolved by <a href="#open()"><code>open()</code></a> and fixed until the file is closed: it names the content the file was
 opened against, not the content at its location at the time of the call. A
 <a href="metadata/ParsedFooter.html" title="interface in dev.hardwood.metadata"><code>ParsedFooter</code></a> records the identity of the file it was read from,
 and a reader compares the two before using a footer a <a href="MetadataSource.html" title="interface in dev.hardwood"><code>MetadataSource</code></a> supplied.</p>
@@ -299,7 +300,7 @@ and a reader compares the two before using a footer a <a href="MetadataSource.ht
 <tbody>
 <tr>
 <td>Local file (<a href="#of(java.nio.file.Path)"><code>of(Path)</code></a>)</td>
-<td>the file's size, modification time and file key (or absolute path where the file system has no file keys), read when it is opened; when a reader whose context has no <a href="MetadataSource.html" title="interface in dev.hardwood"><code>MetadataSource</code></a> opened it, read when first asked for</td>
+<td>the file's size, modification time and file key (or absolute path where the file system has no file keys), read when it is opened; when a reader whose context has no <a href="MetadataSource.html" title="interface in dev.hardwood"><code>MetadataSource</code></a> opened it, they may be read only when first asked for</td>
 </tr>
 <tr>
 <td>S3</td>

@@ -2681,6 +2681,7 @@
 <li><code>ParquetFileWriter.rowWriter()</code> refuses a schema in which a list, a map or an <code>OPTIONAL</code> struct has the same dotted path as another field (<a href="https://github.com/hardwood-hq/hardwood/issues/2274">#2274</a>)</li>
 <li>Reading from S3 or over HTTP fails when a server answers a range request with HTTP 206 but no valid <code>Content-Range</code> header, which HTTP requires (<a href="https://github.com/hardwood-hq/hardwood/issues/2315">#2315</a>)</li>
 <li><code>InputFile.identity()</code> of an S3 object or a file read over HTTP is empty when the server's <code>ETag</code> is not a quoted entity tag, such as <code>*</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2278">#2278</a>)</li>
+<li>A local <code>InputFile</code> throws <code>IllegalStateException</code> when it is used after <code>close()</code> without being opened again, where one of up to 2 GB still served reads, and opening it again reads the file's current content (<a href="https://github.com/hardwood-hq/hardwood/issues/1939">#1939</a>)</li>
 </ul>
 <p><strong>Bug fixes:</strong></p>
 <ul>
@@ -2688,6 +2689,7 @@
 <li><code>PqMap.Entry</code>'s group value accessors (<code>getStructValue</code>, <code>getListValue</code>, <code>getMapValue</code>, <code>getVariantValue</code>, <code>getFileValue</code>) return <code>null</code> on a map without a value column, as its other object value accessors do, where they threw <code>IllegalArgumentException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2267">#2267</a>)</li>
 <li>A map read with a projection that selects only its keys (<code>m.key_value.key</code>) fails on its value accessors with <code>IllegalArgumentException</code> "Field 'm.key_value.value' not in projection", where it read every value the file holds as null; <code>AvroRowReader</code> gives such a map the value type <code>null</code>, and the CLI renders its keys alone (<a href="https://github.com/hardwood-hq/hardwood/issues/2341">#2341</a>)</li>
 <li>A null shredded Variant below a list or map reads as <code>null</code>, where a list element or map value threw <code>UnsupportedOperationException</code>; a non-null one throws it with one message, naming the file and the Variant's path (<a href="https://github.com/hardwood-hq/hardwood/issues/2266">#2266</a>)</li>
+<li>Interrupting a thread that reads or closes a reader of a local file larger than 2 GB no longer fails the other readers of that file (<a href="https://github.com/hardwood-hq/hardwood/issues/2285">#2285</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1939">#1939</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3190,8 +3192,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/fd30c926f0f7809c1f306b34d2e8269fbd4f3628" target="_blank" rel="noopener">
-      fd30c926
+    <a href="https://github.com/hardwood-hq/hardwood/tree/b63837b05b3a9dc04bbd14d687d63ef2df620630" target="_blank" rel="noopener">
+      b63837b0
     </a>
   
 </div>
