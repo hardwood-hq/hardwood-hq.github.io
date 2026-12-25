@@ -2828,7 +2828,8 @@ logical annotation or an <code>INT</code> annotation. Date, time, timestamp, dec
 UUID, interval, <code>FLOAT16</code>, <code>INT96</code>, and byte-array values are JSON strings.
 Decimals are always plain strings: <code>0.0000001</code>, never <code>1E-7</code>.</p>
 <p>Nested values are native JSON: a struct is an object, a list or repeated field
-an array, and a map an object keyed by each map key's text. Values inside them
+an array, and a map an object keyed by each map key's text, or the array of its keys where
+<code>--columns</code> selects only the keys (<code>m.key_value.key</code>). Values inside them
 follow the same rules as top-level fields. CSV has no nested structure, so a
 list, repeated field, map, or Variant in a CSV cell is the same JSON as text.
 A <code>FILE</code> group converts as a struct of its stored children (<code>uri</code>, <code>offset</code>,
@@ -2897,7 +2898,8 @@ example on a full disk.</p>
 </table>
 <p><code>INT96</code> min/max statistics render as timestamps too.</p>
 <p><code>print</code> and <code>dive</code> render nested and Variant values in one unquoted display
-grammar: structs and maps as <code>{ a : 1 }</code>, lists as <code>[1, 2]</code>, Variant objects
+grammar: structs and maps as <code>{ a : 1 }</code>, a map whose keys alone are selected as
+<code>{ a, b }</code>, lists as <code>[1, 2]</code>, Variant objects
 and arrays in the same shape. A <code>FILE</code> group renders as the struct of its stored
 children, including a value that is not a valid reference. <code>convert</code> follows
 <a href="#convert-output">Convert output</a>.</p>
@@ -3364,8 +3366,8 @@ filter applied but exits edit mode).</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/e5cb6d04e4c76d22fdfcc9869545359401f462fa" target="_blank" rel="noopener">
-      e5cb6d04
+    <a href="https://github.com/hardwood-hq/hardwood/tree/42bc58ed1630580c0799405e7d59a2097967be55" target="_blank" rel="noopener">
+      42bc58ed
     </a>
   
 </div>

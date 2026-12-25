@@ -2289,7 +2289,7 @@
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">FilterPredicate</span><span class="p">.</span><span class="na">gt</span><span class="p">(</span><span class="s">"id"</span><span class="p">,</span><span class="w"> </span><span class="mi">1000L</span><span class="p">))</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div>
-<p>A projected record's fields, and a projected struct's, follow the order the projection names them in, as a <code>RowReader</code>'s fields do (see <a href="../../reference/query-controls/#index-order">Index order</a>), so <code>GenericRecord.get(int)</code> takes that position.</p>
+<p>A projected record's fields, and a projected struct's, follow the order the projection names them in, as a <code>RowReader</code>'s fields do (see <a href="../../reference/query-controls/#index-order">Index order</a>), so <code>GenericRecord.get(int)</code> takes that position. A map projected to its keys (<code>m.key_value.key</code>) has the Avro value type <code>null</code>, as a map whose <code>key_value</code> group carries no value does.</p>
 <p>Values are stored in Avro's standard representations: timestamps as <code>Long</code> (millis, micros or nanos since epoch; a nanosecond timestamp is a plain <code>long</code> with no Avro logical type), dates as <code>Integer</code> (days since epoch), decimals over <code>INT32</code>, <code>INT64</code> or <code>BYTE_ARRAY</code> as <code>ByteBuffer</code>, decimals over <code>FIXED_LEN_BYTE_ARRAY</code> as <code>GenericData.Fixed</code>, binary data as <code>ByteBuffer</code>, and ENUM values as <code>String</code>. A <code>TIMESTAMP</code> over <code>FIXED_LEN_BYTE_ARRAY(12)</code> has no Avro counterpart and is a <code>fixed</code> of its 12 stored bytes, as an <code>INT96</code> is. parquet-java's <code>AvroReadSupport</code> reads the same representations, except that it reads decimals over <code>INT32</code> and <code>INT64</code> as <code>Integer</code> and <code>Long</code>, and reads an <code>INT96</code> as a 12-byte <code>fixed</code> only when <code>parquet.avro.readInt96AsFixed</code> is set.</p>
 <p>Avro maps always have string keys, so a Parquet map key must be a <code>BYTE_ARRAY</code> annotated as <code>STRING</code>, <code>ENUM</code>, or <code>JSON</code>. Building an <code>AvroRowReader</code> whose projection contains a map with any other key type, including an unannotated <code>BYTE_ARRAY</code> key whose bytes are not necessarily text, fails with an error. The file's other columns are unaffected: narrow the projection to exclude the map, or read it through Hardwood's <code>RowReader</code>, which serves the key in its original type.</p>
 <h2 id="avro-names">Avro names<a class="headerlink" href="#avro-names" title="Permanent link">&para;</a></h2>
@@ -2378,8 +2378,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/e5cb6d04e4c76d22fdfcc9869545359401f462fa" target="_blank" rel="noopener">
-      e5cb6d04
+    <a href="https://github.com/hardwood-hq/hardwood/tree/42bc58ed1630580c0799405e7d59a2097967be55" target="_blank" rel="noopener">
+      42bc58ed
     </a>
   
 </div>

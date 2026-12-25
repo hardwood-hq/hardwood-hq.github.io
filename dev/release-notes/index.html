@@ -2623,6 +2623,7 @@
 <ul>
 <li>A <code>RowReader</code> accessor called before the first <code>next()</code> or after <code>hasNext()</code> returned <code>false</code> throws, where it returned the last row's values or a row that a skip or a filter had left out; the primitive, list, map, Variant and <code>FILE</code> accessors throw <code>IllegalStateException</code> naming the file (<a href="https://github.com/hardwood-hq/hardwood/issues/2262">#2262</a>)</li>
 <li><code>PqMap.Entry</code>'s group value accessors (<code>getStructValue</code>, <code>getListValue</code>, <code>getMapValue</code>, <code>getVariantValue</code>, <code>getFileValue</code>) return <code>null</code> on a map without a value column, as its other object value accessors do, where they threw <code>IllegalArgumentException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2267">#2267</a>)</li>
+<li>A map read with a projection that selects only its keys (<code>m.key_value.key</code>) fails on its value accessors with <code>IllegalArgumentException</code> "Field 'm.key_value.value' not in projection", where it read every value the file holds as null; <code>AvroRowReader</code> gives such a map the value type <code>null</code>, and the CLI renders its keys alone (<a href="https://github.com/hardwood-hq/hardwood/issues/2341">#2341</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3125,8 +3126,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/e5cb6d04e4c76d22fdfcc9869545359401f462fa" target="_blank" rel="noopener">
-      e5cb6d04
+    <a href="https://github.com/hardwood-hq/hardwood/tree/42bc58ed1630580c0799405e7d59a2097967be55" target="_blank" rel="noopener">
+      42bc58ed
     </a>
   
 </div>
