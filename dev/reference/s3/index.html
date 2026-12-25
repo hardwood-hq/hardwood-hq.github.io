@@ -2414,8 +2414,9 @@ body, is retried for the bytes not yet received; for an object without a strong 
 reads the whole range again. A response body that stops sending bytes fails like a lost connection.
 A credentials provider that returns <code>null</code>, or that throws with the thread's interrupt flag set,
 fails the request without a retry.</p>
-<p>A range read must be answered with HTTP 206. An endpoint that ignores the <code>Range</code> header and
-answers HTTP 200 with the whole object makes the read fail.</p>
+<p>A range read must be answered with HTTP 206 and a <code>Content-Range</code> header that names the bytes
+asked for. The read fails when the header is missing or names other bytes, and when an endpoint
+ignores the <code>Range</code> header and answers HTTP 200 with the whole object.</p>
 <h2 id="footer-pre-fetch">Footer pre-fetch<a class="headerlink" href="#footer-pre-fetch" title="Permanent link">&para;</a></h2>
 <p><code>open()</code> issues one GET for the last 256 KiB of the object, or the whole object if it is
 smaller. That single round-trip discovers the object size, so there is never a
@@ -2423,7 +2424,9 @@ separate HEAD request. A read falling entirely inside that trailing window is an
 without a further request, so reading an object of up to 256 KiB costs that one GET. The
 reader releases the window once it has read past the file. An HTTP 200 answer to this GET
 is accepted when the whole object fits in 256 KiB; the object then forms the window. A longer
-answer, from an endpoint that ignores the <code>Range</code> header, fails the open.</p>
+answer, from an endpoint that ignores the <code>Range</code> header, fails the open, as does an HTTP 206
+whose <code>Content-Range</code> is missing, does not end at the end of the object, or does not match the
+length of the body.</p>
 <p>For most files the window also carries the Parquet footer and the page index, which is why
 opening a file usually costs one GET. It is a cost heuristic rather than a guarantee: footer
 size grows with row groups × columns and with the size of the per-column statistics,
@@ -2432,11 +2435,14 @@ footer past 256 KiB. Reading it then costs one extra GET. When the context's <co
 supplies the footer, the open checks only the 8-byte trailer, which lies in the window, so that
 extra GET is not made.</p>
 <p>The <code>ETag</code> header of this response is the object's <code>InputFile.identity()</code>, quotes included. It is
-empty when the endpoint sends no <code>ETag</code>. Every later range request carries a strong <code>ETag</code> as
-<code>If-Match</code>, so a read never mixes bytes of two versions of the object. When the object has been
-replaced since the open, the endpoint answers HTTP 412, and the read fails.
-Opening the file again reads the new version. Without an <code>ETag</code>, or with a weak one (<code>W/"&lt;tag&gt;"</code>),
-range requests are sent without <code>If-Match</code>, and a replaced object is not detected.</p>
+empty when the endpoint sends no <code>ETag</code>, or one that is not a quoted entity tag, such as <code>*</code>.
+Every later range request carries a strong <code>ETag</code> as <code>If-Match</code>, and an endpoint whose object has
+been replaced since the open answers HTTP 412. A weak <code>ETag</code> (<code>W/"&lt;tag&gt;"</code>) cannot be sent as a
+condition. A range read fails on HTTP 412, and also when the response carries another <code>ETag</code> than
+the open's, weak or strong, or gives another object length. A weak <code>ETag</code> followed by its strong
+form (<code>"&lt;tag&gt;"</code>) is not a change. Opening the file again reads the new
+version. An object replaced by one of the same length is not detected when the endpoint sends no
+<code>ETag</code>, or the same value for both, such as a weak <code>ETag</code> or <code>*</code>.</p>
 <p>This applies to every <code>S3InputFile</code>, independent of the range backing below.</p>
 <h2 id="io-behavior">I/O behavior<a class="headerlink" href="#io-behavior" title="Permanent link">&para;</a></h2>
 <p>Hardwood coalesces the column chunk reads within each row group into HTTP requests of at most
@@ -2598,8 +2604,8 @@ properties:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/880ce671a2b93b7375fe97bb123a2e7b3e5536c8" target="_blank" rel="noopener">
-      880ce671
+    <a href="https://github.com/hardwood-hq/hardwood/tree/5f7ead135de6f562dbde92aceb0a00e5e6a58caa" target="_blank" rel="noopener">
+      5f7ead13
     </a>
   
 </div>
