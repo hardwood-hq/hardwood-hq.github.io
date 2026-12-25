@@ -2690,6 +2690,7 @@
 <li>A map read with a projection that selects only its keys (<code>m.key_value.key</code>) fails on its value accessors with <code>IllegalArgumentException</code> "Field 'm.key_value.value' not in projection", where it read every value the file holds as null; <code>AvroRowReader</code> gives such a map the value type <code>null</code>, and the CLI renders its keys alone (<a href="https://github.com/hardwood-hq/hardwood/issues/2341">#2341</a>)</li>
 <li>A null shredded Variant below a list or map reads as <code>null</code>, where a list element or map value threw <code>UnsupportedOperationException</code>; a non-null one throws it with one message, naming the file and the Variant's path (<a href="https://github.com/hardwood-hq/hardwood/issues/2266">#2266</a>)</li>
 <li>Interrupting a thread that reads or closes a reader of a local file larger than 2 GB no longer fails the other readers of that file (<a href="https://github.com/hardwood-hq/hardwood/issues/2285">#2285</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1939">#1939</a>)</li>
+<li>Requests to S3 or over HTTP no longer delay the timeouts an application sets on its own <code>CompletableFuture</code>s, and leave nothing queued on the timer the JVM shares for them once they end (<a href="https://github.com/hardwood-hq/hardwood/issues/2298">#2298</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3192,8 +3193,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/29f047f5c834a4d2b953dbbaa832129ab3ef2ae3" target="_blank" rel="noopener">
-      29f047f5
+    <a href="https://github.com/hardwood-hq/hardwood/tree/8b9b54f01ee94feeab158839fd7fc04296c839b2" target="_blank" rel="noopener">
+      8b9b54f0
     </a>
   
 </div>
