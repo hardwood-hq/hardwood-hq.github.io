@@ -2691,6 +2691,9 @@
 <li>A null shredded Variant below a list or map reads as <code>null</code>, where a list element or map value threw <code>UnsupportedOperationException</code>; a non-null one throws it with one message, naming the file and the Variant's path (<a href="https://github.com/hardwood-hq/hardwood/issues/2266">#2266</a>)</li>
 <li>Interrupting a thread that reads or closes a reader of a local file larger than 2 GB no longer fails the other readers of that file (<a href="https://github.com/hardwood-hq/hardwood/issues/2285">#2285</a>, <a href="https://github.com/hardwood-hq/hardwood/issues/1939">#1939</a>)</li>
 <li>Requests to S3 or over HTTP no longer delay the timeouts an application sets on its own <code>CompletableFuture</code>s, and leave nothing queued on the timer the JVM shares for them once they end (<a href="https://github.com/hardwood-hq/hardwood/issues/2298">#2298</a>)</li>
+<li>An <code>intersects</code> filter across the antimeridian no longer drops row groups whose bounding box has a <code>NaN</code> bound (<a href="https://github.com/hardwood-hq/hardwood/issues/2280">#2280</a>)</li>
+<li>A filter on a floating-point column no longer drops matching rows where a file records a negative null count (<a href="https://github.com/hardwood-hq/hardwood/issues/2321">#2321</a>)</li>
+<li>A filter that matches only the statistics of an empty page no longer fails with <code>invalid interval</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2277">#2277</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3193,8 +3196,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/8963629ad9220c29c7cfe277f9d402288a60e39b" target="_blank" rel="noopener">
-      8963629a
+    <a href="https://github.com/hardwood-hq/hardwood/tree/02f634a235a9f6d71018fac84c067b51e80ae5a8" target="_blank" rel="noopener">
+      02f634a2
     </a>
   
 </div>

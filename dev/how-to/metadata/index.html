@@ -2456,7 +2456,7 @@ later file, <code>getFileMetaData(int)</code> may read the file's footer.</p>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">"    non-null values: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nonNull</span><span class="p">);</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">}</span>
 </code></pre></div>
-<p><code>Statistics.nanCount()</code> reports how many NaN values a <code>FLOAT</code>, <code>DOUBLE</code> or <code>FLOAT16</code> chunk holds. NaN sits outside the ordering of <code>minValue()</code>/<code>maxValue()</code>, so those bounds say nothing about it. A <code>null</code> count means the writer recorded none; only a recorded <code>0</code> establishes that a chunk holds no NaN.</p>
+<p><code>Statistics.nanCount()</code> reports how many NaN values a <code>FLOAT</code>, <code>DOUBLE</code> or <code>FLOAT16</code> chunk holds. NaN sits outside the ordering of <code>minValue()</code>/<code>maxValue()</code>, so those bounds say nothing about it. A <code>null</code> count means the file records none, or a negative one; only a recorded <code>0</code> establishes that a chunk holds no NaN.</p>
 <p><code>Statistics.minValue()</code> and <code>maxValue()</code> are plain-encoded bytes. <code>isMinValueExact()</code> and <code>isMaxValueExact()</code> report whether they are the chunk's exact minimum and maximum. A writer may truncate the bound of a long <code>BYTE_ARRAY</code> value; the flag is then <code>false</code> and the bound only brackets the extreme: a truncated <code>minValue()</code> is less than or equal to every value, a truncated <code>maxValue()</code> greater than or equal to every value. A fixed-width bound is always exact, and a file that does not record the flags reads as exact.</p>
 
 
@@ -2507,8 +2507,8 @@ later file, <code>getFileMetaData(int)</code> may read the file's footer.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/8963629ad9220c29c7cfe277f9d402288a60e39b" target="_blank" rel="noopener">
-      8963629a
+    <a href="https://github.com/hardwood-hq/hardwood/tree/02f634a235a9f6d71018fac84c067b51e80ae5a8" target="_blank" rel="noopener">
+      02f634a2
     </a>
   
 </div>
