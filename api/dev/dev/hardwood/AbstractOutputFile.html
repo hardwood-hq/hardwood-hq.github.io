@@ -135,16 +135,16 @@ subclass implements <code>doWrite</code> and overrides the others it needs; they
 </tr>
 <tr>
 <td><a href="#doDiscard()"><code>doDiscard()</code></a></td>
-<td><code>discard()</code>, or <code>close()</code> when <code>doClose()</code> throws</td>
+<td><code>discard()</code>, or <code>write</code> and <code>close()</code> when they fail</td>
 <td>releases the resources and throws away what was written</td>
 </tr>
 </tbody>
 </table>
 <p>Each <code>do</code> method other than <code>doWrite</code> is called at most once per file. When <code>doCreate()</code>
 throws, the file ends discarded without a call to <code>doDiscard()</code>, so <code>doCreate()</code> must leave
-nothing held when it fails. When <code>doClose()</code> throws, the file ends discarded: <code>doDiscard()</code>
-runs, a failure of it is attached to the <code>doClose()</code> failure as suppressed, and the
-<code>doClose()</code> failure is rethrown. The file is discarded before <code>doDiscard()</code> runs and is not
+nothing held when it fails. When <code>doWrite</code> or <code>doClose()</code> throws, or <code>doWrite</code> leaves bytes
+unwritten, the file ends discarded: <code>doDiscard()</code> runs, a failure of it is attached to the
+first failure as suppressed, and the first failure is rethrown. The file is discarded before <code>doDiscard()</code> runs and is not
 discarded again, so <code>doDiscard()</code> must release what it can before it throws.</p>
 <p><strong>Extending this class is <a href="Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> its constructor and protected methods may change
 in future releases. The public methods, which implement <a href="OutputFile.html" title="interface in dev.hardwood"><code>OutputFile</code></a>, are as stable as
@@ -303,7 +303,9 @@ Must be called before <a href="OutputFile.html#write(java.nio.ByteBuffer)"><code
                  throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="OutputFile.html#write(java.nio.ByteBuffer)">OutputFile</a></code></span></div>
 <div class="block"><p>Appends the remaining bytes of <code>data</code> to the file.</p>
-<p>The buffer is consumed (its position advances to its limit).</p>
+<p>The buffer is consumed (its position advances to its limit). A write that fails discards
+the file, so it cannot be retried. A failure to discard is attached to the thrown exception
+as suppressed.</p>
 </div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -426,14 +428,14 @@ default.</div>
 </span><span class="modifiers">protected abstract</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">doWrite</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html" title="class or interface in java.nio" class="external-link">ByteBuffer</a>&nbsp;data)</span>
                          throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block">Appends the remaining bytes of <code>data</code>, consuming the buffer. Returning with bytes left in
-<code>data</code> makes <code>write</code> throw <code>IllegalStateException</code>, since <code>position()</code> would no longer
+<code>data</code> makes <code>write</code> throw <code>IllegalStateException</code> and discard the file, since <code>position()</code> would no longer
 match the file. The caller may reuse the buffer once this returns, so an implementation
 that keeps the bytes past the call copies them.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>data</code> - the bytes to append</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the write fails</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the write fails; the file then ends discarded</dd>
 </dl>
 </div>
 </section>

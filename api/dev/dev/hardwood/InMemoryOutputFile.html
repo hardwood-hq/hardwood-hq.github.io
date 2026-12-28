@@ -162,7 +162,7 @@ nothing was written.</div>
                 throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block"><span class="description-from-type-label">Description copied from class:&nbsp;<code><a href="AbstractOutputFile.html#doWrite(java.nio.ByteBuffer)">AbstractOutputFile</a></code></span></div>
 <div class="block">Appends the remaining bytes of <code>data</code>, consuming the buffer. Returning with bytes left in
-<code>data</code> makes <code>write</code> throw <code>IllegalStateException</code>, since <code>position()</code> would no longer
+<code>data</code> makes <code>write</code> throw <code>IllegalStateException</code> and discard the file, since <code>position()</code> would no longer
 match the file. The caller may reuse the buffer once this returns, so an implementation
 that keeps the bytes past the call copies them.</div>
 <dl class="notes">
@@ -171,7 +171,7 @@ that keeps the bytes past the call copies them.</div>
 <dt>Parameters:</dt>
 <dd><code>data</code> - the bytes to append</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the write fails</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the write fails; the file then ends discarded</dd>
 </dl>
 </div>
 </section>

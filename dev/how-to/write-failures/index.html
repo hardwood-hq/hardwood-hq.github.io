@@ -2336,7 +2336,7 @@
 </code></pre></div>
 <p><code>abort()</code> discards the output and closes the writer, so the <code>close()</code> at the end of the block does nothing. Call <code>abort()</code> the same way to abandon a file for any other reason.</p>
 <h2 id="the-output-cannot-be-discarded">The Output Cannot Be Discarded<a class="headerlink" href="#the-output-cannot-be-discarded" title="Permanent link">&para;</a></h2>
-<p>When the output cannot be released, <code>close()</code> or <code>abort()</code> throws the <code>IOException</code>. Adding it to the original exception with <code>addSuppressed</code>, as above, keeps both. On a local file, the temporary sibling of the target path (<code>&lt;name&gt;.hardwood-tmp</code>, or <code>&lt;name&gt;.2.hardwood-tmp</code> and so on where that name is taken) is left behind only when it cannot be deleted, or when the process ends before the writer is closed. Later writes to the path do not remove it; delete it once no writer is using it.</p>
+<p>When the output cannot be released, <code>close()</code> or <code>abort()</code> throws the <code>IOException</code>. Adding it to the original exception with <code>addSuppressed</code>, as above, keeps both. Where the write failed at the destination, the output is discarded at once, and the <code>IOException</code> is suppressed on the exception of the write. On a local file, the temporary sibling of the target path (<code>&lt;name&gt;.hardwood-tmp</code>, or <code>&lt;name&gt;.2.hardwood-tmp</code> and so on where that name is taken) is left behind only when it cannot be deleted, or when the process ends before the writer is closed. Later writes to the path do not remove it; delete it once no writer is using it.</p>
 <p>The complete rules are in the <a href="../../reference/writer/#finishing-and-abandoning-a-file">Writer Reference</a>.</p>
 
 
@@ -2387,8 +2387,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/5583248adf8a05b0eadc94a1e08daf78f38e668a" target="_blank" rel="noopener">
-      5583248a
+    <a href="https://github.com/hardwood-hq/hardwood/tree/57816065cd63c0f46bc7979fe870108b0f5a9f45" target="_blank" rel="noopener">
+      57816065
     </a>
   
 </div>
