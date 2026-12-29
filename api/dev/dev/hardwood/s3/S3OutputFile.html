@@ -211,8 +211,9 @@ multipart upload. When it fails, <a href="#doDiscard()"><code>doDiscard()</code>
                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
 <div class="block"><p>Waits for the part uploads in flight to end and aborts the multipart upload, if one was
 started.</p>
-<p>The wait and the abort run with the thread's interrupt status cleared, and the status
-restored afterwards, so that an interrupted writer still releases its parts.</p>
+<p>An interrupt, before or during the wait, cancels the uploads. The abort runs with the
+thread's interrupt status cleared, and the status restored afterwards, so that an
+interrupted writer still releases its parts.</p>
 </div>
 <dl class="notes">
 <dt>Overrides:</dt>

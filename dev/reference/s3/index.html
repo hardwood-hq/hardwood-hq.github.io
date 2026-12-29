@@ -2584,50 +2584,9 @@ re-read the same byte ranges; <code>hardwood dive</code> uses it for every file 
 </ul>
 <h2 id="writing">Writing<a class="headerlink" href="#writing" title="Permanent link">&para;</a></h2>
 <p><code>S3Source.outputFile(String bucket, String key)</code> and <code>outputFile(String uri)</code> (an <code>s3://bucket/key</code> URI) return an <code>S3OutputFile</code>, the <code>OutputFile</code> for an S3 object, for <code>ParquetFileWriter</code>. A source built with <code>anonymous(true)</code> cannot create one.</p>
-<table>
-<thead>
-<tr>
-<th>Aspect</th>
-<th>Behavior</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Buffering</td>
-<td>Each open output holds up to five buffers of <code>uploadPartSize</code> bytes: one filling, four uploading</td>
-</tr>
-<tr>
-<td>Requests</td>
-<td>An object smaller than one part is sent in one <code>PUT</code> when the writer closes. A larger one is sent as a multipart upload: one <code>UploadPart</code> each time a buffer fills, with up to four uploading in the background while the writer continues, and <code>CompleteMultipartUpload</code> when the writer closes. With four uploads in flight, the writer waits for the oldest</td>
-</tr>
-<tr>
-<td>Size limit</td>
-<td>10,000 parts, so 10,000 × <code>uploadPartSize</code> bytes (about 78 GiB at the default). A write beyond it fails</td>
-</tr>
-<tr>
-<td>Visibility</td>
-<td>Nothing appears at the key before the writer closes. A successful close replaces an object already at the key</td>
-</tr>
-<tr>
-<td>Failure</td>
-<td>A failed write, <code>ParquetFileWriter.abort()</code>, or a failed close aborts the multipart upload, releasing its parts. A failure to abort is attached to the thrown exception as suppressed</td>
-</tr>
-<tr>
-<td>Retries</td>
-<td>Every request, including the completion, is retried as <code>maxRetries</code> sets. A completion answered with <code>200</code> and an <code>InternalError</code>, <code>SlowDown</code> or <code>ServiceUnavailable</code> error is retried too</td>
-</tr>
-<tr>
-<td>Timeout</td>
-<td>Each part upload must complete within <code>requestTimeout</code>. Up to four parts upload at once, sharing the connection's bandwidth: at 30 s and 8 MiB parts, an upload bandwidth below about 1.1 MB/s times out</td>
-</tr>
-<tr>
-<td>Bucket</td>
-<td>Must exist</td>
-</tr>
-</tbody>
-</table>
-<p>When close fails after the completing request reached S3 and its response was lost, the object may have been published although close throws.</p>
-<p>The credentials need <code>s3:PutObject</code> and <code>s3:AbortMultipartUpload</code> on the key. An upload that cannot be aborted, for instance because the process ended, keeps its parts until a bucket lifecycle rule for incomplete multipart uploads removes them.</p>
+<p>The bucket must exist, and the credentials need <code>s3:PutObject</code> and <code>s3:AbortMultipartUpload</code> on the key. Nothing appears at the key before the writer closes, and a successful close replaces an object already there. If the connection is lost while the writer closes, the object may have been published although close throws.</p>
+<p>The file is uploaded in parts of <code>uploadPartSize</code> bytes. An open output holds up to five parts in memory, and a file can have at most 10,000 parts, about 78 GiB at the default size; a write beyond that fails. Each part must upload within <code>requestTimeout</code>, with up to four parts sharing the bandwidth.</p>
+<p><a href="../../how-to/write-to-s3/#clean-up-after-a-failed-write">Clean up after a failed write</a> covers the lifecycle rule to set on the bucket.</p>
 
 
 
@@ -2677,8 +2636,8 @@ re-read the same byte ranges; <code>hardwood dive</code> uses it for every file 
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/55d49aca05eb7431ac5eb174394f5b801f6a4199" target="_blank" rel="noopener">
-      55d49aca
+    <a href="https://github.com/hardwood-hq/hardwood/tree/08541eb9722af47a6d0ee1da9978b3c44ef88086" target="_blank" rel="noopener">
+      08541eb9
     </a>
   
 </div>
