@@ -2682,6 +2682,8 @@
 <li>Reading from S3 or over HTTP fails when a server answers a range request with HTTP 206 but no valid <code>Content-Range</code> header, which HTTP requires (<a href="https://github.com/hardwood-hq/hardwood/issues/2315">#2315</a>)</li>
 <li><code>InputFile.identity()</code> of an S3 object or a file read over HTTP is empty when the server's <code>ETag</code> is not a quoted entity tag, such as <code>*</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2278">#2278</a>)</li>
 <li>A local <code>InputFile</code> throws <code>IllegalStateException</code> when it is used after <code>close()</code> without being opened again, where one of up to 2 GB still served reads, and opening it again reads the file's current content (<a href="https://github.com/hardwood-hq/hardwood/issues/1939">#1939</a>)</li>
+<li>A shredded Variant decimal stored as <code>FIXED_LEN_BYTE_ARRAY</code> has the type <code>DECIMAL16</code> whatever its precision, where one of up to 18 digits had <code>DECIMAL4</code> or <code>DECIMAL8</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
+<li>Reading a shredded Variant whose <code>typed_value</code> is a <code>DECIMAL</code> of more than 38 digits, which Variant does not allow, fails when the reader is built (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
 </ul>
 <p><strong>Bug fixes:</strong></p>
 <ul>
@@ -2698,6 +2700,8 @@
 <li>A list or map column with an empty data page between two pages of one record reads instead of failing with <code>first repetition level of page 2 must be 0</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2295">#2295</a>)</li>
 <li>An <code>OutputFile</code> used without a <code>ParquetFileWriter</code> is discarded when a <code>write</code> fails; closing it could publish a truncated file or S3 object, and repeating the <code>write</code> could duplicate bytes (<a href="https://github.com/hardwood-hq/hardwood/issues/2273">#2273</a>)</li>
 <li>A multi-file read fails with a <code>SchemaIncompatibleException</code> where a column's enclosing groups differ in which of them is optional or repeated, instead of returning wrong nulls and lists for the later file (<a href="https://github.com/hardwood-hq/hardwood/issues/2279">#2279</a>)</li>
+<li>A shredded Variant decimal stored as <code>FIXED_LEN_BYTE_ARRAY</code> with more digits than its precision allows reads as stored, where it returned a wrong value (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
+<li>A partially shredded Variant object whose unshredded fields are not stored in name order reads instead of failing, and a shredded Variant of more than 1 GiB no longer hangs the read (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3200,8 +3204,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/2b5b12d09fa3a7c22af878fd35334cb7b946c525" target="_blank" rel="noopener">
-      2b5b12d0
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4a0a5b08db7d852b24bfd71b738f14936f100a62" target="_blank" rel="noopener">
+      4a0a5b08
     </a>
   
 </div>
