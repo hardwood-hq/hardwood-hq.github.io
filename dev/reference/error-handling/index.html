@@ -2324,7 +2324,15 @@
 
 -->
 <h1 id="error-handling">Error Handling<a class="headerlink" href="#error-handling" title="Permanent link">&para;</a></h1>
-<p>Retrying a failed read may succeed after an <code>IOException</code>, or with a larger maximum heap after a <code>ParquetReadException</code> that names the memory the read needs, and will not after any other exception.</p>
+<p>Reading again with a new reader may succeed after an <code>IOException</code>, or with a larger maximum heap after a <code>ParquetReadException</code> that names the memory the read needs, and will not after any other exception.</p>
+<p>A <code>RowReader</code> whose <code>hasNext()</code> has thrown, or a <code>ColumnReader</code> or <code>ColumnReaders</code> whose <code>nextBatch()</code> has, cannot go on:</p>
+<ul>
+<li>Every later <code>hasNext()</code> or <code>nextBatch()</code> throws the same exception again. After an <code>InterruptedIOException</code>, it throws an <code>IllegalStateException</code> with that exception as its cause.</li>
+<li>There is no current row or batch, so <code>next()</code> and the accessors of values throw.</li>
+<li><code>close()</code> releases the reader's resources, as after a complete read.</li>
+</ul>
+<p>After an <code>OutOfMemoryError</code>, none of this is promised.</p>
+<p>An accessor that throws, such as <code>getInt</code> on a null value, leaves the reader as it was: the other fields and the rows after it read normally.</p>
 <h2 id="the-read-failed">The read failed<a class="headerlink" href="#the-read-failed" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2468,8 +2476,8 @@ the schema path of the offending group or column, not the file.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/c27365caa62e60a8ebe94ffd7cb9eb1040971128" target="_blank" rel="noopener">
-      c27365ca
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f93d677901682fc05b4a77322743c30c68fc079d" target="_blank" rel="noopener">
+      f93d6779
     </a>
   
 </div>

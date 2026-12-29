@@ -2702,6 +2702,7 @@
 <li>A multi-file read fails with a <code>SchemaIncompatibleException</code> where a column's enclosing groups differ in which of them is optional or repeated, instead of returning wrong nulls and lists for the later file (<a href="https://github.com/hardwood-hq/hardwood/issues/2279">#2279</a>)</li>
 <li>A shredded Variant decimal stored as <code>FIXED_LEN_BYTE_ARRAY</code> with more digits than its precision allows reads as stored, where it returned a wrong value (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
 <li>A partially shredded Variant object whose unshredded fields are not stored in name order reads instead of failing, and a shredded Variant of more than 1 GiB no longer hangs the read (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
+<li>Once <code>hasNext()</code> or <code>nextBatch()</code> has failed, calling it again always fails the same way, where a <code>RowReader</code> could skip the rows of an invalid file, and column readers have no batch, where they still returned the last one (<a href="https://github.com/hardwood-hq/hardwood/issues/2281">#2281</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3204,8 +3205,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/c27365caa62e60a8ebe94ffd7cb9eb1040971128" target="_blank" rel="noopener">
-      c27365ca
+    <a href="https://github.com/hardwood-hq/hardwood/tree/f93d677901682fc05b4a77322743c30c68fc079d" target="_blank" rel="noopener">
+      f93d6779
     </a>
   
 </div>

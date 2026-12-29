@@ -307,6 +307,9 @@ readers share one decode pipeline and one batch size, and <a href="ColumnReaders
 advances all of them. A reader obtained from a <a href="ColumnReaders.html" title="class in dev.hardwood.reader"><code>ColumnReaders</code></a> shows the group's
 current batch and does not advance on its own: this method throws
 <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> for it.</p>
+<p>Once a call on a reader built on its own has thrown, that reader cannot go on: no batch is
+available, and every later call throws the same exception again, or an
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link"><code>IllegalStateException</code></a> after an <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InterruptedIOException.html" title="class or interface in java.io" class="external-link"><code>InterruptedIOException</code></a>.</p>
 </div>
 <dl class="notes">
 <dt>Returns:</dt>
@@ -322,8 +325,8 @@ checksum fails, values that do not decode under the encoding declared for
 them. In a multi-file read this covers a later file that is not Parquet at
 all, or whose schema cannot be reconciled with the first file's</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if this reader was closed, on this thread or on another
-while it read, an earlier call failed and left the read unable to go on, or the
-reader was obtained from a <a href="ColumnReaders.html" title="class in dev.hardwood.reader"><code>ColumnReaders</code></a></dd>
+while it read, an earlier call was interrupted, or the reader was obtained from a
+<a href="ColumnReaders.html" title="class in dev.hardwood.reader"><code>ColumnReaders</code></a></dd>
 </dl>
 </div>
 </section>
