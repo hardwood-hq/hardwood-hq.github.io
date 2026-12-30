@@ -3344,7 +3344,7 @@
 <li><strong><code>encoding_stats</code></strong>, the page count per page type and encoding. With it a reader can prune a row group on a chunk's dictionary.</li>
 <li><strong><code>SizeStatistics</code></strong>, where there is something to count: level histograms for nested and repeated columns, and the size of a <code>BYTE_ARRAY</code> column's values.</li>
 </ul>
-<p>Every file carries a page index: an <code>OffsetIndex</code> for every column chunk, and a <code>ColumnIndex</code> with each page's bounds and null count for every chunk whose bounds can be stated.</p>
+<p>Every file carries a page index: an <code>OffsetIndex</code> for every column chunk, and a <code>ColumnIndex</code> with each page's bounds and null count for every chunk whose bounds can be stated. Where the chunk has level histograms, the <code>ColumnIndex</code> carries those of each page too, unless they come to more than 16,777,216 counts, which takes a deeply nested column with very many small pages.</p>
 <p><code>GeospatialStatistics</code> are not written, so <a href="../../how-to/geospatial/">bounding-box pushdown</a> prunes nothing in a file Hardwood produced.</p>
 <h3 id="bloom-filters">Bloom filters<a class="headerlink" href="#bloom-filters" title="Permanent link">&para;</a></h3>
 <p><code>bloomFilter(...)</code> writes a split-block Bloom filter for the column in every row group, whatever the chunk's encoding. <code>eq</code> and <code>in</code> predicates on the column can then skip row groups. A filter takes about 1.2 bytes per distinct value of the chunk at the default probability, rounded up to a power of two and at most 128 MiB. <a href="../../concepts/parquet-layout/#bloom-filters-skipping-on-equality">Bloom filters: skipping on equality</a> describes which columns benefit.</p>
@@ -3442,10 +3442,14 @@
 <td><code>close()</code> or <code>abort()</code> on a closed or aborted writer</td>
 <td>Nothing</td>
 </tr>
+<tr>
+<td><code>close()</code>, <code>abort()</code> or <code>endRowGroup()</code> inside a batch or record filler</td>
+<td>Throws <code>IllegalStateException</code>. <code>abort()</code> also fails the writer, even where the filler catches the exception</td>
+</tr>
 </tbody>
 </table>
 <p>The writer fails when <code>ColumnWriter.writeBatch</code>, <code>RowWriter.writeRow</code> or <code>endRowGroup</code> throws, whatever the exception, one thrown by the filler included. <code>RowWriter.tryWriteRow</code> returns some rejections instead; see <a href="#rowwriteresult"><code>RowWriteResult</code></a>. A failed writer rejects further writes.</p>
-<p>A failure while <code>close()</code> finishes or publishes the file discards the output as well, and <code>close()</code> throws it. When the output cannot be discarded, <code>abort()</code> and <code>close()</code> throw an <code>IOException</code>, or attach it as suppressed to the failure already being thrown. A write that fails at the destination discards the output at once, and carries a failure to discard it as suppressed.</p>
+<p>A failure while <code>close()</code> finishes or publishes the file discards the output as well, and <code>close()</code> throws it. When the output cannot be discarded, <code>abort()</code> and <code>close()</code> throw the exception, usually an <code>IOException</code>, or attach it as suppressed to the failure already being thrown. A write that fails at the destination discards the output at once, and carries a failure to discard it as suppressed.</p>
 <h2 id="rowwriteresult"><code>RowWriteResult</code><a class="headerlink" href="#rowwriteresult" title="Permanent link">&para;</a></h2>
 <p><code>RowWriter.tryWriteRow</code> returns one of two members:</p>
 <table>
@@ -3562,8 +3566,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/bed3849b4689488b265edad6fa7909add12ffc37" target="_blank" rel="noopener">
-      bed3849b
+    <a href="https://github.com/hardwood-hq/hardwood/tree/d30141d1b7c52e8d22af88bef7b5a99fb81017e5" target="_blank" rel="noopener">
+      d30141d1
     </a>
   
 </div>

@@ -2686,6 +2686,7 @@
 <li>Reading a shredded Variant whose <code>typed_value</code> is a <code>DECIMAL</code> of more than 38 digits, which Variant does not allow, fails when the reader is built (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
 <li>Buffers that <code>InputFile.readRange</code> returns for S3 objects and files read over HTTP can be read-only; writing to one throws <code>ReadOnlyBufferException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2308">#2308</a>)</li>
 <li><code>S3InputFile.length()</code> throws <code>IllegalStateException</code> after <code>close()</code> with <code>RangeBacking.SPARSE_TEMPFILE</code>, as <code>readRange</code> does (<a href="https://github.com/hardwood-hq/hardwood/issues/2308">#2308</a>)</li>
+<li><code>ParquetFileWriter.abort()</code> throws <code>IllegalStateException</code> inside a batch or record filler, as <code>close()</code> does, and the output is still discarded; it left threads running that nothing stopped (<a href="https://github.com/hardwood-hq/hardwood/issues/2303">#2303</a>)</li>
 </ul>
 <p><strong>Bug fixes:</strong></p>
 <ul>
@@ -2712,6 +2713,8 @@
 <li>An empty file on a server that refuses its range with HTTP 416 opens, and reading it fails with a <code>ParquetReadException</code> as for a local file, an empty S3 bucket name, as in <code>s3:///key</code>, is refused with an <code>IllegalArgumentException</code>, and a request retried 64 times no longer fails with an <code>ArithmeticException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2299">#2299</a>)</li>
 <li>A page too large for the reader to decode no longer fails the rows before it, where it was reached first while reading ahead on several threads (<a href="https://github.com/hardwood-hq/hardwood/issues/2289">#2289</a>)</li>
 <li>A column chunk of more than 2 GB without a page index is read, where a full read returned no rows and one with <code>head</code> or a filter reported the file as corrupt (<a href="https://github.com/hardwood-hq/hardwood/issues/2292">#2292</a>)</li>
+<li><code>ParquetFileWriter.create()</code> and <code>close()</code> throw their own failure where discarding the output throws an unchecked exception, which is suppressed on it (<a href="https://github.com/hardwood-hq/hardwood/issues/2303">#2303</a>)</li>
+<li>A deeply nested column with millions of small pages is written, without the pages' level histograms, instead of failing with a <code>NegativeArraySizeException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2294">#2294</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3214,8 +3217,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/bed3849b4689488b265edad6fa7909add12ffc37" target="_blank" rel="noopener">
-      bed3849b
+    <a href="https://github.com/hardwood-hq/hardwood/tree/d30141d1b7c52e8d22af88bef7b5a99fb81017e5" target="_blank" rel="noopener">
+      d30141d1
     </a>
   
 </div>

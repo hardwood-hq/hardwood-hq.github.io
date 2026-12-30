@@ -643,11 +643,14 @@ closes the writer.</p>
 <p>A failure of a write needs no call: <code>close()</code> discards the output of a writer whose write
 has thrown. Does nothing if the writer is already closed or aborted, so a file <code>close()</code>
 has published stays published.</p>
+<p>From inside a batch or record filler the call is rejected and fails the writer, so that
+<a href="#close()"><code>close()</code></a> discards the output. To abandon the file from a filler, throw from it.</p>
 </div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the discarded output cannot be released, for example an upload
 that cannot be cancelled</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if called from inside a batch or record filler</dd>
 </dl>
 </div>
 </section>

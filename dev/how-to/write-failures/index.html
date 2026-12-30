@@ -2334,7 +2334,7 @@
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">}</span>
 </code></pre></div>
-<p><code>abort()</code> discards the output and closes the writer, so the <code>close()</code> at the end of the block does nothing. Call <code>abort()</code> the same way to abandon a file for any other reason.</p>
+<p><code>abort()</code> discards the output and closes the writer, so the <code>close()</code> at the end of the block does nothing. Call <code>abort()</code> the same way to abandon a file for any other reason. Inside a filler, throw an exception instead: <code>abort()</code> fails there, and <code>close()</code> then discards the output.</p>
 <h2 id="the-output-cannot-be-discarded">The Output Cannot Be Discarded<a class="headerlink" href="#the-output-cannot-be-discarded" title="Permanent link">&para;</a></h2>
 <p>When the output cannot be released, <code>close()</code> or <code>abort()</code> throws the <code>IOException</code>. Adding it to the original exception with <code>addSuppressed</code>, as above, keeps both. Where the write failed at the destination, the output is discarded at once, and the <code>IOException</code> is suppressed on the exception of the write. On a local file, the temporary sibling of the target path (<code>&lt;name&gt;.hardwood-tmp</code>, or <code>&lt;name&gt;.2.hardwood-tmp</code> and so on where that name is taken) is left behind only when it cannot be deleted, or when the process ends before the writer is closed. Later writes to the path do not remove it; delete it once no writer is using it.</p>
 <p>The complete rules are in the <a href="../../reference/writer/#finishing-and-abandoning-a-file">Writer Reference</a>.</p>
@@ -2387,8 +2387,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/bed3849b4689488b265edad6fa7909add12ffc37" target="_blank" rel="noopener">
-      bed3849b
+    <a href="https://github.com/hardwood-hq/hardwood/tree/d30141d1b7c52e8d22af88bef7b5a99fb81017e5" target="_blank" rel="noopener">
+      d30141d1
     </a>
   
 </div>
