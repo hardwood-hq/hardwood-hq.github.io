@@ -2401,8 +2401,7 @@ which the same rules give one step past the innermost layer.</p>
 <code>getColumnSchema()</code> if you need that distinction.</p>
 <h2 id="how-schema-nodes-map-to-layers">How schema nodes map to layers<a class="headerlink" href="#how-schema-nodes-map-to-layers" title="Permanent link">&para;</a></h2>
 <p>Because layers follow logical structure, the physical group nodes of a schema do not map one-to-one
-onto layers: a <code>LIST</code> or <code>MAP</code> is encoded as an annotated outer group wrapping a synthetic <code>repeated
-group</code>, and that pair contributes one <code>REPEATED</code> layer rather than one layer per node. The rules
+onto layers: a <code>LIST</code> or <code>MAP</code> is encoded as an annotated outer group wrapping a synthetic <code>repeated group</code>, and that pair contributes one <code>REPEATED</code> layer rather than one layer per node. The rules
 above resolve any schema unambiguously. Take a <code>contacts</code> column whose schema prints as:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>optional group contacts (LIST) {
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  repeated group list {
@@ -2422,8 +2421,7 @@ above resolve any schema unambiguously. Take a <code>contacts</code> column whos
 <p><code>getLayerCount()</code> is <code>2</code>, with kinds <code>[REPEATED, STRUCT]</code>. The list's own nullability is not a
 separate layer: a null <code>contacts</code> is recorded in <code>getLayerValidity(0)</code> of the <code>REPEATED</code> layer, giving the
 same layer shape a <code>required</code> list would have, differing only in that validity. Layer 1 is the
-<code>element</code> struct, which carries validity but no offsets, so <code>getLayerOffsets(1)</code> throws <code>Layer 1 is
-STRUCT, not REPEATED</code>.</p>
+<code>element</code> struct, which carries validity but no offsets, so <code>getLayerOffsets(1)</code> throws <code>Layer 1 is STRUCT, not REPEATED</code>.</p>
 <h2 id="logical-element-versus-physical-encoding">Logical element versus physical encoding<a class="headerlink" href="#logical-element-versus-physical-encoding" title="Permanent link">&para;</a></h2>
 <p>Schema <em>navigation</em> follows the same logical-over-physical split as layers.
 <code>SchemaNode.GroupNode.getListElement()</code> returns a list's <strong>logical</strong> element (<em>what</em> the element
@@ -2486,8 +2484,8 @@ physical tree instead, walk <code>children()</code>.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/d5d5d0816fcde678080cffcee5bbe6d749496423" target="_blank" rel="noopener">
-      d5d5d081
+    <a href="https://github.com/hardwood-hq/hardwood/tree/1c26367058308f886335eb1405db3a57bb0404f6" target="_blank" rel="noopener">
+      1c263670
     </a>
   
 </div>
