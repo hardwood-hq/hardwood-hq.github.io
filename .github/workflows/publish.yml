@@ -16,6 +16,12 @@ on:
         type: boolean
         default: true
 
+# Every run pushes to gh-pages, and a push fails if another one landed since the checkout. Queue the
+# runs of all workflows that push there; without `queue: max`, a newer run cancels a waiting one.
+concurrency:
+  group: gh-pages
+  queue: max
+
 jobs:
   publish:
     runs-on: ubuntu-latest
