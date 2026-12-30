@@ -2684,6 +2684,8 @@
 <li>A local <code>InputFile</code> throws <code>IllegalStateException</code> when it is used after <code>close()</code> without being opened again, where one of up to 2 GB still served reads, and opening it again reads the file's current content (<a href="https://github.com/hardwood-hq/hardwood/issues/1939">#1939</a>)</li>
 <li>A shredded Variant decimal stored as <code>FIXED_LEN_BYTE_ARRAY</code> has the type <code>DECIMAL16</code> whatever its precision, where one of up to 18 digits had <code>DECIMAL4</code> or <code>DECIMAL8</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
 <li>Reading a shredded Variant whose <code>typed_value</code> is a <code>DECIMAL</code> of more than 38 digits, which Variant does not allow, fails when the reader is built (<a href="https://github.com/hardwood-hq/hardwood/issues/2276">#2276</a>)</li>
+<li>Buffers that <code>InputFile.readRange</code> returns for S3 objects and files read over HTTP can be read-only; writing to one throws <code>ReadOnlyBufferException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2308">#2308</a>)</li>
+<li><code>S3InputFile.length()</code> throws <code>IllegalStateException</code> after <code>close()</code> with <code>RangeBacking.SPARSE_TEMPFILE</code>, as <code>readRange</code> does (<a href="https://github.com/hardwood-hq/hardwood/issues/2308">#2308</a>)</li>
 </ul>
 <p><strong>Bug fixes:</strong></p>
 <ul>
@@ -2706,6 +2708,8 @@
 <li>A filtered read of a file without a page index no longer returns nulls in place of a column's values where the statistics in a page header contradict those of the row group (<a href="https://github.com/hardwood-hq/hardwood/issues/2314">#2314</a>)</li>
 <li>A failure inside a column chunk is no longer reported as, or along with, a chunk that holds too few rows, and a corrupt page past the last row a filter keeps no longer fails the read of a file without a page index (<a href="https://github.com/hardwood-hq/hardwood/issues/2290">#2290</a>)</li>
 <li>A filtered or skipping read fails with a <code>ParquetReadException</code> instead of an internal error where a column chunk holds none of the rows it should (<a href="https://github.com/hardwood-hq/hardwood/issues/2316">#2316</a>)</li>
+<li>With <code>RangeBacking.SPARSE_TEMPFILE</code>, an S3 file that fails to open no longer leaves a file descriptor open, and writing to a buffer <code>readRange</code> returned no longer changes what later reads return (<a href="https://github.com/hardwood-hq/hardwood/issues/2308">#2308</a>)</li>
+<li>An empty file on a server that refuses its range with HTTP 416 opens, and reading it fails with a <code>ParquetReadException</code> as for a local file, an empty S3 bucket name, as in <code>s3:///key</code>, is refused with an <code>IllegalArgumentException</code>, and a request retried 64 times no longer fails with an <code>ArithmeticException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2299">#2299</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3208,8 +3212,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/8dbd1ebb014b47e6cdf28244f98298b850ee9563" target="_blank" rel="noopener">
-      8dbd1ebb
+    <a href="https://github.com/hardwood-hq/hardwood/tree/787e20b0367f01205bdb37e28cdad82450287d7d" target="_blank" rel="noopener">
+      787e20b0
     </a>
   
 </div>
