@@ -2689,6 +2689,7 @@
 <li><code>S3InputFile.length()</code> throws <code>IllegalStateException</code> after <code>close()</code> with <code>RangeBacking.SPARSE_TEMPFILE</code>, as <code>readRange</code> does (<a href="https://github.com/hardwood-hq/hardwood/issues/2308">#2308</a>)</li>
 <li><code>ParquetFileWriter.abort()</code> throws <code>IllegalStateException</code> inside a batch or record filler, as <code>close()</code> does, and the output is still discarded; it left threads running that nothing stopped (<a href="https://github.com/hardwood-hq/hardwood/issues/2303">#2303</a>)</li>
 <li><code>ParquetFileWriter</code> refuses a record whose values in one column could take more than a page of its codec can hold, also where a dictionary would have made them fit; see <a href="../reference/writer/#writer-options">Writer Options</a> (<a href="https://github.com/hardwood-hq/hardwood/issues/2294">#2294</a>)</li>
+<li><code>HadoopInputFile.fromPath()</code> of the parquet-java compatibility module returns <code>HadoopInputFile</code> instead of <code>InputFile</code> and declares <code>IOException</code>, as in parquet-java (<a href="https://github.com/hardwood-hq/hardwood/issues/851">#851</a>)</li>
 </ul>
 <p><strong>Bug fixes:</strong></p>
 <ul>
@@ -3222,8 +3223,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/af466e648635e7914787ecadcdb1d03d4ae517f9" target="_blank" rel="noopener">
-      af466e64
+    <a href="https://github.com/hardwood-hq/hardwood/tree/fcdc20c6615867be7bd1e67ae3f44fa7d32989c5" target="_blank" rel="noopener">
+      fcdc20c6
     </a>
   
 </div>
