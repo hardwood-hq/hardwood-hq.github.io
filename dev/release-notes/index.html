@@ -2715,6 +2715,7 @@
 <li>A column chunk of more than 2 GB without a page index is read, where a full read returned no rows and one with <code>head</code> or a filter reported the file as corrupt (<a href="https://github.com/hardwood-hq/hardwood/issues/2292">#2292</a>)</li>
 <li><code>ParquetFileWriter.create()</code> and <code>close()</code> throw their own failure where discarding the output throws an unchecked exception, which is suppressed on it (<a href="https://github.com/hardwood-hq/hardwood/issues/2303">#2303</a>)</li>
 <li>A deeply nested column with millions of small pages is written, without the pages' level histograms, instead of failing with a <code>NegativeArraySizeException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2294">#2294</a>)</li>
+<li>The <code>dev.hardwood.RecordFilter</code> JFR event of a reader closed on another thread while it reads holds the counts of every batch returned, where they could be wrong or incomplete, and a <code>hasNext()</code> or <code>nextBatch()</code> the close overtakes always fails, where it could return one more batch (<a href="https://github.com/hardwood-hq/hardwood/issues/2310">#2310</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3217,8 +3218,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/d30141d1b7c52e8d22af88bef7b5a99fb81017e5" target="_blank" rel="noopener">
-      d30141d1
+    <a href="https://github.com/hardwood-hq/hardwood/tree/908d560085902029bee29b6e646690f39a8b2bfb" target="_blank" rel="noopener">
+      908d5600
     </a>
   
 </div>
