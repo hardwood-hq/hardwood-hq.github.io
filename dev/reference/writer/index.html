@@ -2960,6 +2960,7 @@
 </tbody>
 </table>
 <p>A page, and a row group, is cut at whichever of its two targets is reached first. A row group passes a target by no more than one record; targets far above the defaults are capped by the most a page or column chunk can hold.</p>
+<p>A record is never split across pages, so what one record holds in one column must fit a page: just under 2 GiB, about 1.84 GB with <code>SNAPPY</code> and 2.11 GB with <code>LZ4_RAW</code>. A larger record fails the write with an <code>IllegalArgumentException</code> naming the column. The size is the most the values can take without a dictionary, levels included, so a list of 4-byte values is refused from about 15% below the limit, and one of narrower values earlier.</p>
 <p>Options that take a column name it by its <strong>dotted leaf path</strong> as the schema spells it, synthetic segments included: <code>readings.list.element</code>, not <code>readings</code>. A path matching no leaf column fails when the writer is created.</p>
 <h2 id="sorted-rows">Sorted Rows<a class="headerlink" href="#sorted-rows" title="Permanent link">&para;</a></h2>
 <p><code>sortingColumns</code> declares the order the rows of every row group are in: by the first column, rows equal there by the second, and so on. Each row group's metadata records the declaration as <code>sorting_columns</code>.</p>
@@ -3566,8 +3567,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/da6ed7fd3fe2eb313eae8eff6aff30fcd126ed04" target="_blank" rel="noopener">
-      da6ed7fd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/c56e692d61fb2fcb14fad16b62409c0197b7a1e0" target="_blank" rel="noopener">
+      c56e692d
     </a>
   
 </div>
