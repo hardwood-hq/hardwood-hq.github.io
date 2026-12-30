@@ -2710,6 +2710,8 @@
 <li>A filtered or skipping read fails with a <code>ParquetReadException</code> instead of an internal error where a column chunk holds none of the rows it should (<a href="https://github.com/hardwood-hq/hardwood/issues/2316">#2316</a>)</li>
 <li>With <code>RangeBacking.SPARSE_TEMPFILE</code>, an S3 file that fails to open no longer leaves a file descriptor open, and writing to a buffer <code>readRange</code> returned no longer changes what later reads return (<a href="https://github.com/hardwood-hq/hardwood/issues/2308">#2308</a>)</li>
 <li>An empty file on a server that refuses its range with HTTP 416 opens, and reading it fails with a <code>ParquetReadException</code> as for a local file, an empty S3 bucket name, as in <code>s3:///key</code>, is refused with an <code>IllegalArgumentException</code>, and a request retried 64 times no longer fails with an <code>ArithmeticException</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/2299">#2299</a>)</li>
+<li>A page too large for the reader to decode no longer fails the rows before it, where it was reached first while reading ahead on several threads (<a href="https://github.com/hardwood-hq/hardwood/issues/2289">#2289</a>)</li>
+<li>A column chunk of more than 2 GB without a page index is read, where a full read returned no rows and one with <code>head</code> or a filter reported the file as corrupt (<a href="https://github.com/hardwood-hq/hardwood/issues/2292">#2292</a>)</li>
 </ul>
 <h2 id="11">1.1<a class="headerlink" href="#11" title="Permanent link">&para;</a></h2>
 <h3 id="upgrading-from-10">Upgrading from 1.0<a class="headerlink" href="#upgrading-from-10" title="Permanent link">&para;</a></h3>
@@ -3212,8 +3214,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/14927620d53e3fa9f994a1e8addb93b7e6bb833f" target="_blank" rel="noopener">
-      14927620
+    <a href="https://github.com/hardwood-hq/hardwood/tree/bed3849b4689488b265edad6fa7909add12ffc37" target="_blank" rel="noopener">
+      bed3849b
     </a>
   
 </div>

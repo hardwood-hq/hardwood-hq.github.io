@@ -2354,7 +2354,7 @@
 </table>
 <p>On a context of zero threads, <code>executor()</code> fails, and the reads of files not in memory fetch bytes ahead on virtual threads. See <a href="../../concepts/concurrency-model/#a-context-of-zero-threads">A context of zero threads</a>.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
-<p>A column chunk read without an OffsetIndex must be at most 2 GB of <em>compressed</em> data; a chunk with an OffsetIndex is read in page groups and has no such limit. Files larger than 2 GB are read both locally and from S3, except by the in-memory (<code>ByteBuffer</code>) backend and by an S3 file opened with <a href="../s3/#range-backing"><code>RangeBacking.SPARSE_TEMPFILE</code></a>, which the <code>dive</code> TUI uses for every file; both are limited to 2 GB per file. A local file larger than 2 GB on a file system other than the platform's own (a <code>Path</code> of another <code>FileSystemProvider</code>) is read only if that file system can map a <code>MemorySegment</code>. An open local file takes its size in virtual address space, which counts against <code>ulimit -v</code> but not against physical memory. For datasets that don't fit a single supported file, split the data into multiple files at write time and read them as one; see <a href="../../how-to/multi-file/">Read Multiple Files as One Dataset</a>.</p>
+<p>Files larger than 2 GB are read both locally and from S3, except by the in-memory (<code>ByteBuffer</code>) backend and by an S3 file opened with <a href="../s3/#range-backing"><code>RangeBacking.SPARSE_TEMPFILE</code></a>, which the <code>dive</code> TUI uses for every file; both are limited to 2 GB per file. A local file larger than 2 GB on a file system other than the platform's own (a <code>Path</code> of another <code>FileSystemProvider</code>) is read only if that file system can map a <code>MemorySegment</code>. An open local file takes its size in virtual address space, which counts against <code>ulimit -v</code> but not against physical memory. For datasets that don't fit a single supported file, split the data into multiple files at write time and read them as one; see <a href="../../how-to/multi-file/">Read Multiple Files as One Dataset</a>.</p>
 
 
 
@@ -2404,8 +2404,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/14927620d53e3fa9f994a1e8addb93b7e6bb833f" target="_blank" rel="noopener">
-      14927620
+    <a href="https://github.com/hardwood-hq/hardwood/tree/bed3849b4689488b265edad6fa7909add12ffc37" target="_blank" rel="noopener">
+      bed3849b
     </a>
   
 </div>
