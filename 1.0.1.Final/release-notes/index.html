@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/hardwood.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -83,7 +83,7 @@
         </a>
       
     </div>
-    <div data-md-component="announce"><!-- outdated-banner --><aside class="md-banner" style="background-color:#f5c451;color:#142b46"><div class="md-banner__inner md-grid md-typeset" style="color:inherit;text-align:center">This is the documentation of Hardwood 1.0.1.Final, an outdated version. We recommend upgrading to <a href="/latest/release-notes/" style="color:inherit;font-weight:700;text-decoration:underline">1.1.0.Final</a>.</div></aside><!-- /outdated-banner -->
+    <div data-md-component="announce">
       
     </div>
     
@@ -1864,6 +1864,10 @@
 <h1 id="release-notes">Release Notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
 <p>See <a href="https://github.com/hardwood-hq/hardwood/releases">GitHub Releases</a> for downloads and more information.</p>
 <h2 id="101final-2026-10-21">1.0.1.Final (2026-10-21)<a class="headerlink" href="#101final-2026-10-21" title="Permanent link">&para;</a></h2>
+<p><strong>Security:</strong></p>
+<ul>
+<li>The Hardwood BOM of 1.0.0.Final, 1.0.1.Final and 1.1.0.Beta1 to 1.1.0.Beta3 selects <code>brotli4j</code> 1.23.0, whose Brotli decoder can be made to write out of bounds by a crafted file (<a href="https://github.com/hyperxpro/Brotli4j/security/advisories/GHSA-x524-jrqf-vwq6">CVE-2026-111497</a>). The decoder is in the <code>native-*</code> artifacts of <code>brotli4j</code>, so an application needs version 1.24.0 of these as well as of <code>brotli4j</code>, whichever version of Hardwood it uses. Importing <code>com.aayushatharva.brotli4j:brotli4j-bom</code> 1.24.0 selects both; in Maven, import it before all other BOMs. The native CLI and the Docker image of these releases contain an affected decoder too; use those of 1.1.0.Final (on an Intel Mac, the Docker image).</li>
+</ul>
 <p><strong>Bug fixes:</strong></p>
 <ul>
 <li>The native CLI rejects TLS certificates issued under intermediate CAs whose private keys have been compromised, including with a trust store passed via <code>-Djavax.net.ssl.trustStore</code> (<a href="https://github.com/hardwood-hq/hardwood/issues/1604">#1604</a>)</li>
@@ -2011,8 +2015,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/862105aac60d0b6fbd761a4bf885883dae4986a3" target="_blank" rel="noopener">
-      862105aa
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4a5f84e76ec191f8b5c1bc136f769cd64d6a1220" target="_blank" rel="noopener">
+      4a5f84e7
     </a>
   
 </div>
