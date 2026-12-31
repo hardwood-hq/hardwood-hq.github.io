@@ -2455,9 +2455,11 @@ cold. See <a href="../../how-to/multi-file/">Read Multiple Files as One Dataset<
 <li><strong>Drive one reader from one thread.</strong> A <code>RowReader</code> / <code>ColumnReader</code> / <code>ColumnReaders</code> instance
   is a stateful cursor meant to be advanced by a single consumer thread. The concurrency is
   <em>internal</em>: do not call <code>next()</code> / <code>nextBatch()</code> on the same reader from
-  multiple threads. The batch arrays a <code>ColumnReader</code> returns may be handed to other threads while
-  the consumer moves on (see
+  multiple threads. By default, the batch arrays a <code>ColumnReader</code> returns may be handed to other
+  threads while the consumer moves on (see
   <a href="../../how-to/column-reader/#retaining-and-handing-off-batch-arrays">Read Column by Column</a>).
+  On a reader built with <code>reuseArrays()</code>, no thread may use them after the next <code>nextBatch()</code> (see
+  <a href="../../reference/column-reader/#array-lifetime">Array lifetime</a>).
   A <code>ParquetFileWriter</code> and its views are likewise used from one thread at a time.</li>
 <li><strong>Close from any thread to cancel a read.</strong> A reader, or the <code>ParquetFileReader</code> it came
   from, may be closed on another thread while the reader's thread waits in <code>hasNext()</code> or
@@ -2541,8 +2543,8 @@ cold. See <a href="../../how-to/multi-file/">Read Multiple Files as One Dataset<
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/7aafb950ca78f29d32d2a521b87d4bfa6ef4113f" target="_blank" rel="noopener">
-      7aafb950
+    <a href="https://github.com/hardwood-hq/hardwood/tree/b67da5c2493c9cb3cdcba6cb461c2b98997ef234" target="_blank" rel="noopener">
+      b67da5c2
     </a>
   
 </div>

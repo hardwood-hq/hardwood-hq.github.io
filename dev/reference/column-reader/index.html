@@ -1844,6 +1844,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Batches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#array-lifetime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Array lifetime
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2263,6 +2280,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Batches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#array-lifetime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Array lifetime
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2391,7 +2425,46 @@
 <li>When a read includes a <code>BYTE_ARRAY</code>, <code>FIXED_LEN_BYTE_ARRAY</code> or <code>INT96</code> column, filter columns included, every batch ends at a row-group boundary, so a batch can hold fewer records than the batch size.</li>
 <li>A filtered reader returns the matching rows only, and no empty batches.</li>
 </ul>
-<p>Each batch has arrays of its own, which later batches do not overwrite. Three objects are shared between batches, and must not be written to: <code>Validity.NO_NULLS</code>, the <code>BinaryDictionary</code>, and the array <code>getBinaryValues().buffer(i)</code> returns for a dictionary-encoded value.</p>
+<h3 id="array-lifetime">Array lifetime<a class="headerlink" href="#array-lifetime" title="Permanent link">&para;</a></h3>
+<p>How long the objects a batch returns can be used depends on <code>reuseArrays()</code>, an option of both column builders for <a href="../../how-to/column-reader/#advanced-reusing-batch-arrays">scans limited by allocation</a>. It is off by default:</p>
+<table>
+<thead>
+<tr>
+<th>Returned object</th>
+<th>By default</th>
+<th>With <code>reuseArrays()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Value arrays, layer offsets, dictionary ids</td>
+<td>As long as you keep them</td>
+<td>Until the next <code>nextBatch()</code> or <code>close()</code></td>
+</tr>
+<tr>
+<td><code>Validity</code> and its words</td>
+<td>As long as you keep them</td>
+<td>Until the next <code>nextBatch()</code> or <code>close()</code></td>
+</tr>
+<tr>
+<td><code>BinaryValues</code> and its buffers</td>
+<td>As long as you keep them</td>
+<td>Until the next <code>nextBatch()</code> or <code>close()</code></td>
+</tr>
+<tr>
+<td><code>BinaryDictionary</code></td>
+<td>As long as you keep it</td>
+<td>As long as you keep it</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">With <code>reuseArrays()</code>, a batch's arrays must not be kept after advancing</p>
+<p>After <code>nextBatch()</code> or <code>close()</code>, the reader can overwrite them from other threads at any time. An array that was kept can hold values of a later batch, or a mix of two batches. The reader does not detect this, and there is usually no exception: code that still reads the array gets wrong values.</p>
+<p>This applies to every column of the reader and to every thread that was handed an array. Copy the values that are needed after advancing.</p>
+</div>
+<p>Look up a batch's dictionary ids in the <code>BinaryDictionary</code> of the same batch: a later batch can have a different one, in which the same id stands for another value. <code>getBinaryDictionary()</code> returns the same instance until the dictionary changes.</p>
+<p>In both modes, three objects are shared between batches and must not be written to: <code>Validity.NO_NULLS</code>, the <code>BinaryDictionary</code>, and the array <code>getBinaryValues().buffer(i)</code> returns for a dictionary-encoded value.</p>
 <h2 id="dictionary-ids">Dictionary ids<a class="headerlink" href="#dictionary-ids" title="Permanent link">&para;</a></h2>
 <p><code>getDictionaryIds()</code> returns each value's entry in the column chunk's dictionary, and <code>-1</code> for a null value. <code>getBinaryDictionary()</code> returns that dictionary.</p>
 <ul>
@@ -2451,8 +2524,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/7aafb950ca78f29d32d2a521b87d4bfa6ef4113f" target="_blank" rel="noopener">
-      7aafb950
+    <a href="https://github.com/hardwood-hq/hardwood/tree/b67da5c2493c9cb3cdcba6cb461c2b98997ef234" target="_blank" rel="noopener">
+      b67da5c2
     </a>
   
 </div>

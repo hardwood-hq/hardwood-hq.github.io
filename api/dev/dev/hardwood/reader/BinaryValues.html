@@ -105,6 +105,9 @@ dictionary-encoded value holds the dictionary's entries, which every batch drawi
 dictionary reads, so a write changes values of earlier and later batches as well. Values may
 or may not share an array, within a batch or across batches, and nothing is promised about
 which array a value is read from or about bytes outside its range.</p>
+<p><strong>With <code>reuseArrays()</code>, do not keep this object or its buffers after advancing or closing the
+reader.</strong> The reader can overwrite them with values of later batches, so a kept view can return wrong
+bytes <strong>without an exception</strong>.</p>
 <p><strong>This API is <a href="../Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> it may change in future releases without prior
 deprecation.</p>
 </div>
