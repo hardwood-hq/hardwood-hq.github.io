@@ -2452,15 +2452,15 @@
 
 -->
 <h1 id="row-selection">Row Selection<a class="headerlink" href="#row-selection" title="Permanent link">&para;</a></h1>
-<p>Hardwood gives a <code>RowReader</code> five controls for
-narrowing what comes back: <code>filter</code>, <code>head</code>, <code>tail</code>, <code>skip</code>, and the <code>byteRange</code> row-group
-predicate. The column readers take the same controls except <code>tail</code>. <strong>Row selection counts over
+<p>Hardwood gives a <code>RowReader</code> six controls for
+narrowing what comes back: <code>filter</code>, <code>excludeRows</code>, <code>head</code>, <code>tail</code>, <code>skip</code>, and the <code>byteRange</code>
+row-group predicate. The column readers take the same controls except <code>tail</code>. <strong>Row selection counts over
 the result set, not over the file.</strong></p>
 <h2 id="two-questions-which-rows-and-where-they-live">Two questions: which rows, and where they live<a class="headerlink" href="#two-questions-which-rows-and-where-they-live" title="Permanent link">&para;</a></h2>
 <p>Selection has two independent axes, and each control belongs to exactly one of them.</p>
 <ul>
-<li><strong>Which rows you want: the logical result.</strong> A <code>FilterPredicate</code> (<code>WHERE</code>), and the
-  positional controls <code>head</code>, <code>tail</code>, and <code>skip</code>.</li>
+<li><strong>Which rows you want: the logical result.</strong> A <code>FilterPredicate</code> (<code>WHERE</code>), the rows
+  <code>excludeRows</code> takes out, and the positional controls <code>head</code>, <code>tail</code>, and <code>skip</code>.</li>
 <li><strong>Where data lives in the file: the physical layout.</strong> <code>RowGroupPredicate.byteRange(...)</code>,
   at row-group granularity. This is the lever for splitting a file across parallel readers.</li>
 </ul>
@@ -2498,6 +2498,10 @@ survive a <code>WHERE</code>:</p>
 the first <code>n</code> matches. None of these count physical rows, so a matching row sitting deep in the
 file is the first row <code>head(1)</code> returns. (<code>tail</code> is not in this table because it cannot
 combine with a filter; see <a href="#supported-combinations">Supported combinations</a>.)</p>
+<p><code>excludeRows</code> takes rows out of the file before the filter defines the result set: a row it leaves
+out is as good as absent, whether it matches or not. It names rows by their index in the file, so it
+is the one logical control that depends on where a row lies. Table formats use such indexes to delete
+rows without rewriting the file.</p>
 <h2 id="the-no-filter-coincidence">The no-filter coincidence<a class="headerlink" href="#the-no-filter-coincidence" title="Permanent link">&para;</a></h2>
 <p>With <strong>no filter</strong>, every row matches, so the result set <em>is</em> the whole file and a logical
 position coincides with a physical one. That is the case where <code>skip(n)</code> can be a true seek:
@@ -2515,7 +2519,8 @@ intersection: under <code>byteRange(...).filter(p).skip(n).head(k)</code>, the r
 <h2 id="supported-combinations">Supported combinations<a class="headerlink" href="#supported-combinations" title="Permanent link">&para;</a></h2>
 <p><code>head</code>, <code>skip</code>, and <code>byteRange</code> each compose with a <code>FilterPredicate</code>. <code>tail</code> does not: statistics
 do not say how many rows match, so finding the <em>last</em> <code>n</code> matching rows would take a reverse scan over the
-whole file. <a href="../../reference/query-controls/#row-selection">Row selection</a> lists every combination.</p>
+whole file. <code>excludeRows</code> composes with a filter and <code>byteRange</code>, but not with <code>head</code>, <code>skip</code> or
+<code>tail</code>. <a href="../../reference/query-controls/#row-selection">Row selection</a> lists every combination.</p>
 <h2 id="further-reading">Further reading<a class="headerlink" href="#further-reading" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../how-to/query-controls/">Filter, Project, Limit, and Split</a> — the
@@ -2572,8 +2577,8 @@ whole file. <a href="../../reference/query-controls/#row-selection">Row selectio
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/986b36ddfad8e8fe78e25cd904f92792d09894b7" target="_blank" rel="noopener">
-      986b36dd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/83c6ce47caa3cd72b72cc5ec77bc901187f77e4b" target="_blank" rel="noopener">
+      83c6ce47
     </a>
   
 </div>

@@ -1953,6 +1953,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#excluded-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excluded rows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#column-projection-forms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2512,6 +2523,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#excluded-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Excluded rows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#column-projection-forms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2995,6 +3017,21 @@ predicate. Some predicates use one or neither:</p>
 <li>Over several files, row indexes start at 0 in each file. <code>getFileIndex()</code> on <code>RowReader</code> and <code>ColumnReaders</code> returns the index of the file the current row or batch is in, in the order passed to <code>openAll</code>. It needs no option, and throws <code>IllegalStateException</code> without a current row or batch.</li>
 <li>On a repeated column, a record has one index, whatever number of values it holds.</li>
 </ul>
+<h2 id="excluded-rows">Excluded rows<a class="headerlink" href="#excluded-rows" title="Permanent link">&para;</a></h2>
+<p><code>excludeRows(RowIndexSet)</code>, on the builders of <code>RowReader</code>, <code>ColumnReader</code> and <code>ColumnReaders</code>, leaves out the rows whose <a href="#row-indexes">index</a> the set holds. The option is <a href="../compatibility/#experimental-api">experimental</a>.</p>
+<ul>
+<li>A filter and a row-group predicate select among the rows left. Row indexes do not change.</li>
+<li>On a repeated column, an excluded record goes with all its values.</li>
+<li>A page whose rows are all excluded is not decoded. Consecutive pages of this kind are not fetched either if they are larger than 1 MiB together and their column has an offset index.</li>
+<li><code>RowIndexSet.forEachInRange(from, to, action)</code> calls <code>action</code> with each index of the set in the range, once and in ascending order. A read may call it for any range of the file's rows, any number of times, on any thread and on several at once.</li>
+<li>An exception the set throws fails the read. So does an index out of order or outside the range, with an <code>IllegalArgumentException</code>.</li>
+</ul>
+<p><code>build()</code> throws <code>UnsupportedOperationException</code> when <code>excludeRows</code> is used:</p>
+<ul>
+<li>with <code>head</code>, <code>skip</code> or <code>tail</code></li>
+<li>on a reader over several files</li>
+<li>on a repeated column without an offset index</li>
+</ul>
 <h2 id="column-projection-forms">Column projection forms<a class="headerlink" href="#column-projection-forms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3130,8 +3167,8 @@ predicate. Some predicates use one or neither:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/986b36ddfad8e8fe78e25cd904f92792d09894b7" target="_blank" rel="noopener">
-      986b36dd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/83c6ce47caa3cd72b72cc5ec77bc901187f77e4b" target="_blank" rel="noopener">
+      83c6ce47
     </a>
   
 </div>

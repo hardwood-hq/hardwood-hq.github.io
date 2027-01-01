@@ -950,6 +950,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#leaving-out-rows-by-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaving Out Rows by Index
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2515,6 +2526,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#leaving-out-rows-by-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaving Out Rows by Index
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2745,7 +2767,7 @@
 <a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="p">}</span>
 </code></pre></div>
 <h2 id="getting-each-rows-index">Getting Each Row's Index<a class="headerlink" href="#getting-each-rows-index" title="Permanent link">&para;</a></h2>
-<p>Request row indexes with <code>rowIndexes()</code> to learn where in the file each returned row lies, for example to look a row up again or to apply a list of deleted rows:</p>
+<p>Request row indexes with <code>rowIndexes()</code> to learn where in the file each returned row lies, for example to look a row up again:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileReader</span><span class="w"> </span><span class="n">fileReader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileReader</span><span class="p">.</span><span class="na">open</span><span class="p">(</span><span class="n">InputFile</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">path</span><span class="p">));</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">     </span><span class="n">RowReader</span><span class="w"> </span><span class="n">rowReader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fileReader</span><span class="p">.</span><span class="na">buildRowReader</span><span class="p">()</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">             </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">FilterPredicate</span><span class="p">.</span><span class="na">gt</span><span class="p">(</span><span class="s">"age"</span><span class="p">,</span><span class="w"> </span><span class="mi">21</span><span class="p">))</span>
@@ -2771,6 +2793,23 @@
 <a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="p">}</span>
 </code></pre></div>
 <p><a href="../../reference/query-controls/#row-indexes">Row indexes</a> states what an index counts.</p>
+<h2 id="leaving-out-rows-by-index">Leaving Out Rows by Index<a class="headerlink" href="#leaving-out-rows-by-index" title="Permanent link">&para;</a></h2>
+<p>Pass the indexes of rows to leave out to <code>excludeRows</code>, for example the deleted rows a table format lists beside a data file. The argument is a <code>RowIndexSet</code>, which passes the indexes it holds in a range to an action, in ascending order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">NavigableSet</span><span class="o">&lt;</span><span class="n">Long</span><span class="o">&gt;</span><span class="w"> </span><span class="n">deleted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">TreeSet</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">3L</span><span class="p">,</span><span class="w"> </span><span class="mi">17L</span><span class="p">,</span><span class="w"> </span><span class="mi">18L</span><span class="p">));</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ParquetFileReader</span><span class="w"> </span><span class="n">fileReader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ParquetFileReader</span><span class="p">.</span><span class="na">open</span><span class="p">(</span><span class="n">InputFile</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">path</span><span class="p">));</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">     </span><span class="n">RowReader</span><span class="w"> </span><span class="n">rowReader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fileReader</span><span class="p">.</span><span class="na">buildRowReader</span><span class="p">()</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">             </span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">FilterPredicate</span><span class="p">.</span><span class="na">gt</span><span class="p">(</span><span class="s">"age"</span><span class="p">,</span><span class="w"> </span><span class="mi">21</span><span class="p">))</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">             </span><span class="p">.</span><span class="na">excludeRows</span><span class="p">((</span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="kd">to</span><span class="p">,</span><span class="w"> </span><span class="n">action</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">deleted</span><span class="p">.</span><span class="na">subSet</span><span class="p">(</span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="kd">to</span><span class="p">).</span><span class="na">forEach</span><span class="p">(</span><span class="n">action</span><span class="p">::</span><span class="n">accept</span><span class="p">))</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="w">             </span><span class="p">.</span><span class="na">build</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">rowReader</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">        </span><span class="n">rowReader</span><span class="p">.</span><span class="na">next</span><span class="p">();</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="w">        </span><span class="c1">// ...</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="p">}</span>
+</code></pre></div>
+<p>The builders of the column readers take the same option. Load the set before you build the reader, and do not change it while the reader is open: the read asks for indexes as it goes, from its own threads. <a href="../../reference/query-controls/#excluded-rows">Excluded rows</a> states what the option combines with.</p>
 <p><a href="../../concepts/row-selection/">Row Selection</a> explains how the controls relate, and <a href="../../reference/query-controls/#row-selection">the reference</a> states what each one combines with.</p>
 
 
@@ -2821,8 +2860,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/986b36ddfad8e8fe78e25cd904f92792d09894b7" target="_blank" rel="noopener">
-      986b36dd
+    <a href="https://github.com/hardwood-hq/hardwood/tree/83c6ce47caa3cd72b72cc5ec77bc901187f77e4b" target="_blank" rel="noopener">
+      83c6ce47
     </a>
   
 </div>

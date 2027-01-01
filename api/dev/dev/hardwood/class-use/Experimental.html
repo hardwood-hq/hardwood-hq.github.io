@@ -286,9 +286,14 @@ projection of columns.</div>
 <div class="block">The indexes a file stores for the column chunks of one row group: each chunk's <a href="../metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a>
 and <a href="../metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a>.</div>
 </div>
-<div class="col-first odd-row-color"><code>class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../reader/StaleMetadataException.html" class="type-name-link" title="class in dev.hardwood.reader">StaleMetadataException</a></code></div>
+<div class="col-first odd-row-color"><code>interface&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../reader/RowIndexSet.html" class="type-name-link" title="interface in dev.hardwood.reader">RowIndexSet</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">A set of rows of a file, given by their zero-based index in the file.</div>
+</div>
+<div class="col-first even-row-color"><code>class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../reader/StaleMetadataException.html" class="type-name-link" title="class in dev.hardwood.reader">StaleMetadataException</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Raised when the footer a <a href="../MetadataSource.html" title="interface in dev.hardwood"><code>MetadataSource</code></a> supplied does not describe the file being read.</div>
 </div>
 </div>
@@ -331,29 +336,35 @@ group of the named column with no filter.</div>
 <div class="block">Shortcut for <a href="../reader/ParquetFileReader.html#buildColumnReaders(dev.hardwood.schema.ColumnProjection)"><code>ParquetFileReader.buildColumnReaders(ColumnProjection)</code></a>.build() —
 every row group, no filter.</div>
 </div>
-<div class="col-first even-row-color"><code>int</code></div>
-<div class="col-second even-row-color"><span class="type-name-label">RowReader.</span><code><a href="../reader/RowReader.html#getFileIndex()" class="member-name-link">getFileIndex</a>()</code></div>
+<div class="col-first even-row-color"><code><a href="../reader/ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">ParquetFileReader.RowReaderBuilder.</span><code><a href="../reader/ParquetFileReader.RowReaderBuilder.html#excludeRows(dev.hardwood.reader.RowIndexSet)" class="member-name-link">excludeRows</a><wbr>(<a href="../reader/RowIndexSet.html" title="interface in dev.hardwood.reader">RowIndexSet</a>&nbsp;excluded)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Leave out the rows whose index in the file <code>excluded</code> holds, such as the deleted rows a
+table format keeps beside the file.</div>
+</div>
+<div class="col-first odd-row-color"><code>int</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">RowReader.</span><code><a href="../reader/RowReader.html#getFileIndex()" class="member-name-link">getFileIndex</a>()</code></div>
+<div class="col-last odd-row-color">
 <div class="block">The index of the file the current row is in, in the order the files were supplied to
 <a href="../reader/ParquetFileReader.html#openAll(java.util.List)"><code>ParquetFileReader.openAll(java.util.List)</code></a>, as <a href="../reader/ParquetFileReader.html#getFileMetaData(int)"><code>ParquetFileReader.getFileMetaData(int)</code></a>
 numbers them; <code>0</code> on a reader over one file.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="../reader/RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">ParquetFileReader.</span><code><a href="../reader/ParquetFileReader.html#getRowGroupIndexes(int,int)" class="member-name-link">getRowGroupIndexes</a><wbr>(int&nbsp;fileIndex,
+<div class="col-first even-row-color"><code><a href="../reader/RowGroupIndexes.html" title="class in dev.hardwood.reader">RowGroupIndexes</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">ParquetFileReader.</span><code><a href="../reader/ParquetFileReader.html#getRowGroupIndexes(int,int)" class="member-name-link">getRowGroupIndexes</a><wbr>(int&nbsp;fileIndex,
  int&nbsp;rowGroupIndex)</code></div>
-<div class="col-last odd-row-color">
+<div class="col-last even-row-color">
 <div class="block">Returns a handle on the indexes a file stores for the column chunks of one of its row
 groups: each chunk's <a href="../metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a> and <a href="../metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a>.</div>
 </div>
-<div class="col-first even-row-color"><code>long</code></div>
-<div class="col-second even-row-color"><span class="type-name-label">RowReader.</span><code><a href="../reader/RowReader.html#getRowIndex()" class="member-name-link">getRowIndex</a>()</code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>long</code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">RowReader.</span><code><a href="../reader/RowReader.html#getRowIndex()" class="member-name-link">getRowIndex</a>()</code></div>
+<div class="col-last odd-row-color">
 <div class="block">The index in its file of the current row: the rows of the file before it, counted from
 zero in file order, whether or not the read returns them.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="../reader/ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">ParquetFileReader.RowReaderBuilder.</span><code><a href="../reader/ParquetFileReader.RowReaderBuilder.html#rowIndexes()" class="member-name-link">rowIndexes</a>()</code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="../reader/ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">ParquetFileReader.RowReaderBuilder.</span><code><a href="../reader/ParquetFileReader.RowReaderBuilder.html#rowIndexes()" class="member-name-link">rowIndexes</a>()</code></div>
+<div class="col-last even-row-color">
 <div class="block">Report the index of every row in its file, through <a href="../reader/RowReader.html#getRowIndex()"><code>RowReader.getRowIndex()</code></a>.</div>
 </div>
 </div>
