@@ -2009,6 +2009,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#table-statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table statistics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#filters-in-the-datastream-api" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2416,6 +2427,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#table-statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table statistics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#filters-in-the-datastream-api" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2659,6 +2681,15 @@
 </tbody>
 </table>
 <p>A filter on another type, a partition key, a nested field, or a cast column is not used.</p>
+<h2 id="table-statistics">Table statistics<a class="headerlink" href="#table-statistics" title="Permanent link">&para;</a></h2>
+<p>In batch mode of SQL and the Table API, the format reports statistics of a table's files to Flink's planner, which estimates with them how many rows a query reads, and so decides which table of a join to broadcast. They come from the footers of all files the query reads, which are read while it is planned:</p>
+<ul>
+<li>the number of rows</li>
+<li>for each column of a primitive type, the number of nulls</li>
+<li>for each column of type <code>TINYINT</code>, <code>SMALLINT</code>, <code>INT</code>, <code>BIGINT</code>, <code>FLOAT</code>, <code>DOUBLE</code>, <code>DECIMAL</code>, <code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code>, <code>TIMESTAMP_LTZ</code>, <code>VARCHAR</code> or <code>STRING</code>, the minimum and maximum; not for a timestamp stored as <code>INT96</code> or an unsigned integer</li>
+</ul>
+<p>A column's statistic is left out if one of the files does not record it, does not have the column or has it in a type that cannot be read as the table's. The minimum and maximum of a column are also left out if they are equal or infinite, except for equal strings: Flink's planner cannot compute an estimate with them. If a footer cannot be read, the query is planned without statistics.</p>
+<p>To plan without reading the footers, set the table option <code>'source.report-statistics' = 'none'</code>, or <code>table.optimizer.source.report-statistics-enabled</code> to <code>false</code> for all tables. Flink does not ask for the statistics of a table whose catalog has them.</p>
 <h2 id="filters-in-the-datastream-api">Filters in the DataStream API<a class="headerlink" href="#filters-in-the-datastream-api" title="Permanent link">&para;</a></h2>
 <p><code>HardwoodParquetInputFormat.Builder.filter(FilterPredicate)</code> makes the source return only the rows the predicate matches, as Hardwood's readers do; <a href="../query-controls/">Query Controls</a> lists the operators and literals for each column type. The column names and literals are those of the file:</p>
 <ul>
@@ -2684,7 +2715,6 @@
 <li><strong>Encrypted files</strong>: they cannot be read (<a href="https://github.com/hardwood-hq/hardwood/issues/128">#128</a>).</li>
 <li><strong>LZO compression</strong>: columns compressed with LZO cannot be read. <a href="../format-support/">Format Support</a> lists what Hardwood reads.</li>
 <li><strong>Nested fields</strong>: a query that uses one field of a <code>ROW</code> column reads all the fields the table declares for it, as Flink's filesystem connector does not tell a format which of them a query uses. Fields of the file that the table's <code>ROW</code> type leaves out are not read.</li>
-<li><strong>Table statistics</strong>: the format reports no statistics of the files to Flink's planner, which can affect the join order it picks (<a href="https://github.com/hardwood-hq/hardwood/issues/2446">#2446</a>).</li>
 </ul>
 <h2 id="differences-from-flinks-parquet-format">Differences from Flink's <code>parquet</code> format<a class="headerlink" href="#differences-from-flinks-parquet-format" title="Permanent link">&para;</a></h2>
 <p>Beyond the <a href="#limitations">limitations</a>, a table changed from <code>'format' = 'parquet'</code> to <code>hardwood-parquet</code> behaves differently in these cases:</p>
@@ -2768,6 +2798,31 @@
 <td>reads the value</td>
 </tr>
 <tr>
+<td>Table statistics of <code>DECIMAL</code> columns stored as <code>INT32</code> or <code>INT64</code>, of timestamps stored as <code>INT64</code> in microseconds or nanoseconds, and of columns after a nested one</td>
+<td>wrong minimum and maximum</td>
+<td>minimum and maximum of the values</td>
+</tr>
+<tr>
+<td>Table statistics of <code>DATE</code> columns, in a JVM whose time zone is ahead of UTC</td>
+<td>a day early</td>
+<td>the dates of the values</td>
+</tr>
+<tr>
+<td>Table statistics of a column the file records none for</td>
+<td>null count -1, minimum and maximum 0</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Infinite minimum or maximum in the table statistics</td>
+<td>reported; planning a join on the column fails</td>
+<td>left out</td>
+</tr>
+<tr>
+<td>Equal minimum and maximum in the table statistics, except of strings</td>
+<td>reported; the estimate for a range of the column is not a number</td>
+<td>left out</td>
+</tr>
+<tr>
 <td>Options of parquet-java, set as <code>'parquet.&lt;option&gt;'</code></td>
 <td>passed on</td>
 <td>fail with an error</td>
@@ -2829,8 +2884,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/cbcb748c72da8f10dfd95e4f88648b639c78b8fb" target="_blank" rel="noopener">
-      cbcb748c
+    <a href="https://github.com/hardwood-hq/hardwood/tree/6380a5606a4ed7493a2d12674dd77893e049f381" target="_blank" rel="noopener">
+      6380a560
     </a>
   
 </div>
