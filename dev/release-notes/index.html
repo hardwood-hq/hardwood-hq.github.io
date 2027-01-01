@@ -2702,6 +2702,7 @@
 </ul>
 </li>
 <li>Faster reads<ul>
+<li>Snappy-compressed files are read without <code>snappy-java</code> on the classpath; writing them still needs it. On x86-64, columns whose decoding is mostly decompression are read in up to 40% less time; on ARM, some string columns are read more slowly (<a href="https://github.com/hardwood-hq/hardwood/issues/1563">#1563</a>)</li>
 <li>A <code>DECIMAL</code> stored as bytes in at most eight of them is decoded without a <code>BigInteger</code>, which cuts the time to read such decimals by up to 45% (<a href="https://github.com/hardwood-hq/hardwood/issues/2268">#2268</a>)</li>
 <li>Reading every column of a file with thousands of columns takes up to 38% less time (<a href="https://github.com/hardwood-hq/hardwood/issues/1978">#1978</a>)</li>
 </ul>
@@ -3260,8 +3261,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/4bf4c4c1fcc0c2247844ae764c3ece11a16656c7" target="_blank" rel="noopener">
-      4bf4c4c1
+    <a href="https://github.com/hardwood-hq/hardwood/tree/5f1977fb6aed99680ae94a0a51022ac0b98cbf8f" target="_blank" rel="noopener">
+      5f1977fb
     </a>
   
 </div>

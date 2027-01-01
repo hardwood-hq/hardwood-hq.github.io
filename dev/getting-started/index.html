@@ -2610,7 +2610,7 @@ Import it in your dependency management so you can declare Hardwood dependencies
 <p>Hardwood uses the Java Platform Logging API (<code>System.Logger</code>).
 Bindings are available for all popular logger implementations, for instance for <a href="https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-jpl">log4j 2</a>.</p>
 <h3 id="compression-libraries">Compression Libraries<a class="headerlink" href="#compression-libraries" title="Permanent link">&para;</a></h3>
-<p>The compression libraries are optional dependencies; add only the ones you need. The <a href="../reference/writer/#compression-codecs">Writer Reference</a> lists what each codec needs. Snappy and ZSTD are the codecs most commonly seen in the wild; LZ4 and Brotli are rarer.</p>
+<p>The compression libraries are optional dependencies; add only the ones you need. The <a href="../reference/writer/#compression-codecs">Writer Reference</a> lists what each codec needs for writing. Reading needs the same library, except that Snappy files are read without one. Snappy and ZSTD are the codecs most commonly seen in the wild; LZ4 and Brotli are rarer.</p>
 <p>Writing compresses with ZSTD where <code>zstd-jni</code> is on the classpath, and writes uncompressed pages where it is not, so add that dependency to get compressed output under the default configuration.</p>
 <table>
 <thead>
@@ -2622,7 +2622,7 @@ Bindings are available for all popular logger implementations, for instance for 
 </thead>
 <tbody>
 <tr>
-<td>Snappy</td>
+<td>Snappy (writing only)</td>
 <td><code>org.xerial.snappy</code></td>
 <td><code>snappy-java</code></td>
 </tr>
@@ -2768,8 +2768,8 @@ Bindings are available for all popular logger implementations, for instance for 
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/4bf4c4c1fcc0c2247844ae764c3ece11a16656c7" target="_blank" rel="noopener">
-      4bf4c4c1
+    <a href="https://github.com/hardwood-hq/hardwood/tree/5f1977fb6aed99680ae94a0a51022ac0b98cbf8f" target="_blank" rel="noopener">
+      5f1977fb
     </a>
   
 </div>
