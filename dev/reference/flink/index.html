@@ -2009,6 +2009,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#filters-in-the-datastream-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filters in the DataStream API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#splits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2405,6 +2416,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#filters-in-the-datastream-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filters in the DataStream API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#splits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2498,7 +2520,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>HardwoodParquetInputFormat.Builder</code> takes the same settings as <code>batchSize(int)</code> and <code>utcTimezone(boolean)</code>.</p>
+<p><code>HardwoodParquetInputFormat.Builder</code> takes the same settings as <code>batchSize(int)</code> and <code>utcTimezone(boolean)</code>, and a filter as <code>filter(FilterPredicate)</code> (<a href="#filters-in-the-datastream-api">Filters in the DataStream API</a>).</p>
 <h2 id="type-mapping">Type mapping<a class="headerlink" href="#type-mapping" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2637,6 +2659,16 @@
 </tbody>
 </table>
 <p>A filter on another type, a partition key, a nested field, or a cast column is not used.</p>
+<h2 id="filters-in-the-datastream-api">Filters in the DataStream API<a class="headerlink" href="#filters-in-the-datastream-api" title="Permanent link">&para;</a></h2>
+<p><code>HardwoodParquetInputFormat.Builder.filter(FilterPredicate)</code> makes the source return only the rows the predicate matches, as Hardwood's readers do; <a href="../query-controls/">Query Controls</a> lists the operators and literals for each column type. The column names and literals are those of the file:</p>
+<ul>
+<li>A nested field is named by its path, such as <code>address.city</code>.</li>
+<li>The row type does not affect the filter, which can test a column the row type leaves out.</li>
+<li>A literal is compared with the value stored in the file. <code>utcTimezone(boolean)</code> does not change which timestamps match.</li>
+<li>Reading a file without a column the filter tests fails with an error.</li>
+<li><code>intersects</code> selects whole row groups, so the source also returns rows outside the box (<a href="../../how-to/geospatial/#spatial-filter-pushdown">Read Geospatial Columns</a>).</li>
+</ul>
+<p>Without a filter, the source returns every row.</p>
 <h2 id="splits">Splits<a class="headerlink" href="#splits" title="Permanent link">&para;</a></h2>
 <p>A split of a file reads the row groups whose midpoint lies in the split's byte range, so the splits of one file read each row group once. A job restored from a checkpoint or savepoint reopens the split and skips the rows read before it. The job can resume with other filters, and from a savepoint taken with Flink's <code>parquet</code> format.</p>
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
@@ -2796,8 +2828,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/78296c862af7f95424fa9893e3256812300e1497" target="_blank" rel="noopener">
-      78296c86
+    <a href="https://github.com/hardwood-hq/hardwood/tree/9a7c55e85d5d811392c63f831c274f3770336a67" target="_blank" rel="noopener">
+      9a7c55e8
     </a>
   
 </div>
