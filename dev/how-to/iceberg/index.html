@@ -2418,6 +2418,7 @@
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="n">outliers</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">record</span><span class="p">.</span><span class="na">copy</span><span class="p">());</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">}</span>
 </code></pre></div>
+<p>The structs, lists and maps of a record cannot be changed. Those of a copy can.</p>
 <p><code>equals</code> compares a record by its values only with other records this module made. A copy, and a record of a <a href="#files-read-by-iceberg">file read by Iceberg</a>, is a <code>GenericRecord</code> and never equal to one of them. Copy all records before you put them in a <code>Set</code> or compare them.</p>
 <h2 id="filter-columns-with-nulls">Filter columns with nulls<a class="headerlink" href="#filter-columns-with-nulls" title="Permanent link">&para;</a></h2>
 <p>Filters follow SQL: a row whose column is null matches no predicate on that column except <code>isNull</code>. <code>lessThan</code>, <code>notEqual</code> and <code>notIn</code> do not return it, and neither does a negated predicate such as <code>not(equal(...))</code>. To include the nulls, ask for them:</p>
@@ -2459,9 +2460,9 @@
 <ul>
 <li>it is not a Parquet file, or is encrypted</li>
 <li>its columns have no field ids</li>
-<li>the scan reads a struct, list, map, Variant, geometry or geography</li>
-<li>the scan reads a column stored in another form than Iceberg writes, such as a timestamp in milliseconds or as <code>INT96</code></li>
-<li>the scan reads a column the file lacks and that has a default value</li>
+<li>the scan reads a Variant, geometry or geography</li>
+<li>the scan reads a column stored in another form than Iceberg writes, such as a timestamp in milliseconds or as <code>INT96</code>, or a list without a group around each element</li>
+<li>the scan reads a column, or a field of a struct, that the file lacks and that has a default value</li>
 <li>the scan reads <code>_row_id</code>, <code>_last_updated_sequence_number</code>, <code>_partition</code> or <code>_deleted</code></li>
 <li>the path of a column, with its names joined by dots, is also that of another</li>
 </ul>
@@ -2514,8 +2515,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/9de8dc11f362b712a6a6cdb84a694b29f30bf397" target="_blank" rel="noopener">
-      9de8dc11
+    <a href="https://github.com/hardwood-hq/hardwood/tree/4bf4c4c1fcc0c2247844ae764c3ece11a16656c7" target="_blank" rel="noopener">
+      4bf4c4c1
     </a>
   
 </div>
