@@ -2588,8 +2588,8 @@
 <p>Reading fails with an error for a column whose Parquet type the table does not pair with the Flink type, a value out of the range of a <code>TINYINT</code> or <code>SMALLINT</code>, a repeated field read as other than an <code>ARRAY</code>, and a field name that more than one field of the same group has.</p>
 <h2 id="file-systems">File systems<a class="headerlink" href="#file-systems" title="Permanent link">&para;</a></h2>
 <p>A local path (scheme <code>file</code>, or none) is read as Hardwood reads a local file. A path of any other scheme is read through the Flink file system serving it, which takes its settings (endpoint, credentials) from the Flink configuration. A Flink file system that no installed plugin serves fails the read with an error.</p>
-<p>Reading through a Flink file system opens one input stream per range read at the same time and reuses the streams for later ranges of the same file. The file's length and modification time come from the split, so opening a file makes no request of its own.</p>
-<p>What a range read requests from S3 depends on the file system plugin:</p>
+<p>Reading through a Flink file system opens one input stream per range read at the same time and reuses the streams for later ranges of the same file. If the Flink configuration limits the open streams of the file system (<code>fs.&lt;scheme&gt;.limit.input</code> or <code>fs.&lt;scheme&gt;.limit.total</code>) or closes idle ones (<code>fs.&lt;scheme&gt;.limit.stream-timeout</code>), a stream is opened for each range and closed after it. The splits a task manager reads at the same time share the limit, and under <code>fs.&lt;scheme&gt;.limit.total</code> the output streams count too; a split that waits for a free stream for longer than a configured <code>fs.&lt;scheme&gt;.limit.timeout</code> fails with an error. The file's length and modification time come from the split, so opening a file makes no request of its own.</p>
+<p>What a range read requests from S3 depends on the file system plugin. Without a limit on open streams:</p>
 <table>
 <thead>
 <tr>
@@ -2828,8 +2828,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/9a7c55e85d5d811392c63f831c274f3770336a67" target="_blank" rel="noopener">
-      9a7c55e8
+    <a href="https://github.com/hardwood-hq/hardwood/tree/9d7633736d9ab036e5254be16eeadcbcfa68c538" target="_blank" rel="noopener">
+      9d763373
     </a>
   
 </div>
