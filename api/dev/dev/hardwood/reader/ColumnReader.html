@@ -61,6 +61,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#nextBatch()" tabindex="0">nextBatch()</a></li>
 <li><a href="#getRecordCount()" tabindex="0">getRecordCount()</a></li>
+<li><a href="#getRowIndexes()" tabindex="0">getRowIndexes()</a></li>
 <li><a href="#getValueCount()" tabindex="0">getValueCount()</a></li>
 <li><a href="#getLayerCount()" tabindex="0">getLayerCount()</a></li>
 <li><a href="#getLayerKind(int)" tabindex="0">getLayerKind(int)</a></li>
@@ -148,8 +149,8 @@ that option, the arrays, <a href="../Validity.html" title="interface in dev.hard
 valid only until the next advance or close. The reader can then overwrite them with values of
 later batches, from other threads and at any time, so code that still reads them, on this
 thread or another, can get wrong values <strong>without an exception</strong>. A <a href="BinaryDictionary.html" title="class in dev.hardwood.reader"><code>BinaryDictionary</code></a>
-is never overwritten and may be kept. Look up a batch's ids in the dictionary of the same
-batch, as a later batch can have a different one.</p>
+and the array of <a href="#getRowIndexes()"><code>getRowIndexes()</code></a> are never overwritten and may be kept. Look up a batch's
+ids in the dictionary of the same batch, as a later batch can have a different one.</p>
 <p><strong>This API is <a href="../Experimental.html" title="annotation interface in dev.hardwood"><code>Experimental</code></a>:</strong> the shape of the batch accessors and
 layer representation may change in future releases without prior
 deprecation.</p>
@@ -256,21 +257,27 @@ buffer.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Number of top-level records in the current batch.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStrings()" class="member-name-link">getStrings</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRowIndexes()" class="member-name-link">getRowIndexes</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The index in its file of each record of the current batch: the rows of the file before
+it, counted from zero in file order, whether or not the read returns them.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStrings()" class="member-name-link">getStrings</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Convenience: materialises one <code>String</code> per leaf value by UTF-8 decoding
 each value of <a href="#getBinaryValues()"><code>getBinaryValues()</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getValueCount()" class="member-name-link">getValueCount</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getValueCount()" class="member-name-link">getValueCount</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Total number of leaf values in the current batch — sized to real items
 only (phantom slots from null/empty parents are excluded).</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#nextBatch()" class="member-name-link">nextBatch</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#nextBatch()" class="member-name-link">nextBatch</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Advance to the next batch.</div>
 </div>
 </div>
@@ -344,6 +351,23 @@ while it read, an earlier call was interrupted, or the reader was obtained from 
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getRecordCount</span>()</div>
 <div class="block">Number of top-level records in the current batch.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getRowIndexes()">
+<h3>getRowIndexes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long[]</span>&nbsp;<span class="element-name">getRowIndexes</span>()</div>
+<div class="block">The index in its file of each record of the current batch: the rows of the file before
+it, counted from zero in file order, whether or not the read returns them. Ascending, with
+<a href="#getRecordCount()"><code>getRecordCount()</code></a> entries. The array belongs to the batch, also with <code>reuseArrays()</code>: the
+caller may keep it.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the reader was built without <code>rowIndexes()</code>, or no batch
+is available</dd>
+</dl>
 </div>
 </section>
 </li>

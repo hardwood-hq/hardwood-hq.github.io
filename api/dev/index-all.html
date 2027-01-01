@@ -2780,6 +2780,18 @@ setters perform.</div>
 <dd>
 <div class="block">Number of physical input files represented by this reader.</div>
 </dd>
+<dt><a href="dev/hardwood/reader/ColumnReaders.html#getFileIndex()" class="member-name-link">getFileIndex()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ColumnReaders.html" title="class in dev.hardwood.reader">ColumnReaders</a></dt>
+<dd>
+<div class="block">The index of the file the current batch is in, in the order the files were supplied to
+<a href="dev/hardwood/reader/ParquetFileReader.html#openAll(java.util.List)"><code>ParquetFileReader.openAll(java.util.List)</code></a>, as <a href="dev/hardwood/reader/ParquetFileReader.html#getFileMetaData(int)"><code>ParquetFileReader.getFileMetaData(int)</code></a>
+numbers them; <code>0</code> on a reader over one file.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/RowReader.html#getFileIndex()" class="member-name-link">getFileIndex()</a> - Method in interface dev.hardwood.reader.<a href="dev/hardwood/reader/RowReader.html" title="interface in dev.hardwood.reader">RowReader</a></dt>
+<dd>
+<div class="block">The index of the file the current row is in, in the order the files were supplied to
+<a href="dev/hardwood/reader/ParquetFileReader.html#openAll(java.util.List)"><code>ParquetFileReader.openAll(java.util.List)</code></a>, as <a href="dev/hardwood/reader/ParquetFileReader.html#getFileMetaData(int)"><code>ParquetFileReader.getFileMetaData(int)</code></a>
+numbers them; <code>0</code> on a reader over one file.</div>
+</dd>
 <dt><a href="dev/hardwood/reader/ParquetFileReader.html#getFileMetaData()" class="member-name-link">getFileMetaData()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></dt>
 <dd>
 <div class="block">File metadata of the first input file.</div>
@@ -3017,7 +3029,7 @@ has no raw form apart from its encoding.</div>
 </dd>
 <dt><a href="dev/hardwood/reader/ColumnReaders.html#getRecordCount()" class="member-name-link">getRecordCount()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ColumnReaders.html" title="class in dev.hardwood.reader">ColumnReaders</a></dt>
 <dd>
-<div class="block">Number of records in the group's current batch.</div>
+<div class="block">Number of records in the current batch.</div>
 </dd>
 <dt><a href="dev/hardwood/schema/FileSchema.html#getRootNode()" class="member-name-link">getRootNode()</a> - Method in class dev.hardwood.schema.<a href="dev/hardwood/schema/FileSchema.html" title="class in dev.hardwood.schema">FileSchema</a></dt>
 <dd>
@@ -3027,6 +3039,21 @@ has no raw form apart from its encoding.</div>
 <dd>
 <div class="block">Returns a handle on the indexes a file stores for the column chunks of one of its row
 groups: each chunk's <a href="dev/hardwood/metadata/ColumnIndex.html" title="class in dev.hardwood.metadata"><code>ColumnIndex</code></a> and <a href="dev/hardwood/metadata/OffsetIndex.html" title="class in dev.hardwood.metadata"><code>OffsetIndex</code></a>.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/RowReader.html#getRowIndex()" class="member-name-link">getRowIndex()</a> - Method in interface dev.hardwood.reader.<a href="dev/hardwood/reader/RowReader.html" title="interface in dev.hardwood.reader">RowReader</a></dt>
+<dd>
+<div class="block">The index in its file of the current row: the rows of the file before it, counted from
+zero in file order, whether or not the read returns them.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/ColumnReader.html#getRowIndexes()" class="member-name-link">getRowIndexes()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ColumnReader.html" title="class in dev.hardwood.reader">ColumnReader</a></dt>
+<dd>
+<div class="block">The index in its file of each record of the current batch: the rows of the file before
+it, counted from zero in file order, whether or not the read returns them.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/ColumnReaders.html#getRowIndexes()" class="member-name-link">getRowIndexes()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ColumnReaders.html" title="class in dev.hardwood.reader">ColumnReaders</a></dt>
+<dd>
+<div class="block">The index in its file of each record of the current batch: the rows of the file before it,
+counted from zero in file order, whether or not the read returns them.</div>
 </dd>
 <dt><a href="dev/hardwood/avro/AvroRowReader.html#getSchema()" class="member-name-link">getSchema()</a> - Method in class dev.hardwood.avro.<a href="dev/hardwood/avro/AvroRowReader.html" title="class in dev.hardwood.avro">AvroRowReader</a></dt>
 <dd>
@@ -5743,6 +5770,18 @@ and <a href="dev/hardwood/metadata/OffsetIndex.html" title="class in dev.hardwoo
 <dt><a href="dev/hardwood/writer/WriterConfig.Builder.html#rowGroupTargetRows(long)" class="member-name-link">rowGroupTargetRows(long)</a> - Method in class dev.hardwood.writer.<a href="dev/hardwood/writer/WriterConfig.Builder.html" title="class in dev.hardwood.writer">WriterConfig.Builder</a></dt>
 <dd>
 <div class="block">Sets the record count at which a row group is cut; must be positive.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/ParquetFileReader.ColumnReaderBuilder.html#rowIndexes()" class="member-name-link">rowIndexes()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></dt>
+<dd>
+<div class="block">Report the index of every row in its file, through <a href="dev/hardwood/reader/ColumnReader.html#getRowIndexes()"><code>ColumnReader.getRowIndexes()</code></a>.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/ParquetFileReader.ColumnReadersBuilder.html#rowIndexes()" class="member-name-link">rowIndexes()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ParquetFileReader.ColumnReadersBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReadersBuilder</a></dt>
+<dd>
+<div class="block">Report the index of every row in its file, through <a href="dev/hardwood/reader/ColumnReaders.html#getRowIndexes()"><code>ColumnReaders.getRowIndexes()</code></a>.</div>
+</dd>
+<dt><a href="dev/hardwood/reader/ParquetFileReader.RowReaderBuilder.html#rowIndexes()" class="member-name-link">rowIndexes()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></dt>
+<dd>
+<div class="block">Report the index of every row in its file, through <a href="dev/hardwood/reader/RowReader.html#getRowIndex()"><code>RowReader.getRowIndex()</code></a>.</div>
 </dd>
 <dt><a href="dev/hardwood/reader/ParquetFileReader.html#rowReader()" class="member-name-link">rowReader()</a> - Method in class dev.hardwood.reader.<a href="dev/hardwood/reader/ParquetFileReader.html" title="class in dev.hardwood.reader">ParquetFileReader</a></dt>
 <dd>

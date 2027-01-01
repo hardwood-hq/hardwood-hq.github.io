@@ -1886,6 +1886,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#row-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Row indexes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#column-projection-forms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2406,6 +2417,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#row-indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Row indexes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#column-projection-forms" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2860,6 +2882,35 @@ predicate. Some predicates use one or neither:</p>
   chunk plus half its compressed size. A range whose end lies before its start is empty.</li>
 <li><code>RowGroupPredicate.and(...)</code> intersects several row-group conditions.</li>
 </ul>
+<h2 id="row-indexes">Row indexes<a class="headerlink" href="#row-indexes" title="Permanent link">&para;</a></h2>
+<p>A reader built with <code>rowIndexes()</code> reports the index in the file of each row it returns. Without it, the accessors throw <code>IllegalStateException</code>. The option and the accessors are <a href="../compatibility/#experimental-api">experimental</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Reader</th>
+<th>Accessor</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RowReader</code></td>
+<td><code>getRowIndex()</code></td>
+<td><code>long</code>, the index of the current row</td>
+</tr>
+<tr>
+<td><code>ColumnReader</code>, <code>ColumnReaders</code></td>
+<td><code>getRowIndexes()</code></td>
+<td><code>long[]</code>, one index per record of the batch, ascending</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A row's index is the number of rows before it in its file, so the first row has index 0.</li>
+<li>Rows the read leaves out count: a filter, <code>skip</code>, <code>head</code>, <code>tail</code> or a row-group predicate does not change a row's index.</li>
+<li>Over several files, row indexes start at 0 in each file. <code>getFileIndex()</code> on <code>RowReader</code> and <code>ColumnReaders</code> returns the index of the file the current row or batch is in, in the order passed to <code>openAll</code>. It needs no option, and throws <code>IllegalStateException</code> without a current row or batch.</li>
+<li>On a repeated column, a record has one index, whatever number of values it holds.</li>
+</ul>
 <h2 id="column-projection-forms">Column projection forms<a class="headerlink" href="#column-projection-forms" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2995,8 +3046,8 @@ predicate. Some predicates use one or neither:</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/b67da5c2493c9cb3cdcba6cb461c2b98997ef234" target="_blank" rel="noopener">
-      b67da5c2
+    <a href="https://github.com/hardwood-hq/hardwood/tree/67754ea756e35981fe77729197090646b2d2d755" target="_blank" rel="noopener">
+      67754ea7
     </a>
   
 </div>

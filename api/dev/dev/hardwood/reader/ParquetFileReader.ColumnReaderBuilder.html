@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#head(long)" tabindex="0">head(long)</a></li>
 <li><a href="#skip(long)" tabindex="0">skip(long)</a></li>
 <li><a href="#reuseArrays()" tabindex="0">reuseArrays()</a></li>
+<li><a href="#rowIndexes()" tabindex="0">rowIndexes()</a></li>
 <li><a href="#build()" tabindex="0">build()</a></li>
 </ol>
 </li>
@@ -147,8 +148,13 @@ with a projection.</p>
 arrays: allows the reader to reuse the arrays of earlier batches.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#skip(long)" class="member-name-link">skip</a><wbr>(long&nbsp;skip)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rowIndexes()" class="member-name-link">rowIndexes</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Report the index of every row in its file, through <a href="ColumnReader.html#getRowIndexes()"><code>ColumnReader.getRowIndexes()</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#skip(long)" class="member-name-link">skip</a><wbr>(long&nbsp;skip)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Skip leading rows before reading, as <a href="ParquetFileReader.RowReaderBuilder.html#skip(long)"><code>ParquetFileReader.RowReaderBuilder.skip(long)</code></a>: without a
 <a href="#filter(dev.hardwood.reader.FilterPredicate)"><code>filter(FilterPredicate)</code></a>, <code>skip</code> is a physical row index; with one, the number of
 matching rows to discard.</div>
@@ -249,9 +255,19 @@ validity, dictionary ids, and <a href="BinaryValues.html" title="class in dev.ha
 next <a href="ColumnReader.html#nextBatch()"><code>ColumnReader.nextBatch()</code></a> or close. The reader can then overwrite them with values
 of later batches, from other threads and at any time. Code that still reads them can get
 wrong values, <strong>without an exception</strong>. Copy what you need before advancing. A
-<a href="BinaryDictionary.html" title="class in dev.hardwood.reader"><code>BinaryDictionary</code></a> is never overwritten and may be kept. Look up a batch's ids in the
-dictionary of the same batch, as a later batch can have a different one.</p>
+<a href="BinaryDictionary.html" title="class in dev.hardwood.reader"><code>BinaryDictionary</code></a> and the row indexes are never overwritten and may be kept. Look up a
+batch's ids in the dictionary of the same batch, as a later batch can have a different one.</p>
 </div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="rowIndexes()">
+<h3>rowIndexes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ParquetFileReader.ColumnReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.ColumnReaderBuilder</a></span>&nbsp;<span class="element-name">rowIndexes</span>()</div>
+<div class="block">Report the index of every row in its file, through <a href="ColumnReader.html#getRowIndexes()"><code>ColumnReader.getRowIndexes()</code></a>.
+Default: off, and that accessor throws.</div>
 </div>
 </section>
 </li>

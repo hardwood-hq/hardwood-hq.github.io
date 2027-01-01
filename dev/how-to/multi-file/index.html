@@ -2235,16 +2235,23 @@ surfaces from the reading loop, after every row of the files before it and befor
 file is returned. Other columns are not
 checked, so files may carry extra columns or omit unused ones. With no explicit projection, every
 column of the first file is projected and therefore required.</p>
+<p>To learn which file a row came from, call <code>getFileIndex()</code> on the <code>RowReader</code>, or on <code>ColumnReaders</code> for the current batch. It returns the file's index in the list passed to <code>openAll</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="n">reader</span><span class="p">.</span><span class="na">next</span><span class="p">();</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="n">InputFile</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">files</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="na">getFileIndex</span><span class="p">());</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="c1">// ...</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">}</span>
+</code></pre></div>
 <p>Do not modify an input file while a reader over it is open.</p>
 <p>By default, <code>Hardwood.create()</code> sizes the thread pool to the number of available processors. To control the decode parallelism, create a <code>HardwoodContext</code> of the desired size and pass it to <code>Hardwood.create(HardwoodContext)</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.HardwoodContext</span><span class="p">;</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">HardwoodContext</span><span class="w"> </span><span class="n">context</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HardwoodContext</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span><span class="w">  </span><span class="c1">// 4 threads</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">     </span><span class="n">Hardwood</span><span class="w"> </span><span class="n">hardwood</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Hardwood</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">context</span><span class="p">);</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">     </span><span class="n">ParquetFileReader</span><span class="w"> </span><span class="n">parquet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hardwood</span><span class="p">.</span><span class="na">openAll</span><span class="p">(</span><span class="n">files</span><span class="p">);</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">     </span><span class="n">RowReader</span><span class="w"> </span><span class="n">reader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parquet</span><span class="p">.</span><span class="na">rowReader</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="c1">// ...</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.hardwood.HardwoodContext</span><span class="p">;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">HardwoodContext</span><span class="w"> </span><span class="n">context</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HardwoodContext</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span><span class="w">  </span><span class="c1">// 4 threads</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">     </span><span class="n">Hardwood</span><span class="w"> </span><span class="n">hardwood</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Hardwood</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">context</span><span class="p">);</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">     </span><span class="n">ParquetFileReader</span><span class="w"> </span><span class="n">parquet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hardwood</span><span class="p">.</span><span class="na">openAll</span><span class="p">(</span><span class="n">files</span><span class="p">);</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">     </span><span class="n">RowReader</span><span class="w"> </span><span class="n">reader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parquet</span><span class="p">.</span><span class="na">rowReader</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="c1">// ...</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">}</span>
 </code></pre></div>
 <p>The caller owns the supplied context: it is not closed when the <code>Hardwood</code> instance is closed, so the same context — and its thread pool — can be reused across later reads and shared with single-file reads via <code>ParquetFileReader.open(InputFile, HardwoodContext)</code>.</p>
 <p><code>hardwood.open(file, config)</code> and <code>hardwood.openAll(files, config)</code> apply a <code>ReaderConfig</code> (<a href="../../reference/reader/#reader-options">Reader Options</a>).</p>
@@ -2297,8 +2304,8 @@ column of the first file is projected and therefore required.</p>
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/b67da5c2493c9cb3cdcba6cb461c2b98997ef234" target="_blank" rel="noopener">
-      b67da5c2
+    <a href="https://github.com/hardwood-hq/hardwood/tree/67754ea756e35981fe77729197090646b2d2d755" target="_blank" rel="noopener">
+      67754ea7
     </a>
   
 </div>

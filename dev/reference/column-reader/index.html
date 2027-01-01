@@ -2424,6 +2424,7 @@
 <li>Without <code>batchSize(int)</code>, the size is chosen from the widths of the projected columns.</li>
 <li>When a read includes a <code>BYTE_ARRAY</code>, <code>FIXED_LEN_BYTE_ARRAY</code> or <code>INT96</code> column, filter columns included, every batch ends at a row-group boundary, so a batch can hold fewer records than the batch size.</li>
 <li>A filtered reader returns the matching rows only, and no empty batches.</li>
+<li>With <code>rowIndexes()</code> on the builder, <code>getRowIndexes()</code> returns the <a href="../query-controls/#row-indexes">index in the file</a> of each record of the batch.</li>
 </ul>
 <h3 id="array-lifetime">Array lifetime<a class="headerlink" href="#array-lifetime" title="Permanent link">&para;</a></h3>
 <p>How long the objects a batch returns can be used depends on <code>reuseArrays()</code>, an option of both column builders for <a href="../../how-to/column-reader/#advanced-reusing-batch-arrays">scans limited by allocation</a>. It is off by default:</p>
@@ -2456,11 +2457,16 @@
 <td>As long as you keep it</td>
 <td>As long as you keep it</td>
 </tr>
+<tr>
+<td>Row indexes</td>
+<td>As long as you keep them</td>
+<td>As long as you keep them</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition warning">
 <p class="admonition-title">With <code>reuseArrays()</code>, a batch's arrays must not be kept after advancing</p>
-<p>After <code>nextBatch()</code> or <code>close()</code>, the reader can overwrite them from other threads at any time. An array that was kept can hold values of a later batch, or a mix of two batches. The reader does not detect this, and there is usually no exception: code that still reads the array gets wrong values.</p>
+<p>After <code>nextBatch()</code> or <code>close()</code>, the reader can overwrite every array but the row indexes from other threads at any time. An array that was kept can hold values of a later batch, or a mix of two batches. The reader does not detect this, and there is usually no exception: code that still reads the array gets wrong values.</p>
 <p>This applies to every column of the reader and to every thread that was handed an array. Copy the values that are needed after advancing.</p>
 </div>
 <p>Look up a batch's dictionary ids in the <code>BinaryDictionary</code> of the same batch: a later batch can have a different one, in which the same id stands for another value. <code>getBinaryDictionary()</code> returns the same instance until the dictionary changes.</p>
@@ -2524,8 +2530,8 @@
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/b67da5c2493c9cb3cdcba6cb461c2b98997ef234" target="_blank" rel="noopener">
-      b67da5c2
+    <a href="https://github.com/hardwood-hq/hardwood/tree/67754ea756e35981fe77729197090646b2d2d755" target="_blank" rel="noopener">
+      67754ea7
     </a>
   
 </div>

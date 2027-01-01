@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#head(long)" tabindex="0">head(long)</a></li>
 <li><a href="#tail(long)" tabindex="0">tail(long)</a></li>
 <li><a href="#skip(long)" tabindex="0">skip(long)</a></li>
+<li><a href="#rowIndexes()" tabindex="0">rowIndexes()</a></li>
 <li><a href="#build()" tabindex="0">build()</a></li>
 </ol>
 </li>
@@ -140,13 +141,18 @@ creates the reader. The builder is not reusable after <code>build()</code>.</p>
 <div class="block">Restrict reading to the given columns.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#skip(long)" class="member-name-link">skip</a><wbr>(long&nbsp;skip)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#rowIndexes()" class="member-name-link">rowIndexes</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Skip leading rows before reading — SQL <code>OFFSET</code>.</div>
+<div class="block">Report the index of every row in its file, through <a href="RowReader.html#getRowIndex()"><code>RowReader.getRowIndex()</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tail(long)" class="member-name-link">tail</a><wbr>(long&nbsp;tailRows)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#skip(long)" class="member-name-link">skip</a><wbr>(long&nbsp;skip)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Skip leading rows before reading — SQL <code>OFFSET</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tail(long)" class="member-name-link">tail</a><wbr>(long&nbsp;tailRows)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Limit to the last <code>tailRows</code> rows.</div>
 </div>
 </div>
@@ -257,6 +263,17 @@ files in order.</li>
 with <a href="#head(long)"><code>head(long)</code></a> (<code>skip(n).head(k)</code> is <code>OFFSET n LIMIT k</code>) and with
 <a href="#filter(dev.hardwood.reader.RowGroupPredicate)"><code>filter(RowGroupPredicate)</code></a> over the kept row-group sequence.</p>
 </div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="rowIndexes()">
+<h3>rowIndexes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="ParquetFileReader.RowReaderBuilder.html" title="class in dev.hardwood.reader">ParquetFileReader.RowReaderBuilder</a></span>&nbsp;<span class="element-name">rowIndexes</span>()</div>
+<div class="block">Report the index of every row in its file, through <a href="RowReader.html#getRowIndex()"><code>RowReader.getRowIndex()</code></a>.
+Default: off, and that accessor throws.</div>
 </div>
 </section>
 </li>

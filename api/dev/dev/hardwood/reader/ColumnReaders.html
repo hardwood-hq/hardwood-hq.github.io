@@ -64,6 +64,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#getColumnReader(int)" tabindex="0">getColumnReader(int)</a></li>
 <li><a href="#nextBatch()" tabindex="0">nextBatch()</a></li>
 <li><a href="#getRecordCount()" tabindex="0">getRecordCount()</a></li>
+<li><a href="#getRowIndexes()" tabindex="0">getRowIndexes()</a></li>
+<li><a href="#getFileIndex()" tabindex="0">getFileIndex()</a></li>
 <li><a href="#close()" tabindex="0">close()</a></li>
 </ol>
 </li>
@@ -96,7 +98,7 @@ transparently handles cross-file prefetching when more than one file is
 involved.</p>
 <p><a href="#nextBatch()"><code>nextBatch()</code></a> advances every underlying reader in lockstep: a single call drives
 every reader, returns false when the readers are exhausted, and validates that the
-readers report matching record counts. The readers show the group's current batch;
+readers report matching record counts. The readers show the current batch;
 they do not advance or close on their own.</p>
 <pre style="white-space:pre-wrap;"><code class="language-java">try (ParquetFileReader parquet = ParquetFileReader.openAll(files);
      ColumnReaders columns = parquet.buildColumnReaders(
@@ -153,9 +155,22 @@ projection that selects it.</div>
 <div class="block">Get the ColumnReader for a named column.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRecordCount()" class="member-name-link">getRecordCount</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFileIndex()" class="member-name-link">getFileIndex</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Number of records in the group's current batch.</div>
+<div class="block">The index of the file the current batch is in, in the order the files were supplied to
+<a href="ParquetFileReader.html#openAll(java.util.List)"><code>ParquetFileReader.openAll(java.util.List)</code></a>, as <a href="ParquetFileReader.html#getFileMetaData(int)"><code>ParquetFileReader.getFileMetaData(int)</code></a>
+numbers them; <code>0</code> on a reader over one file.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRecordCount()" class="member-name-link">getRecordCount</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Number of records in the current batch.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRowIndexes()" class="member-name-link">getRowIndexes</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The index in its file of each record of the current batch: the rows of the file before it,
+counted from zero in file order, whether or not the read returns them.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#nextBatch()" class="member-name-link">nextBatch</a>()</code></div>
@@ -286,7 +301,7 @@ was interrupted</dd>
 <h3>getRecordCount</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getRecordCount</span>()</div>
-<div class="block"><p>Number of records in the group's current batch.</p>
+<div class="block"><p>Number of records in the current batch.</p>
 <p>Equal to every underlying reader's <a href="ColumnReader.html#getRecordCount()"><code>ColumnReader.getRecordCount()</code></a> — alignment is
 validated when the group advances.</p>
 </div>
@@ -294,6 +309,41 @@ validated when the group advances.</p>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if no batch is currently available — call
 <a href="#nextBatch()"><code>nextBatch()</code></a> first</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getRowIndexes()">
+<h3>getRowIndexes</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long[]</span>&nbsp;<span class="element-name">getRowIndexes</span>()</div>
+<div class="block"><p>The index in its file of each record of the current batch: the rows of the file before it,
+counted from zero in file order, whether or not the read returns them. Ascending,
+with <a href="#getRecordCount()"><code>getRecordCount()</code></a> entries. The array belongs to the batch, also with <code>reuseArrays()</code>:
+the caller may keep it.</p>
+<p>The count starts from zero in each file, so over several files a row is identified by its
+index and <a href="#getFileIndex()"><code>getFileIndex()</code></a>.</p>
+</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the readers were built without
+<a href="ParquetFileReader.ColumnReadersBuilder.html#rowIndexes()"><code>ParquetFileReader.ColumnReadersBuilder.rowIndexes()</code></a>, or no batch is available</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getFileIndex()">
+<h3>getFileIndex</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getFileIndex</span>()</div>
+<div class="block">The index of the file the current batch is in, in the order the files were supplied to
+<a href="ParquetFileReader.html#openAll(java.util.List)"><code>ParquetFileReader.openAll(java.util.List)</code></a>, as <a href="ParquetFileReader.html#getFileMetaData(int)"><code>ParquetFileReader.getFileMetaData(int)</code></a>
+numbers them; <code>0</code> on a reader over one file. A batch never spans files.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if no batch is available</dd>
 </dl>
 </div>
 </section>

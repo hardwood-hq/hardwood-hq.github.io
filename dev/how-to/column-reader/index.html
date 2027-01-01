@@ -2994,7 +2994,7 @@ and maps, <code>getLayerOffsets(k)</code>; the leaf has <code>getLeafValidity()<
 <p>For that case, <code>reuseArrays()</code> on either column builder allows the reader to reuse the arrays of earlier batches. This trades safety for fewer allocations: your code has to make sure that nothing uses a batch's arrays after the next advance.</p>
 <div class="admonition warning">
 <p class="admonition-title">A mistake here silently produces wrong results</p>
-<p>With <code>reuseArrays()</code>, everything a batch returned is invalid once you call <code>nextBatch()</code> or <code>close()</code>: value arrays, <code>Validity</code>, dictionary ids, and <code>BinaryValues</code> with its buffers. The <code>BinaryDictionary</code> is the exception: you can still read it after advancing, for instance to turn tallies per entry into names once the dictionary changes, as <a href="#dictionary-encoded-columns">above</a>.</p>
+<p>With <code>reuseArrays()</code>, everything a batch returned is invalid once you call <code>nextBatch()</code> or <code>close()</code>: value arrays, <code>Validity</code>, dictionary ids, and <code>BinaryValues</code> with its buffers. The <code>BinaryDictionary</code> and the <a href="../query-controls/#getting-each-rows-index">row indexes</a> are the exceptions. You can still read the dictionary after advancing, for instance to turn tallies per entry into names once the dictionary changes, as <a href="#dictionary-encoded-columns">above</a>.</p>
 <p>The reader can overwrite these arrays from other threads while you process later batches. An array you kept can then hold values of a later batch, or a mix of two batches. <strong>There is usually no exception</strong>, and whether an array is overwritten depends on the file and on timing, so a test can pass with code that breaks this rule.</p>
 <p>Do not use the option when you <a href="#retaining-and-handing-off-batch-arrays">hand batches to other threads</a> that may still run when you advance, or when you pass arrays to code that may keep them. <a href="../../reference/column-reader/#array-lifetime">Array lifetime</a> lists what stays valid in each mode.</p>
 </div>
@@ -3061,8 +3061,8 @@ and maps, <code>getLayerOffsets(k)</code>; the leaf has <code>getLeafValidity()<
   
   
     Built from
-    <a href="https://github.com/hardwood-hq/hardwood/tree/b67da5c2493c9cb3cdcba6cb461c2b98997ef234" target="_blank" rel="noopener">
-      b67da5c2
+    <a href="https://github.com/hardwood-hq/hardwood/tree/67754ea756e35981fe77729197090646b2d2d755" target="_blank" rel="noopener">
+      67754ea7
     </a>
   
 </div>

@@ -61,6 +61,8 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#hasNext()" tabindex="0">hasNext()</a></li>
 <li><a href="#next()" tabindex="0">next()</a></li>
+<li><a href="#getRowIndex()" tabindex="0">getRowIndex()</a></li>
+<li><a href="#getFileIndex()" tabindex="0">getFileIndex()</a></li>
 <li><a href="#close()" tabindex="0">close()</a></li>
 </ol>
 </li>
@@ -123,6 +125,19 @@ several threads at once.</p>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#close()" class="member-name-link">close</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Releases the resources held by this reader.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getFileIndex()" class="member-name-link">getFileIndex</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The index of the file the current row is in, in the order the files were supplied to
+<a href="ParquetFileReader.html#openAll(java.util.List)"><code>ParquetFileReader.openAll(java.util.List)</code></a>, as <a href="ParquetFileReader.html#getFileMetaData(int)"><code>ParquetFileReader.getFileMetaData(int)</code></a>
+numbers them; <code>0</code> on a reader over one file.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getRowIndex()" class="member-name-link">getRowIndex</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">The index in its file of the current row: the rows of the file before it, counted from
+zero in file order, whether or not the read returns them.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#hasNext()" class="member-name-link">hasNext</a>()</code></div>
@@ -214,6 +229,42 @@ dictionary page the metadata places outside its column chunk, a page whose
 checksum fails, values that do not decode under the encoding declared for
 them. In a multi-file read this covers a later file that is not Parquet at
 all, or whose schema cannot be reconciled with the first file's</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getRowIndex()">
+<h3>getRowIndex</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="return-type">long</span>&nbsp;<span class="element-name">getRowIndex</span>()</div>
+<div class="block"><p>The index in its file of the current row: the rows of the file before it, counted from
+zero in file order, whether or not the read returns them. A filter, a projection, <code>skip</code>,
+<code>head</code>, <code>tail</code> and a row-group selection leave a row's index as it is.</p>
+<p>The count starts from zero in each file, so over several files a row is identified by its
+index and <a href="#getFileIndex()"><code>getFileIndex()</code></a>.</p>
+</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the reader was built without
+<a href="ParquetFileReader.RowReaderBuilder.html#rowIndexes()"><code>ParquetFileReader.RowReaderBuilder.rowIndexes()</code></a>, or has no current row</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getFileIndex()">
+<h3>getFileIndex</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="../Experimental.html" title="annotation interface in dev.hardwood">@Experimental</a>
+</span><span class="return-type">int</span>&nbsp;<span class="element-name">getFileIndex</span>()</div>
+<div class="block">The index of the file the current row is in, in the order the files were supplied to
+<a href="ParquetFileReader.html#openAll(java.util.List)"><code>ParquetFileReader.openAll(java.util.List)</code></a>, as <a href="ParquetFileReader.html#getFileMetaData(int)"><code>ParquetFileReader.getFileMetaData(int)</code></a>
+numbers them; <code>0</code> on a reader over one file.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - if the reader has no current row</dd>
 </dl>
 </div>
 </section>
